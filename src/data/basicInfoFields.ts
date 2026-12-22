@@ -26,6 +26,7 @@ import type {
  */
 
 import type { FieldOption } from '../components/ui/OptionGroup';
+import type { PathCode } from '../lib/participantId';
 
 export const GENDER_OPTIONS: readonly FieldOption<Gender>[] = [
   { value: 'male', label: '남성' },
@@ -48,18 +49,11 @@ export const ENROLLMENT_PATH_OPTIONS: readonly FieldOption<EnrollmentPath>[] = [
   { value: 'other', label: '기타', revealsDetail: true },
 ];
 
-/**
- * ID 의 경로코드와 참여 경로 선택의 대응. 불일치 경고에 쓴다.
- *
- * 글로벌 법규 대응 당사자 자문은 전용 경로코드가 아직 없어 O(기타) 로 발급한다.
- * 전용 코드를 새로 정하면 여기와 PARTICIPANT_ID_PATTERN(lib/participantId.ts),
- * SYSTEM_SPEC 3-1 을 함께 바꿔야 한다 — 하나라도 빠지면 정상 발급된 ID 가
- * 형식 오류로 막히거나, 맞는 경로를 골라도 불일치 경고가 뜬다.
- */
-export const PATH_CODE_BY_ENROLLMENT: Record<EnrollmentPath, 'P' | 'A' | 'O'> = {
+/** ID 의 경로코드와 참여 경로 선택의 대응. 불일치 경고에 쓴다. (SYSTEM_SPEC 3-1) */
+export const PATH_CODE_BY_ENROLLMENT: Record<EnrollmentPath, PathCode> = {
   panel: 'P',
   ally: 'A',
-  globalAdvisory: 'O',
+  globalAdvisory: 'G',
   other: 'O',
 };
 

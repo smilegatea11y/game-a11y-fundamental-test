@@ -9,7 +9,7 @@ export type Gender = 'male' | 'female' | 'undisclosed';
 
 export type AgeBracket = 'age20s' | 'age30s' | 'age40s' | 'age50s' | 'age60plus';
 
-/** ID 의 경로코드 P/A/O 와 대응한다. (SYSTEM_SPEC 3-1) */
+/** ID 의 경로코드 P/A/G/O 와 대응한다. (SYSTEM_SPEC 3-1) */
 export type EnrollmentPath = 'panel' | 'ally' | 'globalAdvisory' | 'other';
 
 /** 게임을 즐겨온 기간. 숙련도와 분리한다 — 오래 했다고 잘하는 것이 아니다. */

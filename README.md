@@ -132,7 +132,7 @@ npm run deploy
 |---|---|
 | `src/lib/csv.ts` | CSV 직렬화(BOM·CRLF·RFC 4180), 파일명 `{ID}_{YYYYMMDD}_결과.csv` |
 | `src/lib/useCsvFile.ts` | `<a download>` 용 Blob URL (합성 클릭 대신 진짜 링크) |
-| `src/lib/participantId.ts` | 고유 ID 형식 `GA11Y-[PAO]\d{2}-\d{3}` 검증 + 입력 중 판정 |
+| `src/lib/participantId.ts` | 고유 ID 형식 `GA11Y-[PAGO]\d{2}-\d{3}` 검증 + 입력 중 판정 |
 
 CSV 는 Python 표준 파서로 왕복 검증했습니다 — 쉼표·큰따옴표·개행·앞뒤 공백·한글이
 섞인 값에서도 9행 완전 일치. BOM 은 Excel 한글 표시에 필요하므로 빼지 마세요.

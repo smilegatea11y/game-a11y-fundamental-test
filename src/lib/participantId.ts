@@ -5,8 +5,15 @@
  * 예:   `GA11Y-P26-014`
  */
 
+/**
+ * 참여 경로코드. P 패널 / A 앨라이 / G 글로벌 법규 대응 당사자 자문 / O 기타.
+ * 코드를 추가하면 아래 정규식, basicInfoFields 의 PATH_CODE_BY_ENROLLMENT,
+ * SYSTEM_SPEC 3-1 을 함께 바꾼다. 하나라도 빠지면 정상 발급된 ID 가 막힌다.
+ */
+export type PathCode = 'P' | 'A' | 'G' | 'O';
+
 /** 스펙에 명시된 정규식. 이 파일의 유일한 판단 기준이다. */
-export const PARTICIPANT_ID_PATTERN = /^GA11Y-[PAO]\d{2}-\d{3}$/;
+export const PARTICIPANT_ID_PATTERN = /^GA11Y-[PAGO]\d{2}-\d{3}$/;
 
 export const PARTICIPANT_ID_EXAMPLE = 'GA11Y-P26-014';
 export const PARTICIPANT_ID_LENGTH = PARTICIPANT_ID_EXAMPLE.length;
@@ -52,9 +59,9 @@ export function canStillBecomeValid(value: string): boolean {
  * ID 에 담긴 참여 경로 코드. 형식이 맞을 때만 값이 있다.
  * 참여 경로 선택과 어긋나는지 확인하는 데 쓴다(경고만, 진행은 막지 않는다).
  */
-export function readPathCode(value: string): 'P' | 'A' | 'O' | null {
+export function readPathCode(value: string): PathCode | null {
   const normalized = normalizeParticipantId(value);
   if (!PARTICIPANT_ID_PATTERN.test(normalized)) return null;
   const code = normalized[6];
-  return code === 'P' || code === 'A' || code === 'O' ? code : null;
+  return code === 'P' || code === 'A' || code === 'G' || code === 'O' ? code : null;
 }
