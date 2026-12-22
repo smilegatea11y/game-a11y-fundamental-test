@@ -5,9 +5,9 @@
  * 라벨 문구가 바뀌어도 이미 제출된 데이터의 의미가 흔들리지 않아야 한다.
  */
 
-export type Gender = 'male' | 'female' | 'selfDescribed' | 'undisclosed';
+export type Gender = 'male' | 'female' | 'undisclosed';
 
-export type AgeBracket = 'age14to19' | 'age20s' | 'age30s' | 'age40s' | 'age50s' | 'age60plus';
+export type AgeBracket = 'age20s' | 'age30s' | 'age40s' | 'age50s' | 'age60plus';
 
 /** ID 의 경로코드 P/A/O 와 대응한다. (SYSTEM_SPEC 3-1) */
 export type EnrollmentPath = 'panel' | 'ally' | 'other';
@@ -56,8 +56,6 @@ export interface BasicInfo {
   participantId: string;
 
   gender: Gender | null;
-  /** gender === 'selfDescribed' 일 때만 의미가 있다. 비워둘 수 있다. */
-  genderSelfDescribed: string;
 
   ageBracket: AgeBracket | null;
 
@@ -89,7 +87,6 @@ export interface BasicInfo {
 export const EMPTY_BASIC_INFO: BasicInfo = {
   participantId: '',
   gender: null,
-  genderSelfDescribed: '',
   ageBracket: null,
   enrollmentPath: null,
   enrollmentPathOther: '',

@@ -30,12 +30,10 @@ import type { FieldOption } from '../components/ui/OptionGroup';
 export const GENDER_OPTIONS: readonly FieldOption<Gender>[] = [
   { value: 'male', label: '남성' },
   { value: 'female', label: '여성' },
-  { value: 'selfDescribed', label: '직접 입력', revealsDetail: true },
   { value: 'undisclosed', label: '밝히고 싶지 않음' },
 ];
 
 export const AGE_BRACKET_OPTIONS: readonly FieldOption<AgeBracket>[] = [
-  { value: 'age14to19', label: '14~19세' },
   { value: 'age20s', label: '20대' },
   { value: 'age30s', label: '30대' },
   { value: 'age40s', label: '40대' },
@@ -140,12 +138,6 @@ export const BASIC_INFO_COPY = {
 
   gender: {
     legend: '성별',
-    /*
-     * 자유 입력란의 라벨은 화면에서 감추고 스크린리더에만 남긴다.
-     * 바로 위 선택지가 이미 "직접 입력"이라 눈으로는 중복이지만,
-     * 라벨을 아예 없애면 입력란에 접근성 이름이 사라진다.
-     */
-    selfDescribedLabel: '성별 직접 입력',
     missing: '성별을 선택해 주세요.',
   },
 

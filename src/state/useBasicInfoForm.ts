@@ -27,7 +27,6 @@ import type { FieldStatus } from '../components/ui/TextField';
 export const basicInfoDomId = {
   participantId: 'basic-participant-id',
   gender: 'basic-gender',
-  genderSelfDescribed: 'basic-gender-self-input',
   ageBracket: 'basic-age',
   enrollmentPath: 'basic-path',
   enrollmentPathOther: 'basic-path-other-input',
@@ -113,15 +112,6 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     [],
   );
 
-  /** 성별 — 직접 입력을 벗어나면 자유 입력값을 버린다. */
-  const setGender = useCallback((gender: BasicInfo['gender']) => {
-    setValue((prev) => ({
-      ...prev,
-      gender,
-      genderSelfDescribed: gender === 'selfDescribed' ? prev.genderSelfDescribed : '',
-    }));
-  }, []);
-
   const setEnrollmentPath = useCallback((path: BasicInfo['enrollmentPath']) => {
     setValue((prev) => ({
       ...prev,
@@ -198,7 +188,7 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     if (value.ageBracket === null) {
       list.push({
         key: 'ageBracket',
-        targetId: firstOptionId(basicInfoDomId.ageBracket, 'age14to19'),
+        targetId: firstOptionId(basicInfoDomId.ageBracket, 'age20s'),
         message: C.ageBracket.missing,
       });
     }
@@ -296,7 +286,6 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     () => ({
       ...value,
       participantId: normalizeParticipantId(value.participantId),
-      genderSelfDescribed: value.genderSelfDescribed.trim(),
       enrollmentPathOther: value.enrollmentPathOther.trim(),
       genreOther: value.genreOther.trim(),
       dailyAssistiveDeviceNames: value.dailyAssistiveDeviceNames.trim(),
@@ -310,7 +299,6 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     normalized,
     setField,
     setParticipantId,
-    setGender,
     setEnrollmentPath,
     setDailyAssistiveDeviceUse,
     toggleGenre,

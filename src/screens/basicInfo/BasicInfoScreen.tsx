@@ -75,20 +75,17 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
 
   /* 조건부 입력란이 나타난 사실을 알린다. 포커스는 빼앗지 않는다. */
   const revealed = useRef({
-    gender: form.value.gender === 'selfDescribed',
     path: form.value.enrollmentPath === 'other',
     genre: form.value.genres.includes('other'),
     assistive: form.value.dailyAssistiveDeviceUse === 'yes',
   });
   useEffect(() => {
     const now = {
-      gender: form.value.gender === 'selfDescribed',
-      path: form.value.enrollmentPath === 'other',
+        path: form.value.enrollmentPath === 'other',
       genre: form.value.genres.includes('other'),
       assistive: form.value.dailyAssistiveDeviceUse === 'yes',
     };
     const labels: Record<keyof typeof now, string> = {
-      gender: '성별 직접 입력란',
       path: '참여 경로 직접 입력란',
       genre: '선호 장르 직접 입력란',
       assistive: '보조기기 명칭 입력란',
@@ -100,7 +97,7 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
     if (added.length > 0) {
       setAnnouncement(`${added.map((k) => labels[k]).join(', ')}이 아래에 추가되었습니다.`);
     }
-  }, [form.value.gender, form.value.enrollmentPath, form.value.genres, form.value.dailyAssistiveDeviceUse]);
+  }, [form.value.enrollmentPath, form.value.genres, form.value.dailyAssistiveDeviceUse]);
 
   /*
    * 고유 ID 가 방금 유효해진 순간만 1회 알린다.
@@ -193,16 +190,7 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
             error={form.errorFor('gender')}
             options={GENDER_OPTIONS}
             selected={form.value.gender === null ? [] : [form.value.gender]}
-            onToggle={(v, checked) => checked && form.setGender(v)}
-            renderRevealed={() => (
-              <TextField
-                id={domId.genderSelfDescribed}
-                label={C.gender.selfDescribedLabel}
-                labelHidden
-                value={form.value.genderSelfDescribed}
-                onChange={(v) => form.setField('genderSelfDescribed', v)}
-              />
-            )}
+            onToggle={(v, checked) => checked && form.setField('gender', v)}
           />
 
           <OptionGroup
