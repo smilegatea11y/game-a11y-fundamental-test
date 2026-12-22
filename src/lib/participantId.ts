@@ -1,67 +1,88 @@
 /**
- * 참여자 고유 ID 검증 (SYSTEM_SPEC 3-1, 3-2).
+ * 참여자 고유 ID 생성 (SYSTEM_SPEC 3-1).
  *
- * 형식: `GA11Y-[경로코드][연도 2자리]-[일련번호 3자리]`
- * 예:   `GA11Y-P26-014`
+ * 형식: `GA11Y-[경로코드][연도 2자리]-[무작위 6자리]`
+ * 예:   `GA11Y-P26-7KQ3XM`
+ *
+ * ── 왜 순번이 아니라 무작위인가 ──────────────────────────────────────────
+ * ID 는 관리자가 나눠 주지 않고 참여자 브라우저가 기본정보 화면 끝에서 만든다.
+ * 순번(001, 002…)을 매기려면 "지금까지 몇 개가 나갔는지"를 알아야 하는데,
+ * 이 사이트는 서버가 없어서 참여자 브라우저끼리 서로를 모른다. 순번으로 만들면
+ * 모든 패널 참여자가 GA11Y-P26-001 을 받는다.
+ *
+ * 무작위 6자리는 31^6 ≈ 8억 8,700만 가지다. 한 경로·한 해에 1,000명이 받아도
+ * 둘이 겹칠 확률은 약 0.06% 이고, 겹치면 관리대장의 검사 열이 잡는다.
+ *
+ * ── ID 에 넣지 않는 것 ──────────────────────────────────────────────────
+ * 성별·연령대·장애유형으로 ID 를 만들지 않는다. 조합이 몇 백 가지뿐이라
+ * 쉽게 겹치고, ID 에서 거꾸로 그 정보를 알아낼 수 있다. ID 는 파일명과 이메일
+ * 제목에 그대로 노출되므로 민감정보를 담으면 그 자체가 새 노출 경로가 된다.
  */
 
 /**
  * 참여 경로코드. P 패널 / A 앨라이 / G 글로벌 법규 대응 당사자 자문 / O 기타.
- * 코드를 추가하면 아래 정규식, basicInfoFields 의 PATH_CODE_BY_ENROLLMENT,
- * SYSTEM_SPEC 3-1 을 함께 바꾼다. 하나라도 빠지면 정상 발급된 ID 가 막힌다.
+ * 코드를 추가하면 basicInfoFields 의 PATH_CODE_BY_ENROLLMENT, SYSTEM_SPEC 3-1,
+ * 관리대장 엑셀의 경로코드 표를 함께 바꾼다.
  */
 export type PathCode = 'P' | 'A' | 'G' | 'O';
 
-/** 스펙에 명시된 정규식. 이 파일의 유일한 판단 기준이다. */
-export const PARTICIPANT_ID_PATTERN = /^GA11Y-[PAGO]\d{2}-\d{3}$/;
-
-export const PARTICIPANT_ID_EXAMPLE = 'GA11Y-P26-014';
-export const PARTICIPANT_ID_LENGTH = PARTICIPANT_ID_EXAMPLE.length;
-
 /**
- * 부분 입력 판정용 채움값.
+ * 무작위 자리에 쓰는 글자 31종.
  *
- * 그 자체로 유효한 ID 이고 모든 자리가 "그 위치에서 허용되는 문자"다.
- * 입력값 뒤에 이걸 이어 붙여 정규식을 돌리면, 규칙을 한 벌 더 적어두지 않고도
- * "더 입력하면 유효해질 수 있는가"를 판정할 수 있다.
- * 규칙이 두 곳에 흩어지면 반드시 어긋나므로 이 방식을 쓴다.
+ * 0·O, 1·I·L 을 뺐다. 참여자가 ID 를 이메일에 옮겨 적거나 문의할 때 불러 줄 때
+ * 가장 많이 틀리는 짝이다. 저시력 참여자에게는 특히 구분이 어렵다.
  */
-const COMPLETION_FILLER = 'GA11Y-P00-000';
+export const ID_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
+const RANDOM_LENGTH = 6;
 
-/**
- * 입력값을 저장·파일명에 쓸 정규 형태로 만든다.
- * 소문자로 입력해도 대문자로 바꾼다 (관대한 입력 처리).
- */
-export function normalizeParticipantId(value: string): string {
-  return value.trim().toUpperCase();
-}
+/** 생성한 ID 가 맞는 모양인지. 저장된 초안을 다시 읽을 때 쓴다. */
+export const PARTICIPANT_ID_PATTERN = new RegExp(
+  `^GA11Y-[PAGO]\\d{2}-[${ID_ALPHABET}]{${RANDOM_LENGTH}}$`,
+);
 
-/** 형식이 완전히 맞는지. */
+export const PARTICIPANT_ID_EXAMPLE = 'GA11Y-P26-7KQ3XM';
+
 export function isValidParticipantId(value: string): boolean {
-  return PARTICIPANT_ID_PATTERN.test(normalizeParticipantId(value));
+  return PARTICIPANT_ID_PATTERN.test(value);
 }
 
 /**
- * 지금까지 입력한 값이 "앞으로 더 입력하면 유효해질 수 있는" 상태인지.
+ * 고르게 섞인 무작위 글자 n 개.
  *
- * 이게 필요한 이유: `GA11Y-P26-014` 를 입력하는 도중 `GA11Y-P` 까지 친 시점은
- * 정규식에 맞지 않는다. 그때 빨간 테두리를 띄우면 아직 다 입력하지도 않은
- * 사람에게 틀렸다고 말하는 셈이다. 그래서 "완성될 수 없는 값"일 때만 오류로 본다.
+ * `byte % 31` 을 그대로 쓰면 256 이 31 로 나누어떨어지지 않아 앞쪽 8글자가
+ * 조금 더 자주 나온다(편향). 248 이상인 바이트는 버리고 다시 뽑는다.
+ * Math.random 은 쓰지 않는다 — 예측 가능하고 브라우저마다 품질이 다르다.
  */
-export function canStillBecomeValid(value: string): boolean {
-  const normalized = normalizeParticipantId(value);
-  if (normalized.length > PARTICIPANT_ID_LENGTH) return false;
-  const candidate = normalized + COMPLETION_FILLER.slice(normalized.length);
-  return PARTICIPANT_ID_PATTERN.test(candidate);
+function randomChars(n: number): string {
+  const limit = 256 - (256 % ID_ALPHABET.length); // 248
+  let out = '';
+  const buf = new Uint8Array(n * 2);
+  while (out.length < n) {
+    crypto.getRandomValues(buf);
+    for (const byte of buf) {
+      if (byte >= limit) continue;
+      out += ID_ALPHABET[byte % ID_ALPHABET.length];
+      if (out.length === n) break;
+    }
+  }
+  return out;
+}
+
+/** 경로코드와 발급 시점으로 새 ID 를 만든다. 연도는 만든 해다. */
+export function generateParticipantId(pathCode: PathCode, issuedAt: Date = new Date()): string {
+  const year = String(issuedAt.getFullYear() % 100).padStart(2, '0');
+  return `GA11Y-${pathCode}${year}-${randomChars(RANDOM_LENGTH)}`;
 }
 
 /**
- * ID 에 담긴 참여 경로 코드. 형식이 맞을 때만 값이 있다.
- * 참여 경로 선택과 어긋나는지 확인하는 데 쓴다(경고만, 진행은 막지 않는다).
+ * 화면리더가 한 글자씩 읽도록 띄어 쓴 형태.
+ *
+ * "7KQ3XM" 을 그대로 두면 화면리더가 단어처럼 이어 읽어 받아 적을 수 없다.
+ * 하이픈은 기호 이름으로 읽히지 않는 경우가 있어 말로 바꾼다.
  */
-export function readPathCode(value: string): PathCode | null {
-  const normalized = normalizeParticipantId(value);
-  if (!PARTICIPANT_ID_PATTERN.test(normalized)) return null;
-  const code = normalized[6];
-  return code === 'P' || code === 'A' || code === 'G' || code === 'O' ? code : null;
+export function spellOutId(id: string): string {
+  return id
+    .split('')
+    .map((ch) => (ch === '-' ? '하이픈' : ch))
+    .join(' ');
 }

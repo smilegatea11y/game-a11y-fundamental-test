@@ -52,8 +52,14 @@ export type AccessibilityFeature =
   | 'none';
 
 export interface BasicInfo {
-  /** 정규화(대문자)된 값으로 저장한다. */
+  /**
+   * 기본정보 화면 끝의 "고유 ID 생성하기"로 브라우저가 만든 값.
+   * 만들기 전에는 빈 문자열이다. 참여자가 직접 입력하지 않는다.
+   * 참여 경로를 바꾸면 경로코드가 맞지 않게 되므로 비워진다.
+   */
   participantId: string;
+  /** 고유 ID 를 만든 시각 (ISO 8601). 만들기 전에는 빈 문자열. */
+  participantIdIssuedAt: string;
 
   gender: Gender | null;
 
@@ -86,6 +92,7 @@ export interface BasicInfo {
 
 export const EMPTY_BASIC_INFO: BasicInfo = {
   participantId: '',
+  participantIdIssuedAt: '',
   gender: null,
   ageBracket: null,
   enrollmentPath: null,

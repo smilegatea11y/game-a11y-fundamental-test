@@ -19,7 +19,7 @@ import {
   GENRE_OPTIONS,
   WEEKLY_PLAYTIME_OPTIONS,
 } from '../../data/basicInfoFields';
-import { PARTICIPANT_ID_EXAMPLE, PARTICIPANT_ID_LENGTH } from '../../lib/participantId';
+import { spellOutId } from '../../lib/participantId';
 import { nextStepLabel } from '../../lib/sessionStore';
 import { useErrorFocus } from '../../lib/useErrorFocus';
 import { useScreenSetup } from '../../lib/useScreenSetup';
@@ -38,7 +38,7 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
   const errorSummaryRef = useRef<HTMLDivElement>(null);
   const [failedSubmitCount, setFailedSubmitCount] = useState(0);
   const [announcement, setAnnouncement] = useState('');
-  const [idAnnouncement, setIdAnnouncement] = useState('');
+  const idResultRef = useRef<HTMLDivElement>(null);
 
   /*
    * ── 즉시 저장 ────────────────────────────────────────────────────────────
@@ -100,17 +100,38 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
   }, [form.value.enrollmentPath, form.value.genres, form.value.dailyAssistiveDeviceUse]);
 
   /*
-   * 고유 ID 가 방금 유효해진 순간만 1회 알린다.
-   * 글자마다 낭독이 끼어들면 타이핑 자체가 불가능해진다.
+   * 고유 ID 를 만든 직후: 결과로 포커스를 옮기고 한 글자씩 읽어 준다.
+   *
+   * 포커스를 옮기는 이유: 누른 "생성하기" 버튼이 사라지므로 그대로 두면 포커스가
+   * body 로 튕긴다. 참여자가 직접 누른 동작의 결과라 옮기는 것이 기대되는 동작이다.
+   * 한 글자씩 읽는 이유: "7KQ3XM" 을 단어처럼 이어 읽으면 받아 적을 수 없다.
+   *
+   * 새로고침으로 저장된 ID 가 복원될 때는 알리지 않는다 — 방금 만든 것이 아니다.
    */
-  const wasIdValid = useRef(form.idStatus === 'valid');
+  const previousId = useRef(form.value.participantId);
   useEffect(() => {
-    const isValid = form.idStatus === 'valid';
-    if (isValid !== wasIdValid.current) {
-      setIdAnnouncement(isValid ? C.participantId.valid : '');
-      wasIdValid.current = isValid;
+    const id = form.value.participantId;
+    if (id !== '' && previousId.current === '') {
+      idResultRef.current?.focus();
+      setAnnouncement(C.participantId.announce(spellOutId(id)));
     }
-  }, [form.idStatus]);
+    previousId.current = id;
+  }, [form.value.participantId]);
+
+  /* 참여 경로를 바꿔 ID 가 지워졌으면 알린다. ID 칸은 화면 맨 아래라 눈에 안 띈다. */
+  useEffect(() => {
+    if (form.idResetByPath) setAnnouncement(C.participantId.resetByPath);
+  }, [form.idResetByPath]);
+
+  /**
+   * "고유 ID 생성하기". 빠진 항목이 있으면 만들지 않고, 제출 실패와 똑같이
+   * 오류 요약을 띄우고 첫 빠진 항목으로 이동한다.
+   */
+  const handleGenerate = () => {
+    if (form.generateId()) return;
+    form.setSubmitAttempted(true);
+    setFailedSubmitCount((n) => n + 1);
+  };
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -141,7 +162,6 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
 
       {/* 화면 구조 변화 안내 전용 영역. 항상 DOM 에 있어야 한다. */}
       <LiveRegion message={announcement} />
-      <LiveRegion message={idAnnouncement} />
 
       <p className="section__lead">{C.intro}</p>
 
@@ -152,31 +172,6 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
           title="기본정보 입력을 완료할 수 없습니다"
           headingId="basic-error-summary-heading"
         />
-
-        <section className="section" aria-labelledby="basic-id-heading">
-          <h2 className="section__heading" id="basic-id-heading">
-            고유 ID
-          </h2>
-          <TextField
-            id={domId.participantId}
-            label={C.participantId.label}
-            hint={C.participantId.hint}
-            hintExtra={
-              <>
-                형식 예시: <code>{PARTICIPANT_ID_EXAMPLE}</code>
-              </>
-            }
-            value={form.value.participantId}
-            onChange={form.setParticipantId}
-            onBlur={form.onIdBlur}
-            error={form.idError}
-            status={form.idStatus}
-            validMessage={C.participantId.valid}
-            required
-            maxLength={PARTICIPANT_ID_LENGTH}
-            inputMode="text"
-          />
-        </section>
 
         <section className="section" aria-labelledby="basic-profile-heading">
           <h2 className="section__heading" id="basic-profile-heading">
@@ -208,7 +203,6 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
             groupId={domId.enrollmentPath}
             legend={C.enrollmentPath.legend}
             error={form.errorFor('enrollmentPath')}
-            warning={form.pathMismatchWarning}
             options={ENROLLMENT_PATH_OPTIONS}
             selected={form.value.enrollmentPath === null ? [] : [form.value.enrollmentPath]}
             onToggle={(v, checked) => checked && form.setEnrollmentPath(v)}
@@ -315,6 +309,74 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
               />
             )}
           />
+        </section>
+
+        {/*
+          고유 ID — 입력받지 않고 여기서 만든다. 경로코드가 위의 참여 경로에서
+          나오므로 모든 항목 아래, 제출 버튼 바로 위에 둔다.
+        */}
+        <section className="section" aria-labelledby="basic-id-heading">
+          <h2 className="section__heading" id="basic-id-heading">
+            {C.participantId.heading}
+          </h2>
+
+          {form.value.participantId === '' ? (
+            <>
+              <p className="section__lead">{C.participantId.lead}</p>
+              {form.idResetByPath ? (
+                <p className="field__warning">
+                  <span aria-hidden="true">⚠ </span>
+                  {C.participantId.resetByPath}
+                </p>
+              ) : null}
+              {form.errorFor('participantId') ? (
+                <p className="field__error" id="basic-id-error">
+                  <span aria-hidden="true">⚠ </span>
+                  {form.errorFor('participantId')}
+                </p>
+              ) : null}
+              {/* type="button": form 안에 있어 기본값이면 "다음 단계로" 제출이 된다. */}
+              <button
+                type="button"
+                id={domId.idGenerate}
+                className="btn btn--secondary"
+                onClick={handleGenerate}
+                aria-describedby={
+                  form.errorFor('participantId')
+                    ? 'basic-id-error basic-id-generate-hint'
+                    : 'basic-id-generate-hint'
+                }
+              >
+                {C.participantId.generateButton}
+              </button>
+              <p className="field__hint" id="basic-id-generate-hint">
+                {C.participantId.generateHint}
+              </p>
+            </>
+          ) : (
+            <div
+              className="issued-id"
+              id={domId.idResult}
+              ref={idResultRef}
+              tabIndex={-1}
+              role="group"
+              aria-labelledby="basic-id-issued-title"
+              aria-describedby="basic-id-issued-value basic-id-issued-note"
+            >
+              <p className="issued-id__title" id="basic-id-issued-title">
+                <span aria-hidden="true">✓ </span>
+                {C.participantId.issuedTitle}
+              </p>
+              <p className="issued-id__value" id="basic-id-issued-value">
+                {/* 눈으로는 이어진 ID, 화면리더는 한 글자씩 */}
+                <span aria-hidden="true">{form.value.participantId}</span>
+                <span className="visually-hidden">{spellOutId(form.value.participantId)}</span>
+              </p>
+              <p className="issued-id__note" id="basic-id-issued-note">
+                {C.participantId.issuedNote}
+              </p>
+            </div>
+          )}
         </section>
 
         <div className="actions">

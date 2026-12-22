@@ -131,12 +131,23 @@ export const BASIC_INFO_COPY = {
   intro:
     '측정 결과를 해석하는 데 필요한 정보입니다. 입력하신 내용은 서버로 전송되지 않고 이 브라우저에만 기록됩니다.',
 
+  /*
+   * 고유 ID 는 입력받지 않고 이 화면 끝에서 만든다. 경로코드가 참여 경로
+   * 선택에서 나오므로, 다른 항목을 다 채운 뒤에 만들게 한다.
+   */
   participantId: {
-    label: '고유 ID',
-    hint: '관리자에게 발급받은 ID를 그대로 입력해 주세요.',
-    invalid: '형식이 올바르지 않습니다. 예: GA11Y-P26-014',
-    valid: '형식이 올바릅니다.',
-    missing: '고유 ID를 입력해 주세요.',
+    heading: '고유 ID',
+    lead: '위 항목을 모두 입력하신 뒤 아래 버튼을 누르면 고유 ID가 만들어집니다. 따로 입력하실 필요는 없습니다.',
+    generateButton: '고유 ID 생성하기',
+    generateHint:
+      '참여 경로와 올해 연도를 바탕으로 만듭니다. 이름·성별·나이 같은 정보는 ID에 들어가지 않습니다.',
+    issuedTitle: '고유 ID가 만들어졌습니다',
+    issuedNote:
+      '이 ID는 결과 파일 이름에 자동으로 들어가므로 적어 두지 않으셔도 됩니다. 문의하실 때 알려주시면 빠르게 찾아 드릴 수 있습니다.',
+    resetByPath:
+      '참여 경로를 바꾸셔서 고유 ID를 다시 만들어야 합니다. 아래 "고유 ID 생성하기"를 눌러 주세요.',
+    missing: '고유 ID를 만들어 주세요. 화면 맨 아래 "고유 ID 생성하기" 버튼을 누르시면 됩니다.',
+    announce: (spelled: string) => `고유 ID가 만들어졌습니다. ${spelled}`,
   },
 
   gender: {
@@ -154,8 +165,6 @@ export const BASIC_INFO_COPY = {
     otherLabel: '참여 경로 직접 입력',
     missing: '참여 경로를 선택해 주세요.',
     otherMissing: '참여 경로를 직접 입력해 주세요.',
-    mismatch:
-      '고유 ID의 경로 코드와 선택한 참여 경로가 다릅니다. 발급받은 ID가 맞다면 그대로 진행하셔도 됩니다.',
   },
 
   gamePlayYears: {

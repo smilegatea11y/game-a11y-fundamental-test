@@ -726,3 +726,36 @@ code {
     width: 100%;
   }
 }
+
+/* --- 만들어진 고유 ID ------------------------------------------------------ */
+/*
+ * 완료를 뜻하므로 네온 초록 테두리(색 역할 예약: 체크됨·완료). 글자는 본문색이고
+ * 넓은 면을 네온으로 칠하지 않는다 — 번짐 대응 규칙.
+ * ID 는 h1 만큼 키운다. 참여자가 문의할 때 불러 주거나 옮겨 적을 값이라
+ * 돋보기 없이 한 글자씩 구분되어야 한다. 자간은 양수로만 벌린다.
+ */
+.issued-id {
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width-strong) solid var(--color-success);
+  border-radius: var(--radius-md);
+  background: var(--color-success-surface);
+}
+
+.issued-id__title {
+  margin-bottom: var(--space-2);
+  font-weight: var(--font-weight-bold);
+}
+
+.issued-id__value {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-2xl);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+
+.issued-id__note {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}

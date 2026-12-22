@@ -55,7 +55,7 @@ export function toCsvBlob(csv: string): Blob {
 /**
  * 결과 파일명 (SYSTEM_SPEC 3-5).
  * 형식: `{고유ID}_{제출일자 YYYYMMDD}_결과.csv`
- * 예:   `GA11Y-P26-014_20260909_결과.csv`
+ * 예:   `GA11Y-P26-7KQ3XM_20260909_결과.csv`
  *
  * 날짜는 참여자의 로컬 시간대 기준이다. 참여자가 "오늘 제출한 파일"로
  * 인식하는 날짜와 파일명이 어긋나지 않아야 하므로 UTC 를 쓰지 않는다.

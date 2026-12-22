@@ -1,19 +1,13 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import {
   ACCESSIBILITY_FEATURE_OPTIONS,
   BASIC_INFO_COPY,
   PATH_CODE_BY_ENROLLMENT,
 } from '../data/basicInfoFields';
-import {
-  canStillBecomeValid,
-  isValidParticipantId,
-  normalizeParticipantId,
-  readPathCode,
-} from '../lib/participantId';
+import { generateParticipantId, isValidParticipantId } from '../lib/participantId';
 import { EMPTY_BASIC_INFO } from '../types/basicInfo';
 import type { AccessibilityFeature, BasicInfo, Genre } from '../types/basicInfo';
 import type { ConsentValidationError } from '../types/consent';
-import type { FieldStatus } from '../components/ui/TextField';
 
 /**
  * DOM id 를 한 곳에 모아둔다. 오류 요약이 이 id 로 포커스를 옮긴다.
@@ -25,7 +19,6 @@ import type { FieldStatus } from '../components/ui/TextField';
  * 엉뚱한 요소를 가리켰다. 접미사를 고정해 구조적으로 막는다.
  */
 export const basicInfoDomId = {
-  participantId: 'basic-participant-id',
   gender: 'basic-gender',
   ageBracket: 'basic-age',
   enrollmentPath: 'basic-path',
@@ -39,6 +32,10 @@ export const basicInfoDomId = {
   dailyAssistiveDeviceNames: 'basic-assistive-names-input',
   accessibilityFeatures: 'basic-a11y-features',
   accessibilityFeatureOther: 'basic-a11y-features-other-input',
+  /** 고유 ID 가 없을 때 오류 요약이 포커스를 옮기는 곳. */
+  idGenerate: 'basic-id-generate',
+  /** 만든 ID 를 보여 주는 곳. 만든 직후 포커스가 여기로 온다. */
+  idResult: 'basic-id-result',
 } as const;
 
 /** 그룹의 첫 선택지 id — 오류 요약이 라디오/체크박스로 포커스를 옮길 때 쓴다. */
@@ -50,25 +47,19 @@ const EXCLUSIVE_FEATURES = new Set<AccessibilityFeature>(
 
 export function useBasicInfoForm(initial: BasicInfo | null) {
   const [value, setValue] = useState<BasicInfo>(initial ?? EMPTY_BASIC_INFO);
+  const valueRef = useRef(value);
+  valueRef.current = value;
   const [submitAttempted, setSubmitAttempted] = useState(false);
 
   /**
-   * 고유 ID 입력란을 한 번이라도 떠났는지.
-   *
-   * 타이핑 중인 미완성 값을 "틀렸다"고 하지 않기 위해 필요하다.
-   * 떠난 뒤에는 미완성도 오류로 본다.
+   * 참여 경로를 바꿔서 이미 만든 ID 가 지워졌는지.
+   * 지워진 사실을 그 자리에서 알려야 참여자가 "왜 ID 가 사라졌지?"를 겪지 않는다.
    */
-  const [idBlurred, setIdBlurred] = useState(false);
+  const [idResetByPath, setIdResetByPath] = useState(false);
 
   /** 필드 하나를 바꾼다. onChange 가 호출될 때마다 화면이 즉시 저장한다. */
   const setField = useCallback(<K extends keyof BasicInfo>(key: K, next: BasicInfo[K]) => {
     setValue((prev) => ({ ...prev, [key]: next }));
-  }, []);
-
-  /** 고유 ID — 소문자로 입력해도 대문자로 바꿔 저장한다. */
-  const setParticipantId = useCallback((raw: string) => {
-    // 값 전체를 대문자화하므로 길이가 바뀌지 않아 캐럿 위치가 튀지 않는다.
-    setValue((prev) => ({ ...prev, participantId: raw.toUpperCase() }));
   }, []);
 
   const toggleGenre = useCallback((genre: Genre, checked: boolean) => {
@@ -112,12 +103,25 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     [],
   );
 
+  /**
+   * 참여 경로를 바꾸면 이미 만든 ID 를 지운다. ID 의 경로코드가 새 경로와
+   * 맞지 않게 되기 때문이다. ID 는 아직 어디에도 보내지 않았으므로 다시
+   * 만들어도 잃는 것이 없다.
+   */
   const setEnrollmentPath = useCallback((path: BasicInfo['enrollmentPath']) => {
-    setValue((prev) => ({
-      ...prev,
-      enrollmentPath: path,
-      enrollmentPathOther: path === 'other' ? prev.enrollmentPathOther : '',
-    }));
+    // 알림 상태는 갱신 함수 밖에서 정한다. 갱신 함수는 두 번 실행될 수 있다.
+    const current = valueRef.current;
+    if (path !== current.enrollmentPath && current.participantId !== '') setIdResetByPath(true);
+    setValue((prev) => {
+      const pathChanged = path !== prev.enrollmentPath;
+      return {
+        ...prev,
+        enrollmentPath: path,
+        enrollmentPathOther: path === 'other' ? prev.enrollmentPathOther : '',
+        participantId: pathChanged ? '' : prev.participantId,
+        participantIdIssuedAt: pathChanged ? '' : prev.participantIdIssuedAt,
+      };
+    });
   }, []);
 
   const setDailyAssistiveDeviceUse = useCallback((use: BasicInfo['dailyAssistiveDeviceUse']) => {
@@ -128,54 +132,12 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     }));
   }, []);
 
-  /* ── 고유 ID 실시간 상태 ──────────────────────────────────────────────── */
-
-  const idStatus = useMemo<FieldStatus>(() => {
-    const raw = value.participantId;
-    if (raw.length === 0) return submitAttempted || idBlurred ? 'invalid' : 'none';
-    if (isValidParticipantId(raw)) return 'valid';
-    /*
-     * 더 입력하면 유효해질 수 있는 값이면 아직 오류로 보지 않는다.
-     * 포커스를 떠났거나 제출을 시도한 뒤에는 미완성도 오류다.
-     */
-    if (canStillBecomeValid(raw)) return submitAttempted || idBlurred ? 'invalid' : 'pending';
-    return 'invalid';
-  }, [value.participantId, submitAttempted, idBlurred]);
-
-  const idError = useMemo<string | null>(() => {
-    if (idStatus !== 'invalid') return null;
-    return value.participantId.length === 0
-      ? BASIC_INFO_COPY.participantId.missing
-      : BASIC_INFO_COPY.participantId.invalid;
-  }, [idStatus, value.participantId]);
-
-  /**
-   * ID 의 경로코드와 참여 경로 선택이 어긋나는지.
-   * 관리자가 다른 경로 코드로 발급했을 수 있으므로 경고만 하고 진행은 막지 않는다.
-   */
-  const pathMismatchWarning = useMemo<string | null>(() => {
-    const code = readPathCode(value.participantId);
-    if (code === null || value.enrollmentPath === null) return null;
-    return PATH_CODE_BY_ENROLLMENT[value.enrollmentPath] === code
-      ? null
-      : BASIC_INFO_COPY.enrollmentPath.mismatch;
-  }, [value.participantId, value.enrollmentPath]);
-
   /* ── 검증 ─────────────────────────────────────────────────────────────── */
 
   /** 화면 순서(위 → 아래)와 같은 순서로 오류를 담는다. */
   const errors = useMemo<ConsentValidationError[]>(() => {
     const list: ConsentValidationError[] = [];
     const C = BASIC_INFO_COPY;
-
-    if (!isValidParticipantId(value.participantId)) {
-      list.push({
-        key: 'participantId',
-        targetId: basicInfoDomId.participantId,
-        message:
-          value.participantId.length === 0 ? C.participantId.missing : C.participantId.invalid,
-      });
-    }
 
     if (value.gender === null) {
       list.push({
@@ -270,8 +232,41 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
       });
     }
 
+    // 고유 ID 는 화면 맨 아래에서 만들므로 오류도 맨 마지막에 둔다.
+    if (!isValidParticipantId(value.participantId)) {
+      list.push({
+        key: 'participantId',
+        targetId: basicInfoDomId.idGenerate,
+        message: C.participantId.missing,
+      });
+    }
+
     return list;
   }, [value]);
+
+  /**
+   * 고유 ID 를 만든다.
+   *
+   * 다른 항목이 다 채워져 있어야 만든다. 경로코드가 참여 경로에서 나오고,
+   * "다 입력한 뒤 마지막에 만든다"는 흐름이어야 참여자가 순서를 헷갈리지 않는다.
+   * 빠진 항목이 있으면 만들지 않고 false 를 돌려준다 — 화면이 오류 요약을 띄우고
+   * 첫 빠진 항목으로 이동시킨다.
+   *
+   * 이미 만든 ID 가 있으면 그대로 둔다. 한 번 본 ID 가 버튼을 다시 누를 때마다
+   * 바뀌면, 적어 둔 사람과 결과 파일의 ID 가 달라질 수 있다.
+   */
+  const generateId = useCallback((): boolean => {
+    const blocking = errors.filter((e) => e.key !== 'participantId');
+    if (blocking.length > 0) return false;
+    if (value.enrollmentPath === null) return false;
+    if (isValidParticipantId(value.participantId)) return true;
+
+    const issuedAt = new Date();
+    const id = generateParticipantId(PATH_CODE_BY_ENROLLMENT[value.enrollmentPath], issuedAt);
+    setValue((prev) => ({ ...prev, participantId: id, participantIdIssuedAt: issuedAt.toISOString() }));
+    setIdResetByPath(false);
+    return true;
+  }, [errors, value.enrollmentPath, value.participantId]);
 
   const errorFor = useCallback(
     (key: string): string | null => {
@@ -285,7 +280,6 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
   const normalized = useMemo<BasicInfo>(
     () => ({
       ...value,
-      participantId: normalizeParticipantId(value.participantId),
       enrollmentPathOther: value.enrollmentPathOther.trim(),
       genreOther: value.genreOther.trim(),
       dailyAssistiveDeviceNames: value.dailyAssistiveDeviceNames.trim(),
@@ -298,15 +292,12 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     value,
     normalized,
     setField,
-    setParticipantId,
     setEnrollmentPath,
     setDailyAssistiveDeviceUse,
     toggleGenre,
     toggleAccessibilityFeature,
-    idStatus,
-    idError,
-    onIdBlur: () => setIdBlurred(true),
-    pathMismatchWarning,
+    generateId,
+    idResetByPath,
     errors,
     errorFor,
     isComplete: errors.length === 0,

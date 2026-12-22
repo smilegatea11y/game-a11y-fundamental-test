@@ -4,6 +4,7 @@ import { ThemeToggle } from '../components/ui/ThemeToggle';
 import { SUBMISSION_INFO } from '../data/consentItems';
 import { ASPECT_GROUP_MAP, TYPE_LABEL } from '../data/disabilityFields';
 import { buildResultFilename } from '../lib/csv';
+import { PARTICIPANT_ID_EXAMPLE } from '../lib/participantId';
 import { STEP_LABEL, STEP_ORDER } from '../lib/sessionStore';
 import type { SessionStep } from '../lib/sessionStore';
 import { useScreenSetup } from '../lib/useScreenSetup';
@@ -87,7 +88,7 @@ export function PlaceholderScreen({ step, session }: PlaceholderScreenProps) {
                 <div className="detail-list__row">
                   <dt>고유 ID</dt>
                   <dd>
-                    <code>{basicInfo.participantId || '(미입력)'}</code>
+                    <code>{basicInfo.participantId || '(아직 만들지 않음)'}</code>
                   </dd>
                 </div>
                 <div className="detail-list__row">
@@ -230,7 +231,7 @@ export function PlaceholderScreen({ step, session }: PlaceholderScreenProps) {
             <dd>
               <code>
                 {buildResultFilename(
-                  basicInfo?.participantId || 'GA11Y-P26-014',
+                  basicInfo?.participantId || PARTICIPANT_ID_EXAMPLE,
                   new Date(2026, 8, 9),
                 )}
               </code>
