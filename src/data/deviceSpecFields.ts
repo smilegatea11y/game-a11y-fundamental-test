@@ -6,7 +6,6 @@ import type {
   RefreshRate,
   Resolution,
   ScreenSize,
-  ViewingDistance,
 } from '../types/deviceSpec';
 
 /**
@@ -74,12 +73,6 @@ export const INPUT_DEVICE_OPTIONS: readonly FieldOption<InputDevice>[] = [
   { value: 'headMouse', label: '헤드 마우스' },
   { value: 'touch', label: '화면 터치' },
   { value: 'other', label: '기타 (직접 입력)', revealsDetail: true },
-];
-
-export const VIEWING_DISTANCE_OPTIONS: readonly FieldOption<ViewingDistance>[] = [
-  { value: 'under50', label: '50cm 미만', caption: '화면에 가까이 붙어 보는 편' },
-  { value: 'from50to70', label: '50~70cm', caption: '팔을 하나 뻗으면 화면에 닿는 정도' },
-  { value: 'over70', label: '70cm 초과', caption: '팔을 뻗어도 화면에 닿지 않는 정도' },
 ];
 
 /**
@@ -152,13 +145,6 @@ export const DEVICE_SPEC_COPY = {
     otherLabel: '입력장치 직접 입력',
     missing: '게임할 때 쓰는 입력장치를 하나 이상 선택해 주세요.',
     otherMissing: '입력장치를 직접 입력해 주세요.',
-  },
-
-  viewingDistance: {
-    legend: '화면과의 평균 시청 거리',
-    hint: '자로 재지 않으셔도 됩니다. 팔을 하나 뻗은 정도가 50~70cm입니다.',
-    // 시각 테스트(글자크기·대비인식)의 유효성이 이 값에 직접 걸려 있다. (스펙 3-4)
-    missing: '화면과의 시청 거리를 선택해 주세요. 시각 테스트 해석에 꼭 필요한 값입니다.',
   },
 
   audioOutput: {

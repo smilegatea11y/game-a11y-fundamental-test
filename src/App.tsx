@@ -3,6 +3,7 @@ import { ConsentScreen } from './screens/consent/ConsentScreen';
 import { DeviceSpecScreen } from './screens/deviceSpec/DeviceSpecScreen';
 import { DisabilityScreen } from './screens/disability/DisabilityScreen';
 import { PlaceholderScreen } from './screens/PlaceholderScreen';
+import { TestsScreen } from './screens/tests/TestsScreen';
 import { useStepHistory } from './lib/useStepHistory';
 import { useSession } from './state/useSession';
 
@@ -89,6 +90,8 @@ export function App() {
         return <DisabilityScreen session={session} onComplete={() => session.enterStep('device')} />;
       case 'device':
         return <DeviceSpecScreen session={session} onComplete={() => session.enterStep('tests')} />;
+      case 'tests':
+        return <TestsScreen session={session} onComplete={() => session.enterStep('submit')} />;
       // 아직 만들지 않은 단계는 공용 자리표시 화면이 받는다.
       default:
         return <PlaceholderScreen step={step} session={session} />;

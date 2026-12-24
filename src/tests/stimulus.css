@@ -1,0 +1,849 @@
+/*
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  테스트 자극 — 표준화된 고정값 (CLAUDE.md "테스트 자극")
+ * ─────────────────────────────────────────────────────────────────────────────
+ *  이 파일은 tokens.css 의 변수를 쓰지 않는다. 자극의 색·크기·전환은 참여자의
+ *  화면 설정(밝은/어두운 화면, 움직임 줄이기, 고대비 모드)에 따라 바뀌면
+ *  안 된다 — 바뀌면 참여자마다 다른 자극을 본 셈이 되어 측정값을 비교할 수 없다.
+ *
+ *  - 색은 고정 16진수 값. 테마가 바뀌어도 그대로다
+ *  - 크기는 px. rem 을 쓰면 브라우저 기본 글자 크기 설정을 따라간다
+ *    (브라우저 확대/축소는 막을 수 없다 — 그래서 결과에 devicePixelRatio 를 남긴다)
+ *  - forced-color-adjust: none — Windows 고대비 모드가 색을 덮어쓰지 않게 한다
+ *  - transition 없음 — 자극은 한 프레임에 켜지고 꺼진다. 서서히 밝아지면
+ *    "언제 나타났는지"가 정의되지 않는다
+ *
+ *  자극을 바꾸면 해당 테스트의 PROTOCOL 버전(config.ts)을 올린다.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+
+/* ── 반응속도 (rt-v1) ─────────────────────────────────────────────────────── */
+
+/* 반응 영역과 안내 문구는 선택 반응속도(crt-v1)도 같은 값을 쓴다. */
+.rt-arena,
+.crt-arena {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 400px;
+  margin: 16px 0;
+  border-radius: 0;
+  /* 배경: 근검정. 순수 검정은 원이 켜질 때 번짐이 가장 심하다. */
+  background: #1c1d21;
+  forced-color-adjust: none;
+  /* 클릭 반응 시 텍스트 선택·스크롤 등이 끼어들지 않게 한다. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+
+.rt-stimulus {
+  width: 200px;
+  height: 200px;
+  flex: none;
+  border-radius: 50%;
+  /* 꺼진 상태: 어디를 볼지 알 수 있을 만큼만 보이는 회색 */
+  background: #45474d;
+  forced-color-adjust: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+/*
+ * 켜진 상태: 대비가 높은 노랑. 흰색보다 변화가 확실히 느껴진다.
+ * 회색에서 노랑으로 바뀔 때 밝기(휘도)도 크게 오르므로(꺼진 원 대비 6.49:1,
+ * 배경 대비 11.76:1 — 브라우저 실측) 색각이상이 있어도 "밝아졌다"는 신호는 그대로 받는다.
+ * 셸의 포커스 링 노랑(#ffe83d)과 겹치지 않게 더 진한 노랑을 쓴다.
+ */
+.rt-stimulus[data-state='on'] {
+  background: #ffd400;
+}
+
+/*
+ * 반응 영역 안의 큰 문구 ("연습!", "이제 측정합니다", "너무 빨랐어요!").
+ * 자극이 아니라 안내이므로 글자 크기는 셸 토큰을 따른다. 다만 배경이 고정된
+ * 근검정이라 글자색도 고정한다 (테마를 따르면 밝은 화면에서 검은 글자가 된다).
+ * 원 위쪽에 두어 원을 가리지 않는다. 신호를 기다리는 동안에는 비어 있다.
+ */
+.rt-message,
+.crt-message {
+  position: absolute;
+  top: 24px;
+  left: 16px;
+  right: 16px;
+  margin: 0;
+  color: #f2f4f8;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  forced-color-adjust: none;
+}
+
+/* ── 선택 반응속도 (crt-v1) ───────────────────────────────────────────────── */
+
+/*
+ * 꺼진 원은 반응속도와 같은 회색 원 — 어디를 볼지 알려 준다.
+ * 신호는 원 안에 나타나는 노란 키 글자(영문 대문자 또는 숫자). 색이 아니라 글자
+ * 모양으로만 구분하고(색각이상과 섞이지 않게), 화면 가운데에만 나온다(시야 결손과
+ * 섞이지 않게).
+ */
+.crt-stimulus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 200px;
+  height: 200px;
+  flex: none;
+  border-radius: 50%;
+  background: #45474d;
+  forced-color-adjust: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+/*
+ * 글자: 크기·굵기·글꼴을 고정한다. 글꼴은 사이트에 직접 올린 Pretendard Bold —
+ * 참여자 기기의 글꼴이 바뀌면 글자 모양이 달라지므로 tokens 가 아니라 여기서 정한다.
+ * 숫자 0·1 과 헷갈리는 영문 O·I 는 키 목록에서 뺐다 (config.ts).
+ */
+.crt-symbol {
+  color: #ffd400;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 140px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  visibility: hidden;
+  forced-color-adjust: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+.crt-stimulus[data-state='on'] .crt-symbol {
+  visibility: visible;
+}
+
+/* ── 조준 클릭 (pt-v1) ────────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역: 다른 테스트와 같은 근검정 배경. 표적 영역(576px 정사각형)이 위아래
+ * 12px 여유를 두고 들어가는 높이. 커서는 참여자 운영체제 설정(크기·색)을 그대로
+ * 쓴다 — 커서를 키워 쓰는 것도 그 사람의 실제 게임 환경이다.
+ */
+.pt-arena {
+  position: relative;
+  width: 100%;
+  min-width: 600px;
+  height: 600px;
+  margin: 16px 0;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+/* 표적 좌표의 기준. 크기는 config.ts 의 FIELD_SIZE_PX 와 같아야 한다 */
+.pt-field {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 576px;
+  height: 576px;
+  margin-left: -288px;
+  margin-top: -288px;
+}
+
+/*
+ * 꺼진 표적: 회색 테두리만 있는 원. 켜진 표적: 노랗게 속이 찬 원.
+ * 색만이 아니라 "속이 비었나/찼나"로도 구분된다 (색각이상과 섞이지 않게).
+ * 노랑은 다른 테스트의 자극과 같은 #ffd400.
+ * 대비 (브라우저 실측): 회색 테두리 / 배경 5.14:1, 노랑 / 배경 11.76:1.
+ */
+.pt-target {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #8b8e97;
+  border-radius: 50%;
+  background: transparent;
+  forced-color-adjust: none;
+  pointer-events: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+.pt-target[data-state='on'] {
+  border-color: #ffd400;
+  background: #ffd400;
+}
+
+/*
+ * 원 가운데의 안내 문구. 블록 시작 전에만 보이고 시작 표적을 누르면 비운다.
+ * 안내이므로 글자 크기는 셸 토큰을 따르고, 고정 배경 위라 글자색은 고정한다.
+ * 클릭을 가로채지 않게 pointer-events 를 끈다.
+ */
+.pt-message {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 340px;
+  margin: 0 0 0 -170px;
+  transform: translateY(-50%);
+  color: #f2f4f8;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  text-align: center;
+  /* 한국어 단어 중간에서 줄이 바뀌지 않게 */
+  word-break: keep-all;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+/* ── 키 조합 (kc-v1) ──────────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역은 반응속도와 같은 근검정 영역을 쓴다 (.kc-arena 는 .rt-arena 와 같은 값).
+ * 신호는 가운데의 키 이름 상자들. 1부는 "+", 2부는 "→" 로 잇는다 — 색이 아니라
+ * 기호로 구분한다. 꺼져 있을 때는 자리를 차지한 채 보이지 않는다(visibility).
+ */
+.kc-arena {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 400px;
+  margin: 16px 0;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+.kc-cue {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  visibility: hidden;
+  forced-color-adjust: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+.kc-cue[data-state='on'] {
+  visibility: visible;
+}
+
+/* 키 상자: 글꼴·크기·굵기 고정. 노랑은 다른 테스트 자극과 같은 #ffd400 (배경 대비 11.76:1) */
+.kc-key {
+  min-width: 96px;
+  padding: 12px 20px;
+  border: 3px solid #ffd400;
+  border-radius: 12px;
+  color: #ffd400;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.kc-sep {
+  color: #f2f4f8;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* 반응 영역 위쪽의 큰 안내 문구 — 반응속도와 같은 규칙 */
+.kc-message {
+  position: absolute;
+  top: 24px;
+  left: 16px;
+  right: 16px;
+  margin: 0;
+  color: #f2f4f8;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+  forced-color-adjust: none;
+}
+
+/* ── 연타 (tap-v1) ────────────────────────────────────────────────────────── */
+
+/*
+ * 이 테스트에는 측정할 시각 자극이 없다. 반응 영역은 다른 테스트와 같은 근검정
+ * 영역을 쓰고, 안에는 안내 문구와 남은 시간만 둔다. 둘 다 안내이므로 글자 크기는
+ * 셸 토큰을 따르고, 고정 배경 위라 글자색은 고정한다.
+ */
+.tap-arena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  width: 100%;
+  height: 400px;
+  margin: 16px 0;
+  padding: 0 16px;
+  box-sizing: border-box;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.tap-message {
+  margin: 0;
+  color: #f2f4f8;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+  forced-color-adjust: none;
+}
+
+/* 남은 시간 — 노란 큰 숫자. 매초 바뀌지만 깜빡이지 않는다 */
+.tap-clock {
+  min-height: 1.2em;
+  margin: 0;
+  color: #ffd400;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  forced-color-adjust: none;
+}
+
+/* ── 누르고 떼기 (hr-v1) ─────────────────────────────────────────────────────── */
+
+/*
+ * 자극은 막대 하나다: 테두리(회색) 안을 노란색이 왼쪽부터 같은 속도로 채운다.
+ * 채움은 transform 으로 매 프레임 그린다 (transition 없음).
+ */
+.hr-arena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 56px;
+  width: 100%;
+  height: 400px;
+  margin: 16px 0;
+  padding: 0 24px;
+  box-sizing: border-box;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+
+.hr-message {
+  min-height: 1.3em;
+  margin: 0;
+  color: #f2f4f8;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+  forced-color-adjust: none;
+}
+
+/*
+ * 막대 오른쪽 끝에 "떼기" 칸이 있다 (폭은 엔진 설정에서 % 로 넣는다).
+ * 층: 떼기 칸 바탕(.hr-end) → 노란 채움(.hr-fill) → 칸 경계선·글자(.hr-end-label).
+ * 채움은 칸 입구에서 멈추지 않고 칸 안까지 이어지므로, 글자·경계선을 채움 위에 둔다.
+ * 떼기 칸 바탕은 평소 회색, 채움이 입구에 닿으면 오프화이트로 한 번에 바뀐다 (깜빡이지 않는다).
+ * 색만으로 구분하지 않도록 칸 안에 "떼기" 글자를 둔다.
+ *   대비(브라우저 측정 2026-12-22): 회색 칸 위 글자 5.85:1, 밝아진 칸 위 글자 17.39:1,
+ *   회색 칸 대 빈 막대 5.85:1, 회색 → 오프화이트 바뀜 2.97:1, 노란 채움 위 글자 13.38:1
+ */
+.hr-bar {
+  position: relative;
+  flex: none;
+  width: 700px;
+  max-width: 100%;
+  height: 72px;
+  box-sizing: border-box;
+  border: 3px solid #8b8e97;
+  background: #0e0f13;
+  overflow: hidden;
+  forced-color-adjust: none;
+}
+
+.hr-end,
+.hr-fill,
+.hr-end-label {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  forced-color-adjust: none;
+}
+
+.hr-end {
+  right: 0;
+  background: #8b8e97;
+}
+
+.hr-end[data-state='on'] {
+  background: #f2f4f8;
+}
+
+.hr-fill {
+  left: 0;
+  right: 0;
+  background: #ffd400;
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+.hr-end-label {
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border-left: 3px solid #0e0f13;
+  color: #0e0f13;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+/* ── 청각 H2 소리 방향 (sdir-v1) · H3 효과음 구분 (sfx-v1) ─────────────────── */
+
+/*
+ * 청각 테스트의 신호는 소리다. 화면은 답을 고르는 자리만 보여 주고 측정 중에
+ * 바뀌지 않는다 — 고른 답에만 굵은 노란 테두리가 잠깐 붙는다 ("이걸 골랐다".
+ * 맞고 틀림은 보여 주지 않는다). 영역 바탕은 반응속도와 같은 근검정.
+ * 상자 테두리 회색 #8b8e97 은 누르고 떼기(hr-v1)와 같은 값.
+ * 대비(계산값, 2026-12-23): 상자 글자 17.39 · 영역 문구 15.29 · 테두리 대 영역 5.14 ·
+ * 테두리 대 상자 5.85 · 고른 답 노랑 대 영역 11.76
+ */
+.hd-arena,
+.he-arena {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 400px;
+  margin: 16px 0;
+  padding: 72px 24px 24px;
+  box-sizing: border-box;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hd-arena .rt-message,
+.he-arena .rt-message {
+  top: 20px;
+}
+
+.hd-arena {
+  justify-content: space-between;
+  gap: 24px;
+  cursor: pointer;
+}
+
+.hd-side,
+.he-choice {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 3px solid #8b8e97;
+  background: #0e0f13;
+  color: #f2f4f8;
+  font-family: 'Pretendard', sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+  forced-color-adjust: none;
+  transition: none !important;
+}
+
+.hd-side {
+  width: 240px;
+  height: 140px;
+  font-size: 36px;
+}
+
+.he-choices {
+  display: flex;
+  gap: 24px;
+}
+
+.he-choice {
+  flex-direction: column;
+  gap: 8px;
+  width: 210px;
+  height: 200px;
+  cursor: pointer;
+}
+
+.he-key {
+  font-size: 24px;
+}
+
+.he-symbol {
+  font-size: 56px;
+  line-height: 1;
+}
+
+.he-label {
+  font-size: 24px;
+}
+
+.hd-side[data-state='chosen'],
+.he-choice[data-state='chosen'] {
+  border-width: 6px;
+  border-color: #ffd400;
+}
+
+/* ── 표적 찾기 (vf-v1) ────────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역: 창 전체(위쪽 줄 아래). 다른 테스트와 같은 근검정 배경. 좌표의 기준이다.
+ * 커서는 참여자 운영체제 설정을 그대로 쓴다.
+ */
+.vf-arena {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+/*
+ * 가운데 시작점(지름 64px, config.ts START_MARK_PX).
+ * ready  — 회색 테두리 원 + 가운데 십자. 누르라는 표시
+ * waiting — 눌렀음: 작은 회색 점(지름 16px)만 남아 눈을 가운데에 붙잡는다
+ * 회색 #8b8e97 / 배경 5.14:1 (조준 클릭의 꺼진 표적과 같은 값)
+ */
+.vf-start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  box-sizing: border-box;
+  width: 64px;
+  height: 64px;
+  margin: -32px 0 0 -32px;
+  border: 2px solid #8b8e97;
+  border-radius: 50%;
+  forced-color-adjust: none;
+  pointer-events: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+.vf-start::before,
+.vf-start::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: #8b8e97;
+}
+
+.vf-start::before {
+  width: 28px;
+  height: 4px;
+  margin: -2px 0 0 -14px;
+}
+
+.vf-start::after {
+  width: 4px;
+  height: 28px;
+  margin: -14px 0 0 -2px;
+}
+
+.vf-start[data-state='waiting'] {
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border: none;
+  background: #8b8e97;
+}
+
+.vf-start[data-state='waiting']::before,
+.vf-start[data-state='waiting']::after,
+.vf-start[data-state='off'] {
+  display: none;
+}
+
+/*
+ * 표적: 노랗게 속이 찬 원 (#ffd400, 다른 테스트 자극과 같은 값. 배경 대비 11.76:1).
+ * 위치·크기는 엔진이 정한다. 한 프레임에 켜지고 꺼진다.
+ */
+.vf-target {
+  position: absolute;
+  border-radius: 50%;
+  background: #ffd400;
+  forced-color-adjust: none;
+  pointer-events: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+.vf-target[data-state='off'] {
+  display: none;
+}
+
+/*
+ * 시작점 아래 안내 문구. 첫 시작점을 누르면 비운다. 글자 크기는 셸 토큰을 따르고
+ * 고정 배경 위라 글자색은 고정한다 (.pt-message 와 같은 값).
+ */
+.vf-message {
+  position: absolute;
+  left: 50%;
+  top: calc(50% + 56px);
+  width: 360px;
+  margin: 0 0 0 -180px;
+  color: #f2f4f8;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+/* ── 보기 테스트 (see-v1) ─────────────────────────────────────────────────── */
+
+/*
+ * 바탕은 순수 회색 고정값: 어두운 #1c1c1c(28) / 밝은 #f0f0f0(240). 대비를 계산하려고
+ * 색조 없는 회색을 쓴다 (다른 테스트의 #1c1d21 은 푸른 기가 조금 있다).
+ * 순수 검정·흰색은 번짐이 가장 심해서 쓰지 않는다. 고리 회색값은 엔진이 정한다.
+ */
+.sg-arena {
+  position: relative;
+  width: 100%;
+  min-width: 600px;
+  height: 520px;
+  margin: 16px 0;
+  background: #1c1c1c;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sg-arena[data-bg='light'] {
+  background: #f0f0f0;
+}
+
+/* 고리: 영역 정가운데. 크기는 엔진이 기기 픽셀 단위로 정한다 */
+.sg-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+
+/* 회차 사이 문구 ("연습!", "트인 곳은 위였어요"). 고리가 지워진 뒤에만 나오므로 가운데에 둔다 */
+.sg-message {
+  position: absolute;
+  left: 120px;
+  right: 120px;
+  top: 50%;
+  margin: 0;
+  transform: translateY(-50%);
+  color: #f2f2f2;
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.3;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+.sg-arena[data-bg='light'] .sg-message {
+  color: #1c1c1c;
+}
+
+/*
+ * 화살표 칸: 영역 가장자리 네 곳 — 트인 쪽의 칸을 누르면 된다. 고리에서 멀리 둬서
+ * 자극 옆에 밝은 면이 붙지 않게 한다. 크기 88px (클릭 타겟 44px 의 두 배).
+ * 대비 (WCAG 공식 계산): 어두운 바탕 — 글자 #f2f2f2 / 칸 #0e0e0e 17.24:1, 테두리 #8b8b8b / 바탕 5.00:1
+ *                       밝은 바탕 — 글자 #1c1c1c / 칸 #fafafa 16.33:1, 테두리 #6b6b6b / 바탕 4.68:1
+ * 문구 #f2f2f2 / #1c1c1c 15.22:1, #1c1c1c / #f0f0f0 14.95:1
+ */
+.sg-answer {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 88px;
+  height: 88px;
+  border: 3px solid #8b8b8b;
+  background: #0e0e0e;
+  color: #f2f2f2;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  forced-color-adjust: none;
+}
+
+.sg-answer--up {
+  top: 16px;
+  left: 50%;
+  margin-left: -44px;
+}
+
+.sg-answer--down {
+  bottom: 16px;
+  left: 50%;
+  margin-left: -44px;
+}
+
+.sg-answer--left {
+  left: 16px;
+  top: 50%;
+  margin-top: -44px;
+}
+
+.sg-answer--right {
+  right: 16px;
+  top: 50%;
+  margin-top: -44px;
+}
+
+.sg-arena[data-bg='light'] .sg-answer {
+  border-color: #6b6b6b;
+  background: #fafafa;
+  color: #1c1c1c;
+}
+
+/* 고른 칸: 색만이 아니라 테두리 굵기(3 → 6px)로도 바뀐다 */
+.sg-answer[data-state='chosen'] {
+  border-width: 6px;
+  border-color: #ffd400;
+}
+
+.sg-arena[data-bg='light'] .sg-answer[data-state='chosen'] {
+  border-color: #1c1c1c;
+}
+
+/* ── 색 구분 테스트 (col-v1) ──────────────────────────────────────────────── */
+
+/*
+ * 보기 테스트의 어두운 영역(#1c1c1c)·화살표 칸·문구를 그대로 쓰고, 판이 들어가게 높이만
+ * 키운다. 판 336px 이 위·아래 화살표 칸(가장자리 16px + 88px)과 겹치지 않는 높이다.
+ * 판의 색은 엔진이 기기 픽셀 단위로 칠한다.
+ */
+.cl-arena {
+  height: 600px;
+}
+
+/* 판: 영역 정가운데. 판을 직접 눌러도 답이 된다 (누른 쪽 — 가운데 24px 안은 무시) */
+.cl-board {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  image-rendering: pixelated;
+}
+
+/*
+ * 색 변화 알아채기. 원은 대기가 시작될 때 바뀌기 전 색(--cc-from)으로 나타나고, 신호 때
+ * 바뀐 뒤 색(--cc-to)으로 한 번에 바뀐다 (반응속도 엔진이 data-state 를 on 으로). 누르면 사라진다.
+ * 서서히 바뀌지 않게 transition 을 두지 않는다
+ */
+.cc-arena {
+  height: 520px;
+}
+
+.cc-signal {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: var(--cc-from, #1c1c1c);
+  forced-color-adjust: none;
+  pointer-events: none;
+}
+
+.cc-signal[data-state='on'] {
+  background: var(--cc-to, #1c1c1c);
+}
+
+/* 누른 뒤~다음 대기 시작 전에는 원을 지운다 (다음 색이 이어 나와 또 바뀐 것처럼 보이지 않게) */
+.cc-signal[data-shown='false'] {
+  visibility: hidden;
+}
+
+/* 회차 사이 문구는 원 아래에 둔다 (원 위에 겹치지 않게) */
+.cc-message {
+  top: calc(50% + 100px);
+}
+
+/* ── 글자 보기 테스트 (txt-v4) ─────────────────────────────────────────────── */
+
+/*
+ * 바탕과 문장은 엔진이 영역 전체 크기의 캔버스에 기기 픽셀 단위로 그린다 — 화면 글자로 두면
+ * 브라우저 "최소 글꼴 크기" 설정이 끼어든다. 바탕 회색값은 보기 테스트와 같다
+ * (어두운 #1c1c1c · 밝은 #f0f0f0 · 게임 장면은 평균 62 둘레의 얼룩).
+ * 높이 400px: 가장 큰 글자(120px)와 회차 사이 문구가 들어간다.
+ */
+.tx-arena {
+  height: 400px;
+  overflow: hidden;
+}
+
+.tx-canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}

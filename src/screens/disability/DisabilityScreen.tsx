@@ -11,6 +11,7 @@ import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   AFFECTED_AREA_OPTIONS,
   ASPECT_GROUP_MAP,
+  COLOR_VISION_TYPE_OPTIONS,
   DISABILITY_COPY as C,
   NARRATIVE_EXAMPLES,
   PRIMARY_TYPE_OPTIONS,
@@ -287,6 +288,21 @@ export function DisabilityScreen({ session, onComplete }: DisabilityScreenProps)
                           onToggle={(side, checked) =>
                             checked && form.setAspectSide(group, aspect, side)
                           }
+                        />
+                      );
+                    }
+                    if (option?.needsColorType) {
+                      return (
+                        <OptionGroup
+                          type="radio"
+                          groupId={domId.colorType}
+                          legend={C.step2.colorTypeLegend}
+                          error={form.errorFor('color-type')}
+                          options={COLOR_VISION_TYPE_OPTIONS}
+                          selected={
+                            form.value.colorVisionType === null ? [] : [form.value.colorVisionType]
+                          }
+                          onToggle={(type, checked) => checked && form.setColorVisionType(type)}
                         />
                       );
                     }

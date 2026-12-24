@@ -71,6 +71,15 @@ export type BodySide = 'right' | 'left' | 'both';
  */
 export type DisabilityRegistration = 'registered' | 'unregistered';
 
+/**
+ * "색을 구분하기 어려움"을 고른 사람에게 덧붙여 묻는 값.
+ *
+ * 색 구분 테스트(V3-2, 녹색약용 보정 화면)를 띄울지 정하는 데 쓴다 —
+ * 파랑·노랑이 어렵거나 대부분의 색이 어려우면 빨강·초록용 보정은 의미가 없다.
+ * 진단명(적색약·녹색약·청색약)이 아니라 겪는 일로 묻는다.
+ */
+export type ColorVisionType = 'redGreen' | 'blueYellow' | 'most' | 'unsure';
+
 export interface DisabilityInfo {
   /** 1단계 — 갈림길. 이 값에 따라 아래 두 갈래 중 하나만 채워진다. */
   registration: DisabilityRegistration | null;
@@ -114,6 +123,9 @@ export interface DisabilityInfo {
    */
   aspectSideByKey: Record<string, BodySide>;
 
+  /** 2단계 — "색을 구분하기 어려움"을 골랐을 때 어떤 색이 어려운지. 고르지 않았으면 null */
+  colorVisionType: ColorVisionType | null;
+
   /** 3단계 — 주관식 부연 설명 (선택) */
   narrative: string;
 }
@@ -126,6 +138,7 @@ export const EMPTY_DISABILITY_INFO: DisabilityInfo = {
   aspectsByGroup: {},
   aspectOtherByGroup: {},
   aspectSideByKey: {},
+  colorVisionType: null,
   narrative: '',
 };
 

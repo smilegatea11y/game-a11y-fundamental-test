@@ -113,6 +113,13 @@
   color: var(--color-text);
 }
 
+/* 이 기기로는 참여할 수 없음 — 진행을 막는 안내라 오류 색(주황빨강) + ⚠ 글자 */
+.notice--blocked {
+  border-color: var(--color-danger);
+  border-width: var(--border-width-strong);
+  background: var(--color-danger-surface);
+}
+
 /* 데이터 전달 경로 고지 — 일반 안내문과 구분되게 핫핑크로 강조한다. */
 .notice--flow {
   border-color: var(--color-accent);

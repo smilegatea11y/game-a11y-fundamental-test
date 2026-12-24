@@ -36,7 +36,7 @@ interface TextFieldProps {
    */
   labelHidden?: boolean;
   type?: 'text' | 'tel' | 'email';
-  inputMode?: 'text' | 'tel' | 'email';
+  inputMode?: 'text' | 'tel' | 'email' | 'numeric';
   /** 입력 최대 길이. 형식이 고정된 값(고유 ID)에 쓴다. */
   maxLength?: number;
   /**

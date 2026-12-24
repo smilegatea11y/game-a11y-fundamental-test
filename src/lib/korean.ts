@@ -32,3 +32,4 @@ export function withSubjectParticle(word: string): string {
   const hasFinalConsonant = (code - 0xac00) % 28 !== 0;
   return `${word}${hasFinalConsonant ? '이' : '가'}`;
 }
+

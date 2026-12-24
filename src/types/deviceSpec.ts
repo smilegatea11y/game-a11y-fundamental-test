@@ -31,15 +31,6 @@ export type InputDevice =
   | 'touch'
   | 'other';
 
-/**
- * 화면과의 거리.
- *
- * 구간을 "팔 하나 뻗은 거리(약 50~70cm)"에 맞춰 끊는다. 자로 재라고 할 것이
- * 아니라면 기준점이 구간 한가운데를 가로지르면 안 된다 — 같은 자세로 앉은
- * 두 사람이 서로 다른 칸을 고르게 된다.
- */
-export type ViewingDistance = 'under50' | 'from50to70' | 'over70';
-
 export type AudioOutput = 'builtInSpeaker' | 'externalSpeaker' | 'wiredHeadset' | 'wirelessHeadset' | 'noSound';
 
 /**
@@ -72,7 +63,10 @@ export interface DeviceSpec {
   inputDevices: InputDevice[];
   inputDeviceOther: string;
 
-  viewingDistance: ViewingDistance | null;
+  /*
+   * 화면과의 거리는 여기서 묻지 않는다. 시각 테스트 앞의 "화면 맞추기"에서 더 잘게 묻는다
+   * (types/viewingSetup.ts). 두 곳에서 같은 것을 묻지 않기 위해 옮겼다 (2026-12-24).
+   */
 
   audioOutput: AudioOutput | null;
 
@@ -90,7 +84,6 @@ export const EMPTY_DEVICE_SPEC: DeviceSpec = {
   refreshRate: null,
   inputDevices: [],
   inputDeviceOther: '',
-  viewingDistance: null,
   audioOutput: null,
   extraDevices: [],
 };

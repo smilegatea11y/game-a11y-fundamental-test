@@ -3,6 +3,8 @@ import type { BasicInfo } from '../types/basicInfo';
 import type { DeviceSpec } from '../types/deviceSpec';
 import type { DisabilityInfo } from '../types/disability';
 import type { ConsentRecord } from '../types/consent';
+import { EMPTY_TESTS_STATE } from '../types/tests';
+import type { TestsState } from '../types/tests';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -36,7 +38,7 @@ const LEGACY_KEYS = ['gaft.consent'];
  * 다시 시작한다. 다음 화면(기본정보 등)의 필드를 SessionDraft 에 추가할 때
  * 함께 올릴 것.
  */
-export const SESSION_SCHEMA_VERSION = 9;
+export const SESSION_SCHEMA_VERSION = 29;
 
 /** 로그가 무한히 커지지 않게 제한한다. 테스트 단계에서 항목이 빠르게 늘어난다. */
 const MAX_LOG_ENTRIES = 400;
@@ -93,6 +95,9 @@ export type SessionLogType =
   | 'step-entered'
   | 'section-saved'
   | 'session-reset'
+  | 'test-started'
+  | 'test-completed'
+  | 'test-skipped'
   | 'save-failed';
 
 export interface SessionLogEntry {
@@ -121,6 +126,8 @@ export interface SessionDraft {
   disability: DisabilityInfo | null;
   /** 기기 사양 (SYSTEM_SPEC 3-4). 입력 중에도 계속 갱신된다. */
   deviceSpec: DeviceSpec | null;
+  /** 역량 테스트 결과 (SYSTEM_SPEC 4). 테스트 하나가 끝날 때마다 저장된다. */
+  tests: TestsState;
   log: SessionLogEntry[];
 }
 
@@ -273,6 +280,7 @@ export function startSession(): { draft: SessionDraft; write: WriteResult } {
     basicInfo: null,
     disability: null,
     deviceSpec: null,
+    tests: EMPTY_TESTS_STATE,
     log: [{ at, type: 'session-started' }],
   };
   return { draft, write: persist(draft) };

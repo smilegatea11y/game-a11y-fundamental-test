@@ -9,6 +9,7 @@ import { EMPTY_DISABILITY_INFO, sideKey } from '../types/disability';
 import type {
   AspectGroup,
   BodySide,
+  ColorVisionType,
   DisabilityInfo,
   DisabilityRegistration,
   DisabilitySeverity,
@@ -26,6 +27,7 @@ export const disabilityDomId = {
   aspects: (group: AspectGroup) => `dis-aspects-${group}`,
   aspectOther: (group: AspectGroup) => `dis-aspects-${group}-other-input`,
   aspectSide: (group: AspectGroup, aspect: string) => `dis-side-${group}-${aspect}`,
+  colorType: 'dis-color-type',
   narrative: 'dis-narrative',
 } as const;
 
@@ -54,7 +56,10 @@ function pruneAspects(prev: DisabilityInfo, stillNeeded: Set<AspectGroup>): Disa
     if (stillNeeded.has(group as AspectGroup)) aspectSideByKey[key] = side;
   }
 
-  return { ...prev, aspectsByGroup, aspectOtherByGroup, aspectSideByKey };
+  // 색각 종류는 시각 그룹의 "색을 구분하기 어려움"에 딸린 값이다
+  const colorVisionType = stillNeeded.has('visionAspects') ? prev.colorVisionType : null;
+
+  return { ...prev, aspectsByGroup, aspectOtherByGroup, aspectSideByKey, colorVisionType };
 }
 
 export function useDisabilityForm(initial: DisabilityInfo | null) {
@@ -147,11 +152,14 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
       const aspectSideByKey = { ...prev.aspectSideByKey };
       if (!checked) delete aspectSideByKey[sideKey(group, aspect)];
 
+      const clearsColorType = !checked && group === 'visionAspects' && aspect === 'colorVision';
+
       return {
         ...prev,
         aspectsByGroup: { ...prev.aspectsByGroup, [group]: next },
         aspectOtherByGroup,
         aspectSideByKey,
+        colorVisionType: clearsColorType ? null : prev.colorVisionType,
       };
     });
   }, []);
@@ -168,6 +176,10 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
       ...prev,
       aspectSideByKey: { ...prev.aspectSideByKey, [sideKey(group, aspect)]: side },
     }));
+  }, []);
+
+  const setColorVisionType = useCallback((colorVisionType: ColorVisionType) => {
+    setValue((prev) => ({ ...prev, colorVisionType }));
   }, []);
 
   const setNarrative = useCallback((text: string) => {
@@ -247,6 +259,17 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
           });
         }
       }
+
+      for (const option of spec.options) {
+        if (!option.needsColorType || !selected.includes(option.value)) continue;
+        if (value.colorVisionType === null) {
+          list.push({
+            key: 'color-type',
+            targetId: `${disabilityDomId.colorType}-redGreen`,
+            message: C.step2.colorTypeMissing,
+          });
+        }
+      }
     }
 
     // 3단계는 선택이므로 검증하지 않는다. (스펙 3-3: "선택, 권장")
@@ -281,6 +304,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
     toggleAspect,
     setAspectOther,
     setAspectSide,
+    setColorVisionType,
     setNarrative,
     errors,
     errorFor,

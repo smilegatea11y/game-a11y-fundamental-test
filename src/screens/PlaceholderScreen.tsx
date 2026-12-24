@@ -9,7 +9,10 @@ import { STEP_LABEL, STEP_ORDER } from '../lib/sessionStore';
 import type { SessionStep } from '../lib/sessionStore';
 import { useScreenSetup } from '../lib/useScreenSetup';
 import type { useSession } from '../state/useSession';
+import type { TestDataMap, TestRecord } from '../types/tests';
 import './consent/consent.css';
+
+type CompletedRecord = Extract<TestRecord, { status: 'completed' }>;
 
 interface PlaceholderScreenProps {
   step: SessionStep;
@@ -23,6 +26,9 @@ const LOG_TYPE_LABEL: Record<string, string> = {
   'section-saved': '입력 저장',
   'session-reset': '세션 초기화',
   'save-failed': '저장 실패',
+  'test-started': '테스트 시작',
+  'test-completed': '테스트 완료',
+  'test-skipped': '테스트 건너뜀',
 };
 
 /**
@@ -197,6 +203,22 @@ export function PlaceholderScreen({ step, session }: PlaceholderScreenProps) {
                 </div>
               </>
             ) : null}
+
+            {draft !== null
+              ? Object.values(draft.tests.records).map((record) =>
+                  record === undefined ? null : (
+                    <div className="detail-list__row" key={record.testId}>
+                      <dt>테스트: {record.testId}</dt>
+                      <dd>
+                        {record.status === 'skipped'
+                          ? `건너뜀 (${record.skipReason})`
+                          : `완료 — ${describeTestData(record)}, 프레임 ${record.data.environment.frameIntervalMs ?? '-'}ms`}
+                        {` · 본측정 시작 ${record.runCount}회`}
+                      </dd>
+                    </div>
+                  ),
+                )
+              : null}
           </dl>
         </section>
       ) : null}
@@ -296,4 +318,57 @@ export function PlaceholderScreen({ step, session }: PlaceholderScreenProps) {
       </div>
     </main>
   );
+}
+
+/** 저장된 테스트 결과의 한 줄 요약. 결과 제출 화면이 생기면 이 자리표시 화면과 함께 없어진다. */
+function describeTestData(record: CompletedRecord): string {
+  switch (record.testId) {
+    case 'reactionTime': {
+      const s = (record.data as TestDataMap['reactionTime']).summary;
+      return `반응 ${s.hitCount}회, 중앙값 ${s.medianMs ?? '-'}ms`;
+    }
+    case 'choiceReaction': {
+      const s = (record.data as TestDataMap['choiceReaction']).summary;
+      return `맞음 ${s.hitCount}회, 중앙값 ${s.medianMs ?? '-'}ms`;
+    }
+    case 'pointing': {
+      const s = (record.data as TestDataMap['pointing']).summary;
+      return `처리량 ${s.throughputBps ?? '-'} bits/s, 오류율 ${s.errorRate ?? '-'}`;
+    }
+    case 'keyCombo': {
+      const kinds = (record.data as TestDataMap['keyCombo']).summary.kinds;
+      const hits = kinds.reduce((sum, k) => sum + k.hitCount, 0);
+      const total = kinds.reduce((sum, k) => sum + k.trialCount, 0);
+      return `성공 ${hits} / ${total}회`;
+    }
+    case 'tapping': {
+      const s = (record.data as TestDataMap['tapping']).summary;
+      return `10초 초당 ${s.burstTapsPerSecond ?? '-'}회, 30초 감소율 ${s.sustainedDecline ?? '-'}`;
+    }
+    case 'hearing': {
+      const parts = Object.entries((record.data as TestDataMap['hearing']).parts);
+      return parts.map(([id, p]) => `${id} ${p?.status === 'completed' ? '완료' : '건너뜀'}`).join(', ');
+    }
+    case 'seeing': {
+      const parts = Object.entries((record.data as TestDataMap['seeing']).parts);
+      return parts.map(([id, p]) => `${id} ${p?.status === 'completed' ? '완료' : '건너뜀'}`).join(', ');
+    }
+    case 'text': {
+      const parts = Object.entries((record.data as TestDataMap['text']).parts);
+      return parts.map(([id, p]) => `${id} ${p?.status === 'completed' ? '완료' : '건너뜀'}`).join(', ');
+    }
+    case 'color': {
+      const parts = Object.entries((record.data as TestDataMap['color']).parts);
+      const label = { completed: '완료', skipped: '건너뜀', notAssigned: '배정 안 됨' } as const;
+      return parts.map(([id, p]) => `${id} ${p ? label[p.status] : '-'}`).join(', ');
+    }
+    case 'visualField': {
+      const s = (record.data as TestDataMap['visualField']).summary;
+      return `맞힘 ${s.hitCount}/${s.trialCount}, 찾기·반응 중앙값 ${s.medianOnsetMs ?? '-'}ms`;
+    }
+    case 'holdRelease': {
+      const s = (record.data as TestDataMap['holdRelease']).summary;
+      return `끝까지 누름 ${s.reachedCount}/${s.trialCount}, 떼기까지 중앙값 ${s.medianReleaseLatencyMs ?? '-'}ms`;
+    }
+  }
 }

@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ErrorSummary } from '../../components/a11y/ErrorSummary';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
@@ -11,6 +11,7 @@ import {
   OPTIONAL_ITEMS,
   REQUIRED_ITEMS,
 } from '../../data/consentItems';
+import { hasMouseLikePointer } from '../../lib/deviceSupport';
 import { nextStepLabel } from '../../lib/sessionStore';
 import { useErrorFocus } from '../../lib/useErrorFocus';
 import { useScreenSetup } from '../../lib/useScreenSetup';
@@ -45,6 +46,8 @@ export function ConsentScreen({
    * body 로 튕기므로, 그때는 제목으로 옮겨 위치를 알려준다.
    */
   const headingRef = useScreenSetup('개인정보 수집·이용 동의', initialAnswers !== undefined);
+  // 휴대폰·태블릿(정밀한 포인터 없음)이면 동의 양식을 띄우지 않는다.
+  const deviceSupported = useMemo(() => hasMouseLikePointer(), []);
   const form = useConsentForm(initialAnswers);
   const errorSummaryRef = useRef<HTMLDivElement>(null);
 
@@ -115,6 +118,20 @@ export function ConsentScreen({
       {/* 읽기 시작 전에 바꿀 수 있어야 하므로 본문 맨 앞에 둔다. */}
       <ThemeToggle />
 
+      {/*
+        휴대폰·태블릿에서 열면 동의 양식을 띄우지 않는다. 개인정보를 다 입력한
+        뒤에야 테스트를 못 한다는 걸 알게 되면 안 되기 때문이다.
+      */}
+      {!deviceSupported ? (
+        <section className="notice notice--blocked" aria-labelledby="device-blocked-heading">
+          <h2 className="notice__heading" id="device-blocked-heading">
+            <span aria-hidden="true">⚠ </span>
+            {CONSENT_NOTICE.deviceBlockedTitle}
+          </h2>
+          <p className="notice__body">{CONSENT_NOTICE.deviceBlockedBody}</p>
+        </section>
+      ) : null}
+
       <section className="notice" aria-labelledby="notice-heading">
         <h2 className="notice__heading" id="notice-heading">
           먼저 확인해 주세요
@@ -122,6 +139,7 @@ export function ConsentScreen({
         <ul className="notice__list">
           <li>{CONSENT_NOTICE.purpose}</li>
           <li>{CONSENT_NOTICE.quit}</li>
+          <li>{CONSENT_NOTICE.device}</li>
           <li>
             <strong>{CONSENT_NOTICE.refusal}</strong>
           </li>
@@ -148,6 +166,7 @@ export function ConsentScreen({
         <SaveStatus state="unavailable" error={null} />
       ) : null}
 
+      {deviceSupported ? (
       <form onSubmit={handleSubmit} noValidate>
         <ErrorSummary
           ref={errorSummaryRef}
@@ -224,6 +243,7 @@ export function ConsentScreen({
           </p>
         </div>
       </form>
+      ) : null}
 
       <footer className="page__footer">
         <h2 className="page__footer-heading">문의 및 동의 철회</h2>

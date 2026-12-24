@@ -15,7 +15,6 @@ import {
   REFRESH_RATE_OPTIONS,
   RESOLUTION_OPTIONS,
   SCREEN_SIZE_OPTIONS,
-  VIEWING_DISTANCE_OPTIONS,
 } from '../../data/deviceSpecFields';
 import { nextStepLabel } from '../../lib/sessionStore';
 import { useErrorFocus } from '../../lib/useErrorFocus';
@@ -234,17 +233,6 @@ export function DeviceSpecScreen({ session, onComplete }: DeviceSpecScreenProps)
                 />
               ) : null
             }
-          />
-
-          <OptionGroup
-            type="radio"
-            groupId={domId.viewingDistance}
-            legend={C.viewingDistance.legend}
-            hint={C.viewingDistance.hint}
-            error={form.errorFor('viewingDistance')}
-            options={VIEWING_DISTANCE_OPTIONS}
-            selected={form.value.viewingDistance === null ? [] : [form.value.viewingDistance]}
-            onToggle={(v, checked) => checked && form.setField('viewingDistance', v)}
           />
 
           <OptionGroup

@@ -16,7 +16,6 @@ export const deviceSpecDomId = {
   refreshRate: 'dev-refresh',
   inputDevices: 'dev-input',
   inputDeviceOther: 'dev-input-other-input',
-  viewingDistance: 'dev-distance',
   audioOutput: 'dev-audio',
   extraDevice: (id: string) => `dev-extra-${id}`,
   addExtraDevice: 'dev-extra-add',
@@ -150,18 +149,6 @@ export function useDeviceSpecForm(initial: DeviceSpec | null) {
         key: 'inputDeviceOther',
         targetId: deviceSpecDomId.inputDeviceOther,
         message: C.inputDevices.otherMissing,
-      });
-    }
-
-    /*
-     * 시청 거리는 필수다. 시각 테스트(글자크기·대비인식)의 유효성이 이 값에
-     * 직접 걸려 있어, 없으면 측정값을 해석할 수 없다. (스펙 3-4)
-     */
-    if (value.viewingDistance === null) {
-      list.push({
-        key: 'viewingDistance',
-        targetId: firstOptionId(deviceSpecDomId.viewingDistance, 'under50'),
-        message: C.viewingDistance.missing,
       });
     }
 

@@ -3,6 +3,7 @@ import type { FieldOption } from '../components/ui/OptionGroup';
 import type {
   AspectGroup,
   BodySide,
+  ColorVisionType,
   DisabilityRegistration,
   DisabilitySeverity,
   DisabilityType,
@@ -171,6 +172,17 @@ export const SIDE_OPTIONS: readonly FieldOption<BodySide>[] = [
  * "한쪽 눈이 보이지 않음"은 정의상 한쪽이고, 양쪽인 경우는 별도 선택지가
  * 따로 있다. 거기에 양쪽을 띄우면 같은 사실을 두 군데로 답할 수 있게 된다.
  */
+/**
+ * 색각이상의 종류. 진단명 대신 어떤 색이 어려운지로 묻는다 (이 파일 머리 주석 기준 2).
+ * 색 구분 테스트의 보정 화면(V3-2)을 띄울지 정한다 — SYSTEM_SPEC 4-10.
+ */
+export const COLOR_VISION_TYPE_OPTIONS: readonly FieldOption<ColorVisionType>[] = [
+  { value: 'redGreen', label: '빨강과 초록' },
+  { value: 'blueYellow', label: '파랑과 노랑' },
+  { value: 'most', label: '대부분의 색', caption: '흑백에 가깝게 보입니다' },
+  { value: 'unsure', label: '잘 모르겠음' },
+];
+
 export const SIDE_OPTIONS_WITH_BOTH: readonly FieldOption<BodySide>[] = [
   { value: 'right', label: '오른쪽' },
   { value: 'left', label: '왼쪽' },
@@ -189,6 +201,8 @@ export interface AspectOption extends FieldOption<string> {
    * "어느 쪽인가요?"만으로는 들리는 쪽인지 안 들리는 쪽인지 알 수 없다.
    */
   sideLegend?: string;
+  /** true 면 선택 시 "어떤 색을 구분하기 어려운가요?" 라디오가 나타난다 (색각이상 전용) */
+  needsColorType?: boolean;
 }
 
 export interface AspectGroupSpec {
@@ -251,7 +265,7 @@ const ASPECT_GROUPS: readonly AspectGroupSpec[] = [
         label: '사물이 겹쳐 보임 (복시)',
         caption: '하나의 대상이 둘로 보이거나 윤곽이 겹쳐 보입니다',
       },
-      { value: 'colorVision', label: '색을 구분하기 어려움 (색약·색맹)' },
+      { value: 'colorVision', label: '색을 구분하기 어려움 (색약·색맹)', needsColorType: true },
       { value: 'lowContrast', label: '배경과 사물의 밝기 차이가 작으면 구분하기 어려움' },
       { value: 'glare', label: '밝은 화면이나 흰 배경이 번져 보임 (빛 번짐)' },
       {
@@ -423,7 +437,9 @@ function withDerivedFlags(group: AspectGroupSpec): AspectGroupSpec {
   return {
     ...group,
     options: group.options.map((option) =>
-      option.needsSide && !option.revealsDetail ? { ...option, revealsDetail: true } : option,
+      (option.needsSide || option.needsColorType) && !option.revealsDetail
+        ? { ...option, revealsDetail: true }
+        : option,
     ),
   };
 }
@@ -472,6 +488,8 @@ export const DISABILITY_COPY = {
     intro:
       '1단계에서 선택하신 유형에 대해서만 나타납니다. 진단명을 모르셔도 됩니다 — 실제로 겪는 어려움을 골라주세요.',
     sideLegend: '어느 쪽인가요?',
+    colorTypeLegend: '색을 구분하기 어려움 — 어떤 색을 구분하기 어려운가요?',
+    colorTypeMissing: '어떤 색을 구분하기 어려운지 선택해 주세요.',
     otherLabel: '직접 입력',
     aspectMissing: (groupTitle: string) =>
       `${groupTitle}에서 해당되는 항목을 하나 이상 선택해 주세요. 맞는 것이 없으면 "기타 (직접 입력)"을 골라주세요.`,
