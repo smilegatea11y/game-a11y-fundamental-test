@@ -268,7 +268,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 |---|---|---|---|---|
 | K1 | **누를 때와 참을 때** ✅ 구현 (`gng-v1`, Go/No-Go: 적은 쏘고 아군은 참기, 누르기 30 · 참기 10) | suddenPrompt, reactionSpeed | 잘못 누른 비율, 놓친 비율, RT | Go/No-Go — 드문 참기·빠른 진행 (Wessel 2018), 누르기:참기 2:1~4:1 (Young 외 2018). ~~Logan & Cowan 1984~~ 는 정지 신호 과제의 근거라 바꿈 (2026-12-24) |
 | K2 | **방해 속 판단** (가운데 화살표 방향, 양옆은 무시) | manyElements, suddenPrompt | 일치/불일치 RT 차이 | 플랭커 (Eriksen & Eriksen 1974) |
-| K3 | **지속 집중** (3분 동안 드물게 나오는 신호) | sustainedFocus, medication, needBreaks | 시간대별 RT 변화, 누락 | PVT (Dinges & Powell 1985), 3분형 PVT-B (Basner 외 2011) |
+| K3 | **지속 집중** ✅ 구현 (`pvtb-v1`, 3분 동안 원이 켜지면 누르기) | sustainedFocus, medication, needBreaks | 1/RT 평균, 끊김(355ms 이상), 1분 단위 변화, 너무 빠름 | PVT (Dinges & Powell 1985), 3분형 PVT-B (Basner 외 2011) — 조건·요약 값은 원문 2.2·2.3절 그대로, 반응시간 숫자 표시만 뺐다 |
 | K4 | **위치 순서 기억** (불이 켜진 순서대로 클릭) | memory, learningTime | 기억 폭(span) | Corsi 블록 (Corsi 1972; Kessels 외 2000) |
 | K5 | **규칙 바꾸기** (색 기준 → 모양 기준) | learningTime, complexInstruction | 전환 비용(ms), 전환 직후 오답 | 과제 전환 (Monsell 2003), DCCS (NIH Toolbox 계열) |
 | K6 | **자막 읽기** (짧은 자막을 읽고 내용 고르기) | difficultWords, longSentence, deaf | 읽는 데 걸린 시간, 이해 정답률 | MNREAD 읽기 속도 패러다임 |
@@ -407,7 +407,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 - Logan, G. D., & Cowan, W. B. (1984). On the ability to inhibit thought and action. *Psychological Review*, 91(3), 295–327. (정지 신호 과제. K1 의 근거가 아니다)
 - Wessel, J. R. (2018). Prepotent motor activity and inhibitory control demands in different variants of the go/no-go paradigm. *Psychophysiology*, 55(3), e12871. doi:10.1111/psyp.12871
 - Young, M. E., Sutherland, S. C., & McCoy, A. W. (2018). Optimal go/no-go ratios to maximize false alarms. *Behavior Research Methods*, 50, 1020–1029. doi:10.3758/s13428-017-0923-5
-- Basner, M., Mollicone, D., & Dinges, D. F. (2011). Validity and sensitivity of a brief psychomotor vigilance test (PVT-B) to total and partial sleep deprivation. *Acta Astronautica*, 69(11–12), 949–959. doi:10.1016/j.actaastro.2011.07.015 (원문에서 확인: 3분, 반응 뒤 다음 신호까지 1~4초(1초 피드백 포함), 100ms 미만 = 미리 누름, 놓침 기준 355ms)
+- Basner, M., Mollicone, D., & Dinges, D. F. (2011). Validity and sensitivity of a brief psychomotor vigilance test (PVT-B) to total and partial sleep deprivation. *Acta Astronautica*, 69(11–12), 949–959. doi:10.1016/j.actaastro.2011.07.015 (원문에서 확인: 3분, 반응 뒤 다음 신호까지 1~4초(1초 피드백 포함), 100ms 미만 = 미리 누름, 놓침 기준 355ms, 30초 무반응은 신호 후 끊김으로 셈, 요약 값 1/RT 평균·가장 느린 10% 1/RT·끊김·가장 빠른 10% RT·수행 점수)
 - Brunetti, R., Del Gatto, C., & Delogu, F. (2014). eCorsi: implementation and testing of the Corsi block-tapping task for digital tablets. *Frontiers in Psychology*, 5, 939. doi:10.3389/fpsyg.2014.00939 (불 0.5초 · 1초 간격, 길이 2부터, 한 길이에서 하나라도 맞히면 다음 길이)
 - Dinges, D. F., & Powell, J. W. (1985). Microcomputer analyses of performance on a portable, simple visual RT task during sustained operations. *Behavior Research Methods, Instruments, & Computers*, 17(6), 652–655.
 - Corsi, P. M. (1972). *Human memory and the medial temporal region of the brain* (박사학위논문, McGill University).

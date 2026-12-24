@@ -26,6 +26,7 @@ import type {
   ColorPartResult,
   ColorResult,
   GoNoGoResult,
+  VigilanceResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
 } from '../types/tests';
@@ -1113,6 +1114,52 @@ function GoNoGoView({ data, runCount }: { data: GoNoGoResult; runCount: number }
   );
 }
 
+const VIG_OUTCOME_LABEL: Record<VigilanceResult['trials'][number]['outcome'], string> = {
+  response: '누름',
+  early: '너무 빠름 (100ms 안)',
+  timeout: '30초 무반응',
+};
+
+const speed = (value: number | null) => (value === null ? '-' : `${value.toFixed(3)}/초`);
+
+function VigilanceView({ data, runCount }: { data: VigilanceResult; runCount: number }) {
+  const { summary: s } = data;
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[
+          ['길이 · 신호 · 유효 반응', `${ms(s.elapsedMs)} · ${s.stimulusCount}회 · ${s.validCount}회`],
+          ['1/RT 평균 (주요 값)', speed(s.meanSpeed)],
+          ['가장 느린 10% 1/RT · 가장 빠른 10% RT', `${speed(s.slowest10Speed)} · ${ms(s.fastest10Ms)}`],
+          ['반응시간 중앙값 · 평균', `${ms(s.medianMs)} · ${ms(s.meanMs)}`],
+          ['끊김 355ms 이상 (500ms 이상) · 그중 30초 무반응', `${s.lapseCount}회 (${s.lapseStandardCount}회) · ${s.timeoutCount}회`],
+          ['너무 빠름 · 그중 신호 없이 누름', `${s.falseStartCount}회 · ${s.noStimulusPressCount}회`],
+          ['수행 점수', pct(s.performanceScore)],
+          ...envRows(data, runCount),
+        ]}
+      />
+      <TrialsTable
+        headers={['분', '신호', '유효 반응', '중앙값', '1/RT 평균', '끊김']}
+        rows={s.byMinute.map((m) => [m.minute, m.stimulusCount, m.validCount, ms(m.medianMs), speed(m.meanSpeed), m.lapseCount])}
+      />
+      <TrialsTable
+        headers={['회차', '나온 때', '결과', '반응시간', '빈 화면', '빈 화면 누름', '입력']}
+        rows={data.trials.map((t) => [
+          t.index,
+          ms(t.onsetElapsedMs),
+          VIG_OUTCOME_LABEL[t.outcome],
+          ms(t.rtMs),
+          ms(t.isiMs),
+          t.pressesBefore,
+          t.inputKind === null ? '-' : `${t.inputKind} (${t.inputDetail})`,
+        ])}
+      />
+    </>
+  );
+}
+
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
@@ -1126,6 +1173,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   text: TextView,
   color: ColorView,
   goNoGo: GoNoGoView,
+  vigilance: VigilanceView,
 };
 
 export function CompletedResult({

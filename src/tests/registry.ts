@@ -100,6 +100,11 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
     shortTitle: '누를 때와 참을 때',
     appliesTo: MAPPING_PENDING,
   },
+  {
+    id: 'vigilance',
+    shortTitle: '지속 집중',
+    appliesTo: MAPPING_PENDING,
+  },
 ];
 
 /** 이 참여자가 할 테스트 목록 (순서 유지) */

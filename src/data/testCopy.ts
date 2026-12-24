@@ -140,6 +140,39 @@ export const GO_NO_GO_COPY = {
   },
 } as const;
 
+/* ── 지속 집중 ─────────────────────────────────────────────────────────────── */
+
+export const VIGILANCE_COPY = {
+  title: '지속 집중 테스트',
+
+  intro: {
+    lead: '3분 동안 가운데 원을 지켜보다가, 원이 노랗게 켜지면 최대한 빨리 누르는 테스트입니다.',
+    counts: (practice: number, minutes: number) =>
+      `원은 언제 켜질지 모릅니다. 연습 ${practice}회를 한 뒤 본측정을 ${minutes}분 동안 합니다. 중간에 남은 시간은 나오지 않습니다.`,
+    method: '원이 켜지면 키보드의 아무 키나 마우스 버튼을 누르세요. 켜지기 전에는 누르지 마세요.',
+    sensitiveNote:
+      '빛이나 점멸에 민감하다고 알려 주셨습니다. 원이 몇 초에 한 번 노랗게 켜졌다가 누르면 꺼집니다. 깜빡이지는 않습니다. 불편하면 Esc 키로 바로 그만두고 이 테스트를 건너뛰셔도 됩니다.',
+  },
+
+  /** 반응 영역 안에 크게 띄우는 문구. "너무 빨랐어요"는 연습에서만 알려 준다 */
+  arena: {
+    practice: '연습!',
+    main: '이제 측정합니다',
+    early: '너무 빨랐어요!',
+    timeout: '원이 켜지면 바로 누르세요',
+  },
+
+  run: {
+    practiceHeading: '연습',
+    mainHeading: '본측정',
+    /** 본측정은 남은 시간을 보여 주지 않는다 */
+    progress: (label: string, minutes: number | null) => (minutes === null ? label : `${label} · ${minutes}분`),
+    method: '원이 노랗게 켜지면 누르세요.',
+    arenaLabel:
+      '반응 영역. 가운데 원이 노랗게 켜지면 키보드의 아무 키나 마우스 버튼을 누르세요. Esc 키를 누르면 그만둡니다.',
+  },
+} as const;
+
 /* ── 선택 반응속도 ─────────────────────────────────────────────────────────── */
 
 export const CHOICE_REACTION_COPY = {

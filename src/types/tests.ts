@@ -1209,6 +1209,81 @@ export interface GoNoGoResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 지속 집중 (K3, PVT-B) ────────────────────────────────────────────────── */
+
+/**
+ * response — 신호 뒤 100ms 이상에 누름 (유효 반응. 355ms 이상이면 요약에서 끊김으로 센다)
+ * early    — 신호 뒤 100ms 안에 누름 (너무 빠름)
+ * timeout  — 30초 동안 누르지 않음 (끊김)
+ */
+export type VigilanceOutcome = 'response' | 'early' | 'timeout';
+
+export interface VigilanceTrial {
+  /** 1부터 */
+  index: number;
+  /** 본측정 시작부터 이 신호가 나온 때까지 (ms). 시간대별 변화를 보는 데 쓴다 */
+  onsetElapsedMs: number | null;
+  outcome: VigilanceOutcome;
+  /** 신호부터 첫 입력까지 (ms). 누르지 않았으면 null */
+  rtMs: number | null;
+  /** 이 신호 앞의 빈 화면 시간 (ms, 1~4초) */
+  isiMs: number;
+  /** 이 신호 앞 빈 화면 동안 누른 횟수 (신호 없이 누름 = 너무 빠름) */
+  pressesBefore: number;
+  inputKind: InputKind | null;
+  inputDetail: string | null;
+}
+
+/** 1분 단위 요약 (시간이 지나며 느려지는지) */
+export interface VigilanceMinute {
+  /** 1부터 */
+  minute: number;
+  stimulusCount: number;
+  validCount: number;
+  medianMs: number | null;
+  /** 1/RT 평균 (초당) */
+  meanSpeed: number | null;
+  /** 355ms 이상 + 30초 무반응 */
+  lapseCount: number;
+}
+
+export interface VigilanceSummary {
+  /** 본측정 실제 길이 (ms) */
+  elapsedMs: number;
+  stimulusCount: number;
+  /** 100ms 이상에 누른 신호 */
+  validCount: number;
+  /** 1/RT 평균 (초당, 반응시간을 초로 바꿔 역수) — 원문의 주요 값. 클수록 빠르다 */
+  meanSpeed: number | null;
+  /** 가장 느린 10% 의 1/RT 평균 */
+  slowest10Speed: number | null;
+  /** 가장 빠른 10% 의 반응시간 평균 (ms) */
+  fastest10Ms: number | null;
+  medianMs: number | null;
+  meanMs: number | null;
+  /** 끊김: 355ms 이상 + 30초 무반응 (3분형 기준) */
+  lapseCount: number;
+  /** 끊김: 500ms 이상 + 30초 무반응 (표준 10분형 기준, 비교용) */
+  lapseStandardCount: number;
+  timeoutCount: number;
+  /** 너무 빠름: 신호 뒤 100ms 안 + 신호 없이 누름 */
+  falseStartCount: number;
+  /** 그중 신호 없이 누른 횟수 */
+  noStimulusPressCount: number;
+  /** 수행 점수 0~1 = 1 − (끊김 + 너무 빠름) ÷ (유효 신호 + 너무 빠름) */
+  performanceScore: number | null;
+  byMinute: VigilanceMinute[];
+}
+
+export interface VigilanceResult {
+  protocol: string;
+  trials: VigilanceTrial[];
+  /** 마지막 신호 뒤 빈 화면에서 누른 횟수 */
+  trailingPresses: number;
+  summary: VigilanceSummary;
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1222,6 +1297,7 @@ export interface TestDataMap {
   text: TextResult;
   color: ColorResult;
   goNoGo: GoNoGoResult;
+  vigilance: VigilanceResult;
 }
 
 export type TestId = keyof TestDataMap;
