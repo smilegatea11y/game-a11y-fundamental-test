@@ -847,3 +847,63 @@
   top: 0;
   pointer-events: none;
 }
+
+/* ── 누를 때와 참을 때 (gng-v1) ───────────────────────────────────────────── */
+
+/*
+ * 반응 영역은 반응속도와 같은 근검정(.rt-arena). 자극은 가운데 160px.
+ * 적 = 빨간 8뿔 별, 아군 = 파란 동그라미. **모양으로 구분하고 색은 거든다** — 색각이상이
+ * 있어도 모양이 다르다. 꺼진 동안은 어디를 볼지 알려 주는 작은 회색 점만 보인다.
+ * 1초에 한 번쯤 나타났다 사라진다 (초당 3회 넘는 점멸 없음).
+ */
+.gng-stimulus {
+  position: relative;
+  width: 160px;
+  height: 160px;
+  flex: none;
+  forced-color-adjust: none;
+}
+
+.gng-stimulus::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  margin: -8px 0 0 -8px;
+  border-radius: 50%;
+  background: #45474d;
+}
+
+.gng-stimulus .gng-shape {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  transition: none !important;
+  animation: none !important;
+}
+
+.gng-stimulus[data-state='on']::before {
+  visibility: hidden;
+}
+
+.gng-stimulus[data-state='on'][data-kind='go'] .gng-shape--go,
+.gng-stimulus[data-state='on'][data-kind='noGo'] .gng-shape--noGo {
+  visibility: visible;
+}
+
+/* 모양의 색. 안내 화면 그림도 같은 값을 쓴다. 배경(#1c1d21) 대비 별 5.44:1 · 동그라미 5.88:1 (브라우저 실측) */
+.gng-shape {
+  forced-color-adjust: none;
+}
+
+.gng-shape[data-kind='go'] {
+  fill: #ff5a3c;
+}
+
+.gng-shape[data-kind='noGo'] {
+  fill: #3d9bff;
+}

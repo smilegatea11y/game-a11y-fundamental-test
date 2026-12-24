@@ -25,6 +25,7 @@ import type {
   ColorChangeResult,
   ColorPartResult,
   ColorResult,
+  GoNoGoResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
 } from '../types/tests';
@@ -1072,6 +1073,46 @@ function ColorView({ data }: { data: ColorResult; runCount: number }) {
   );
 }
 
+const GNG_OUTCOME_LABEL: Record<string, string> = {
+  hit: '누름',
+  miss: '놓침',
+  correctReject: '참음',
+  commission: '잘못 누름',
+  early: '너무 빠름 (100ms 안)',
+};
+
+function GoNoGoView({ data, runCount }: { data: GoNoGoResult; runCount: number }) {
+  const { summary: s } = data;
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[
+          ['잘못 누름 (아군에 누름)', `${s.commissionCount} / ${s.noGoCount} (${pct(s.commissionRate)})`],
+          ['놓침 (적을 안 누름)', `${s.missCount} / ${s.goCount} (${pct(s.omissionRate)})`],
+          ['적 반응시간 중앙값 · 평균 · 표준편차', `${ms(s.goMedianMs)} · ${ms(s.goMeanMs)} · ${ms(s.goSdMs)}`],
+          ['잘못 누른 반응시간 중앙값', ms(s.commissionMedianMs)],
+          ['너무 빠름 · 빈 화면에서 누름', `${s.earlyCount}회 · ${s.strayPressCount}회`],
+          ...envRows(data, runCount),
+        ]}
+      />
+      <TrialsTable
+        headers={['회차', '모양', '결과', '반응시간', '빈 화면', '빈 화면 누름 · 더 누름', '입력']}
+        rows={data.trials.map((t) => [
+          t.index,
+          t.kind === 'go' ? '적' : '아군',
+          GNG_OUTCOME_LABEL[t.outcome],
+          ms(t.rtMs),
+          ms(t.itiMs),
+          `${t.pressesBefore} · ${t.extraPresses}`,
+          t.inputKind === null ? '-' : `${t.inputKind} (${t.inputDetail})`,
+        ])}
+      />
+    </>
+  );
+}
+
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
@@ -1084,6 +1125,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   seeing: SeeingView,
   text: TextView,
   color: ColorView,
+  goNoGo: GoNoGoView,
 };
 
 export function CompletedResult({

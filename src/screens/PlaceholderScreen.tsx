@@ -362,6 +362,10 @@ function describeTestData(record: CompletedRecord): string {
       const label = { completed: '완료', skipped: '건너뜀', notAssigned: '배정 안 됨' } as const;
       return parts.map(([id, p]) => `${id} ${p ? label[p.status] : '-'}`).join(', ');
     }
+    case 'goNoGo': {
+      const s = (record.data as TestDataMap['goNoGo']).summary;
+      return `잘못 누름 ${s.commissionCount}/${s.noGoCount}, 놓침 ${s.missCount}/${s.goCount}`;
+    }
     case 'visualField': {
       const s = (record.data as TestDataMap['visualField']).summary;
       return `맞힘 ${s.hitCount}/${s.trialCount}, 찾기·반응 중앙값 ${s.medianOnsetMs ?? '-'}ms`;

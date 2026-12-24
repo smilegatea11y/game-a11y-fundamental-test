@@ -9,6 +9,7 @@ import { PointingTest } from './PointingTest';
 import { TappingTest } from './TappingTest';
 import { ReactionTimeTest } from './ReactionTimeTest';
 import { ColorTest } from './ColorTest';
+import { GoNoGoTest } from './GoNoGoTest';
 import { SeeingTest } from './SeeingTest';
 import { TextTest } from './TextTest';
 import { VisualFieldTest } from './VisualFieldTest';
@@ -31,4 +32,5 @@ export const TEST_COMPONENTS: { [K in TestId]: ComponentType<TestScreenProps<K>>
   seeing: SeeingTest,
   text: TextTest,
   color: ColorTest,
+  goNoGo: GoNoGoTest,
 };

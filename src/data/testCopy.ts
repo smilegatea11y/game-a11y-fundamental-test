@@ -103,6 +103,43 @@ export const REACTION_TIME_COPY = {
   },
 } as const;
 
+/* ── 누를 때와 참을 때 (K1) ────────────────────────────────────────────────── */
+
+export const GO_NO_GO_COPY = {
+  title: '누를 때와 참을 때 테스트',
+
+  intro: {
+    lead: '가운데에 적이 나타나면 최대한 빨리 누르고, 아군이 나타나면 누르지 않고 참는 테스트입니다.',
+    counts: (practice: number, main: number) => `빠르게 이어서 나옵니다. 연습 ${practice}회를 한 뒤 본측정 ${main}회를 합니다.`,
+    /** 두 모양을 그림과 함께 보여 준다. 모양 설명은 그림을 못 보는 경우를 위해 이름에 넣는다 */
+    legend: {
+      go: { name: '적', look: '빨간 뾰족한 별', action: '누르세요' },
+      noGo: { name: '아군', look: '파란 동그라미', action: '참으세요' },
+    },
+    method: '적이면 키보드의 아무 키나 마우스 버튼을 누르세요. 아군이면 누르지 마세요.',
+    sensitiveNote:
+      '빛이나 점멸에 민감하다고 알려 주셨습니다. 모양이 1초에 한 번쯤 나타났다 사라집니다. 깜빡이지는 않습니다. 불편하면 Esc 키로 바로 그만두고 이 테스트를 건너뛰셔도 됩니다.',
+  },
+
+  /** 반응 영역 안에 크게 띄우는 문구. 맞고 틀림은 연습에서만 알려 준다 */
+  arena: {
+    practice: '연습!',
+    main: '이제 측정합니다',
+    commission: '아군이에요. 참아야 해요',
+    miss: '적을 놓쳤어요',
+    early: '너무 빨랐어요!',
+  },
+
+  run: {
+    practiceHeading: '연습',
+    mainHeading: '본측정',
+    progress: (label: string, done: number, total: number) => `${label} ${done} / ${total}`,
+    method: '적은 누르고, 아군은 참으세요.',
+    arenaLabel:
+      '반응 영역. 가운데에 적이 나타나면 키보드의 아무 키나 마우스 버튼을 누르고, 아군이 나타나면 누르지 마세요. Esc 키를 누르면 그만둡니다.',
+  },
+} as const;
+
 /* ── 선택 반응속도 ─────────────────────────────────────────────────────────── */
 
 export const CHOICE_REACTION_COPY = {

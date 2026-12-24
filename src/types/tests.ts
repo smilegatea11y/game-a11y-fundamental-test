@@ -1151,6 +1151,64 @@ export interface VisualFieldResult {
   environment: VisualFieldEnvironment;
 }
 
+/* ── 누를 때와 참을 때 (K1, Go/No-Go) ─────────────────────────────────────── */
+
+/** 회차 종류. go = 적(누르기), noGo = 아군(참기) */
+export type GoNoGoKind = 'go' | 'noGo';
+
+/**
+ * go   — hit 1초 안에 누름 · miss 누르지 않음(놓침)
+ * noGo — correctReject 참음 · commission 누름(잘못 누름)
+ * early — 자극 뒤 100ms 안의 입력. 자극을 보고 누른 것이 아니다 (둘 다)
+ */
+export type GoNoGoOutcome = 'hit' | 'miss' | 'correctReject' | 'commission' | 'early';
+
+export interface GoNoGoTrial {
+  /** 1부터 */
+  index: number;
+  kind: GoNoGoKind;
+  outcome: GoNoGoOutcome;
+  /** 자극부터 첫 입력까지 (ms). 누르지 않았으면 null */
+  rtMs: number | null;
+  /** 이 자극 앞의 빈 화면 시간 (ms) */
+  itiMs: number;
+  /** 이 자극 앞 빈 화면 동안 누른 횟수 (자극 없이 누름) */
+  pressesBefore: number;
+  /** 첫 입력 뒤 같은 반응 시간 안에 더 누른 횟수 */
+  extraPresses: number;
+  inputKind: InputKind | null;
+  inputDetail: string | null;
+}
+
+export interface GoNoGoSummary {
+  goCount: number;
+  hitCount: number;
+  missCount: number;
+  /** 놓친 비율 (놓침 ÷ 누르기 회차) */
+  omissionRate: number | null;
+  /** 누르기 회차 반응시간 (hit 만) */
+  goMedianMs: number | null;
+  goMeanMs: number | null;
+  goSdMs: number | null;
+  noGoCount: number;
+  commissionCount: number;
+  /** 잘못 누른 비율 (잘못 누름 ÷ 참기 회차) — 이 테스트의 주요 값 */
+  commissionRate: number | null;
+  /** 잘못 누른 회차의 반응시간 중앙값 */
+  commissionMedianMs: number | null;
+  /** 100ms 안의 입력 (누르기·참기 회차 합) */
+  earlyCount: number;
+  /** 자극 없는 빈 화면에서 누른 횟수 합 */
+  strayPressCount: number;
+}
+
+export interface GoNoGoResult {
+  protocol: string;
+  trials: GoNoGoTrial[];
+  summary: GoNoGoSummary;
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1163,6 +1221,7 @@ export interface TestDataMap {
   seeing: SeeingResult;
   text: TextResult;
   color: ColorResult;
+  goNoGo: GoNoGoResult;
 }
 
 export type TestId = keyof TestDataMap;

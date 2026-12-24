@@ -191,3 +191,34 @@
   justify-content: space-between;
   align-items: stretch;
 }
+
+/* ── 누를 때와 참을 때: 안내 화면의 두 모양 ─────────────────────────────────── */
+
+.gng-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4) var(--space-6);
+  margin: var(--space-4) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gng-legend__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-lg);
+}
+
+/* 그림 판은 측정 영역과 같은 근검정 고정색 — 밝은 화면에서도 자극과 같은 모습으로 보인다 */
+.gng-legend__plate {
+  display: inline-flex;
+  padding: 12px;
+  background: #1c1d21;
+  forced-color-adjust: none;
+}
+
+.gng-legend__plate .gng-shape {
+  width: 72px;
+  height: 72px;
+}
