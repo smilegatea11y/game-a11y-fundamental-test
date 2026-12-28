@@ -1,30 +1,50 @@
 import type { SessionDraft } from '../lib/sessionStore';
+import type { AspectGroup, DisabilityInfo } from '../types/disability';
 import type { TestId } from '../types/tests';
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
- *  역량 테스트 목록과 대상 조건
+ *  역량 테스트 목록과 출제 규칙 (docs/test-candidates.md §7, 확정 2026-12-28)
  * ─────────────────────────────────────────────────────────────────────────────
- *  참여자가 앞에서 입력한 장애 정보(중복장애 포함)와 겪고 있는 어려움을 보고
- *  해당하는 테스트만 고른다. 고른 테스트는 이 배열 순서대로 하나씩 진행한다.
+ *  참여자가 2단계에서 고른 세부 양상(중복장애는 합집합)을 보고 해당하는 테스트만
+ *  고른다. 고른 테스트는 이 배열 순서대로 하나씩 진행한다.
  *
- *  - 반응속도는 장애 여부와 상관없이 모두가 먼저 한다 (기준선)
- *  - 대상 조건은 "이 테스트가 측정하려는 역량과 관련된 어려움이 있는가"로 쓴다.
+ *  - 공통 묶음(반응속도·선택 반응속도·조준 클릭·키 조합)은 모두가 한다 (기준선)
+ *  - 출제 조건은 "이 테스트가 측정하려는 역량과 관련된 어려움이 있는가"로 쓴다.
  *    수행할 수 있는지는 여기서 판단하지 않는다 — 할 수 없는 테스트는 참여자가
  *    안내 화면에서 직접 건너뛴다. 자동으로 빼면 "왜 이 테스트가 없었는지"가
- *    데이터에 남지 않는다
- *  - 조건 함수는 SessionDraft 만 읽는다. 화면 상태에 의존하지 않는다
- *  - 어려움 → 테스트 매핑은 테스트를 다 만든 뒤 최종 결정한다
- *    (docs/test-candidates.md 7). 그때까지 새 테스트는 MAPPING_PENDING 으로 두어
- *    참여자 흐름에는 나오지 않고 개발용 단독 화면(src/sandbox)에서만 열린다
+ *    데이터에 남지 않는다. (예외: 전농이면서 보청기·인공와우를 쓰지 않으면 청각은
+ *    소리를 낼 방법이 없으므로 내지 않는다)
+ *  - 시간 상한으로 자르지 않는다 (2026-12-28). 전체 시간은 조합별로 따로 점검한다
+ *  - 조건은 SessionDraft 만 읽는다. 화면 상태에 의존하지 않는다
+ *  - 왜 냈는지(출제 근거)는 assignmentReasons() 로 계산한다. 장애정보에서 나온
+ *    값이라 결과 파일에서는 info_ 묶음에 넣는다 (철회 시 함께 지워져야 한다)
  * ─────────────────────────────────────────────────────────────────────────────
  */
+
+/**
+ * 출제 규칙. 아래 조건 중 하나라도 맞으면 낸다.
+ *
+ * 양상 값은 src/data/disabilityFields.ts 의 선택지 값이다. 'other' 는 "기타 (직접 입력)".
+ */
+export interface AssignmentRule {
+  /** 모든 참여자 */
+  common?: true;
+  /** 이 묶음의 양상 중 무엇이든(기타 포함) 고르면 */
+  anyIn?: AspectGroup;
+  /** 이 양상 중 하나를 고르면 (묶음별) */
+  aspects?: Partial<Record<AspectGroup, readonly string[]>>;
+  /** 뇌병변장애로 등록했으면 인지 양상을 고르지 않았어도 (§7 규칙 6) */
+  brainLesionDefault?: true;
+  /** 참이면 위 조건이 맞아도 내지 않는다 */
+  unless?: (info: DisabilityInfo) => boolean;
+}
 
 export interface TestDefinition {
   id: TestId;
   /** 진행 표시·로그에 쓰는 짧은 이름 */
   shortTitle: string;
-  appliesTo: (draft: SessionDraft) => boolean;
+  assign: AssignmentRule;
   /**
    * 결과가 화면 크기·거리에 따라 달라지는 시각 테스트. 이 중 첫 테스트 앞에서 화면 맞추기를
    * 한 번 한다 (screens/tests/ViewingSetupScreen.tsx)
@@ -32,100 +52,170 @@ export interface TestDefinition {
   vision?: true;
 }
 
-/** 출제 조건 미정. 참여자 흐름에서는 나오지 않는다 (단독 화면에서는 열린다). */
-const MAPPING_PENDING = () => false;
+/** 시각 묶음에서 "기타"를 고르면 내는 기본 테스트: 보기 + 글자 보기 */
+const VISION_OTHER = ['other'] as const;
+/** 인지 묶음에서 "기타"를 고르면 내는 기본 테스트: 뇌병변 기본 묶음과 같은 세 개 */
+const COGNITIVE_OTHER = ['other'] as const;
+
+/**
+ * 전농(양쪽 모두 전혀 들리지 않음)이면서 보청기·인공와우를 쓰지 않으면 소리 테스트를 할 수 없다.
+ * 인공와우 사용자는 임상적으로 전농이어도 기기로 듣기 때문에 낸다.
+ */
+const cannotHear = (info: DisabilityInfo) => {
+  const hearing = info.aspectsByGroup.hearingAspects ?? [];
+  return (
+    hearing.includes('deaf') && !hearing.includes('hearingAid') && !hearing.includes('cochlearImplant')
+  );
+};
 
 export const TEST_DEFINITIONS: readonly TestDefinition[] = [
-  {
-    id: 'reactionTime',
-    shortTitle: '반응속도',
-    appliesTo: () => true,
-  },
-  {
-    id: 'choiceReaction',
-    shortTitle: '선택 반응속도',
-    appliesTo: MAPPING_PENDING,
-  },
-  {
-    id: 'pointing',
-    shortTitle: '조준 클릭',
-    appliesTo: MAPPING_PENDING,
-  },
-  {
-    id: 'keyCombo',
-    shortTitle: '키 조합',
-    appliesTo: MAPPING_PENDING,
-  },
-  {
-    id: 'tapping',
-    shortTitle: '연타',
-    appliesTo: MAPPING_PENDING,
-  },
-  {
-    id: 'holdRelease',
-    shortTitle: '누르고 떼기',
-    appliesTo: MAPPING_PENDING,
-  },
-  {
-    id: 'hearing',
-    shortTitle: '청각',
-    appliesTo: MAPPING_PENDING,
-  },
+  /* ── 공통 ── */
+  { id: 'reactionTime', shortTitle: '반응속도', assign: { common: true } },
+  { id: 'choiceReaction', shortTitle: '선택 반응속도', assign: { common: true } },
+  { id: 'pointing', shortTitle: '조준 클릭', assign: { common: true } },
+  { id: 'keyCombo', shortTitle: '키 조합', assign: { common: true } },
+
+  /* ── 조작: 묶음 전체 (둘 다 1분 안팎이라 양상별로 가르지 않는다) ── */
+  { id: 'tapping', shortTitle: '연타', assign: { anyIn: 'motorAspects' } },
+  { id: 'holdRelease', shortTitle: '누르고 떼기', assign: { anyIn: 'motorAspects' } },
+
+  /* ── 청각: 시리즈 전체 ── */
+  { id: 'hearing', shortTitle: '청각', assign: { anyIn: 'hearingAspects', unless: cannotHear } },
+
+  /* ── 시각: 양상별 ── */
   {
     id: 'visualField',
     shortTitle: '표적 찾기',
     vision: true,
-    appliesTo: MAPPING_PENDING,
+    assign: {
+      aspects: {
+        visionAspects: ['hemianopia', 'peripheralLoss', 'centralLoss', 'oneEyeBlind', 'nystagmus'],
+      },
+    },
   },
   {
     id: 'fieldExtent',
     shortTitle: '보이는 범위',
     vision: true,
-    appliesTo: MAPPING_PENDING,
+    assign: { aspects: { visionAspects: ['hemianopia', 'peripheralLoss'] } },
   },
   {
     id: 'seeing',
     shortTitle: '보기',
     vision: true,
-    appliesTo: MAPPING_PENDING,
+    assign: {
+      aspects: {
+        visionAspects: [
+          'lowVision',
+          'smallText',
+          'diplopia',
+          'lowContrast',
+          'glare',
+          'nystagmus',
+          ...VISION_OTHER,
+        ],
+      },
+    },
   },
   {
     id: 'text',
     shortTitle: '글자 보기',
     vision: true,
-    appliesTo: MAPPING_PENDING,
+    assign: {
+      aspects: { visionAspects: ['lowVision', 'smallText', 'lowContrast', 'glare', ...VISION_OTHER] },
+    },
   },
   {
     id: 'color',
     shortTitle: '색 구분',
     vision: true,
-    appliesTo: MAPPING_PENDING,
+    assign: { aspects: { visionAspects: ['colorVision'] } },
   },
+
+  /* ── 인지: 양상별 + 뇌병변 기본 ── */
   {
     id: 'goNoGo',
     shortTitle: '누를 때와 참을 때',
-    appliesTo: MAPPING_PENDING,
+    assign: {
+      aspects: { cognitiveAspects: ['reactionSpeed', 'suddenPrompt', ...COGNITIVE_OTHER] },
+      brainLesionDefault: true,
+    },
   },
   {
     id: 'vigilance',
     shortTitle: '지속 집중',
-    appliesTo: MAPPING_PENDING,
+    assign: {
+      aspects: {
+        cognitiveAspects: ['sustainedFocus', ...COGNITIVE_OTHER],
+        internalAspects: ['medication', 'needBreaks'],
+      },
+      brainLesionDefault: true,
+    },
   },
   {
     id: 'flanker',
     shortTitle: '방해 속 판단',
-    appliesTo: MAPPING_PENDING,
+    assign: { aspects: { cognitiveAspects: ['manyElements', 'suddenPrompt'] } },
   },
   {
     id: 'corsi',
     shortTitle: '위치 순서 기억',
-    appliesTo: MAPPING_PENDING,
+    assign: {
+      aspects: { cognitiveAspects: ['memory', 'learningTime', ...COGNITIVE_OTHER] },
+      brainLesionDefault: true,
+    },
   },
 ];
 
+/* ── 출제 근거 ──────────────────────────────────────────────────────────────── */
+
+/**
+ * 출제 근거 코드. 결과 파일에 그대로 적는다.
+ *  - 'common'               공통 묶음
+ *  - 'brainLesionDefault'   뇌병변 기본 출제 (참여자가 고른 어려움이 아니다 — 분석 때 구별)
+ *  - '<묶음>:<양상>'          참여자가 고른 양상 (예: 'visionAspects:lowVision', 'motorAspects:other')
+ */
+export type AssignmentReason = 'common' | 'brainLesionDefault' | `${AspectGroup}:${string}`;
+
+/** 이 테스트를 낸 근거. 비어 있으면 내지 않는다. */
+export function reasonsFor(test: TestDefinition, draft: SessionDraft): AssignmentReason[] {
+  const rule = test.assign;
+  if (rule.common) return ['common'];
+
+  const info = draft.disability;
+  if (info === null) return [];
+  if (rule.unless?.(info)) return [];
+
+  const reasons: AssignmentReason[] = [];
+  const picked = (group: AspectGroup) => info.aspectsByGroup[group] ?? [];
+
+  if (rule.anyIn !== undefined) {
+    for (const aspect of picked(rule.anyIn)) reasons.push(`${rule.anyIn}:${aspect}`);
+  }
+  for (const [group, wanted] of Object.entries(rule.aspects ?? {}) as [AspectGroup, readonly string[]][]) {
+    for (const aspect of picked(group)) {
+      if (wanted.includes(aspect)) reasons.push(`${group}:${aspect}`);
+    }
+  }
+  if (rule.brainLesionDefault && info.registration === 'registered' && info.types.includes('brainLesion')) {
+    reasons.push('brainLesionDefault');
+  }
+  return reasons;
+}
+
+/** 이 참여자에게 낸 테스트마다 출제 근거 (테스트 순서 유지) */
+export function assignmentReasons(draft: SessionDraft): Partial<Record<TestId, AssignmentReason[]>> {
+  const out: Partial<Record<TestId, AssignmentReason[]>> = {};
+  for (const test of TEST_DEFINITIONS) {
+    const reasons = reasonsFor(test, draft);
+    if (reasons.length > 0) out[test.id] = reasons;
+  }
+  return out;
+}
+
 /** 이 참여자가 할 테스트 목록 (순서 유지) */
 export function testPlanFor(draft: SessionDraft): TestDefinition[] {
-  return TEST_DEFINITIONS.filter((test) => test.appliesTo(draft));
+  return TEST_DEFINITIONS.filter((test) => reasonsFor(test, draft).length > 0);
 }
 
 /** 아직 끝내지도 건너뛰지도 않은 첫 테스트. 다 끝났으면 null. */

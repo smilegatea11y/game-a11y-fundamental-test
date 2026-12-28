@@ -7,7 +7,8 @@ import type { HearingPartId } from '../../types/tests';
  * 구성(부분 목록·순서)을 바꾸면 HEARING_PROTOCOL 을 올린다. 각 부분의 측정 조건은
  * 부분마다 자기 PROTOCOL 이 따로 있다.
  *
- * 부분별 출제(예: 한쪽 청취면 소리 방향 빼기)는 맵핑 때 정한다. 그때까지 모두 낸다.
+ * 부분별로 가르지 않고 시리즈 전체를 낸다 (출제 규칙 — tests/registry.ts). 한쪽만 들려도
+ * 그대로 내고, 할 수 없는 부분은 참여자가 건너뛴다.
  */
 export const HEARING_PROTOCOL = 'hearing-v1';
 
