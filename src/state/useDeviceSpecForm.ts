@@ -141,7 +141,7 @@ export function useDeviceSpecForm(initial: DeviceSpec | null) {
     if (value.inputDevices.length === 0) {
       list.push({
         key: 'inputDevices',
-        targetId: firstOptionId(deviceSpecDomId.inputDevices, 'mouse'),
+        targetId: firstOptionId(deviceSpecDomId.inputDevices, 'keyboard'),
         message: C.inputDevices.missing,
       });
     } else if (value.inputDevices.includes('other') && value.inputDeviceOther.trim() === '') {

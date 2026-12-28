@@ -1,4 +1,4 @@
-import type { FieldOption } from '../components/ui/OptionGroup';
+import type { FieldOption, OptionSection } from '../components/ui/OptionGroup';
 import type {
   AudioOutput,
   InputDevice,
@@ -62,18 +62,90 @@ export const REFRESH_RATE_OPTIONS: readonly FieldOption<RefreshRate>[] = [
   { value: 'unknown', label: '모르겠음' },
 ];
 
-export const INPUT_DEVICE_OPTIONS: readonly FieldOption<InputDevice>[] = [
-  { value: 'mouse', label: '마우스' },
-  { value: 'keyboard', label: '키보드' },
-  { value: 'gamepad', label: '게임패드 (일반 컨트롤러)' },
-  { value: 'adaptiveController', label: '적응형 컨트롤러', caption: '예: Xbox 적응형 컨트롤러, 한손 컨트롤러' },
-  { value: 'trackball', label: '트랙볼' },
-  { value: 'switchInterface', label: '스위치', caption: '버튼·페달 등 스위치 인터페이스' },
-  { value: 'eyeTracker', label: '아이트래커' },
-  { value: 'headMouse', label: '헤드 마우스' },
-  { value: 'touch', label: '화면 터치' },
-  { value: 'other', label: '기타 (직접 입력)', revealsDetail: true },
+/**
+ * 게임할 때 쓰는 입력장치 — 네 묶음 (2026-12-28 정리).
+ *
+ * - 트랙볼·터치패드·헤드 마우스·아이트래커는 모두 "커서를 움직이는 장치"라 마우스와 한 묶음이다.
+ *   그래도 따로 고르게 둔다 — 손을 쓰는 방식이 달라 측정값 해석이 달라진다
+ * - 적응형 컨트롤러는 스위치·조이스틱을 꽂는 허브 역할도 하는 컨트롤러라 컨트롤러 묶음에,
+ *   스위치는 몸으로 직접 누르는 장치라 따로 둔다. 함께 쓰면 둘 다 고른다
+ * - 화면 터치는 휴대폰·태블릿 게임과 헷갈리지 않게 "터치스크린 모니터·노트북"으로 한정한다.
+ *   이 연구는 PC 전용이다 (lib/deviceSupport.ts)
+ * - 노트북 터치패드는 화면 터치와 헷갈리기 쉬워 따로 둔다
+ */
+export const INPUT_DEVICE_SECTIONS: readonly OptionSection<InputDevice>[] = [
+  {
+    heading: '키보드',
+    options: [
+      { value: 'keyboard', label: '일반 키보드' },
+      {
+        value: 'specialKeyboard',
+        label: '특수 키보드·키패드',
+        caption: '예: 한손 키보드, 게임용 키패드, 큰 키 키보드, 키가드를 씌운 키보드',
+      },
+      {
+        value: 'onScreenKeyboard',
+        label: '화상 키보드',
+        caption: '화면에 띄운 자판을 마우스·스위치·아이트래커 등으로 누릅니다',
+      },
+    ],
+  },
+  {
+    heading: '마우스 등 커서를 움직이는 장치',
+    options: [
+      { value: 'mouse', label: '마우스', caption: '버티컬 마우스 포함' },
+      { value: 'trackball', label: '트랙볼', caption: '공을 손가락이나 손바닥으로 굴려 커서를 움직이는 마우스' },
+      {
+        value: 'touchpad',
+        label: '노트북 터치패드',
+        caption: '자판 아래 평평한 판을 손가락으로 문질러 커서를 움직입니다. 화면을 직접 누르는 것과는 다릅니다',
+      },
+      { value: 'headMouse', label: '헤드 마우스', caption: '머리 움직임으로 커서를 움직입니다' },
+      { value: 'eyeTracker', label: '아이트래커', caption: '눈길로 커서를 움직입니다' },
+    ],
+  },
+  {
+    heading: '게임 컨트롤러',
+    options: [
+      { value: 'gamepad', label: '일반 게임패드', caption: 'Xbox·PlayStation 등 일반 컨트롤러' },
+      {
+        value: 'adaptiveController',
+        label: '적응형 컨트롤러',
+        caption:
+          '버튼 배치를 바꾸거나 스위치·조이스틱을 꽂아 쓰는 컨트롤러. 예: Xbox 적응형 컨트롤러, PlayStation Access 컨트롤러',
+      },
+    ],
+  },
+  {
+    heading: '그 밖의 조작 방법',
+    options: [
+      {
+        value: 'switch',
+        label: '스위치',
+        caption:
+          '눌러서 쓰는 버튼형 장치로, 스위치 연결 장치(허브)나 적응형 컨트롤러에 꽂아 씁니다. 적응형 컨트롤러에 꽂아 쓰시면 둘 다, 발이나 입으로 쓰시면 아래 항목도 함께 선택해 주세요',
+      },
+      { value: 'footDevice', label: '발로 조작하는 장치', caption: '예: 발 페달, 발 마우스' },
+      {
+        value: 'mouthDevice',
+        label: '입으로 조작하는 장치',
+        caption: '예: 입에 물고 누르는 마우스 스틱, 불거나 빨아서 누르는 스위치',
+      },
+      { value: 'voiceControl', label: '음성 명령', caption: '말로 게임을 조작하는 프로그램' },
+      {
+        value: 'touchScreen',
+        label: '화면 직접 터치',
+        caption: '터치스크린 모니터·노트북 화면을 손으로 누릅니다. 휴대폰·태블릿 게임은 해당하지 않습니다',
+      },
+      { value: 'other', label: '기타 (직접 입력)', revealsDetail: true },
+    ],
+  },
 ];
+
+/** 묶음을 펼친 전체 목록 (화면 순서 그대로) */
+export const INPUT_DEVICE_OPTIONS: readonly FieldOption<InputDevice>[] = INPUT_DEVICE_SECTIONS.flatMap(
+  (section) => section.options,
+);
 
 /**
  * "소리를 쓰지 않음"을 넣는다.
@@ -141,7 +213,7 @@ export const DEVICE_SPEC_COPY = {
    */
   inputDevices: {
     legend: '게임할 때 쓰는 입력장치',
-    hint: '게임을 조작할 때 실제로 쓰시는 것을 모두 선택해 주세요. 보조기기도 여기에 포함됩니다. 여기서 알려주시는 조작 방식에 맞춰 테스트를 정하고, 맞지 않는 테스트는 대체하거나 건너뜁니다.',
+    hint: '게임을 조작할 때 실제로 쓰시는 것을 모두 선택해 주세요. 보조기기도 여기에 포함됩니다. 여러 장치를 이어서 쓰시면(예: 적응형 컨트롤러에 스위치를 꽂아 씀) 모두 선택해 주세요.',
     otherLabel: '입력장치 직접 입력',
     missing: '게임할 때 쓰는 입력장치를 하나 이상 선택해 주세요.',
     otherMissing: '입력장치를 직접 입력해 주세요.',
@@ -156,13 +228,14 @@ export const DEVICE_SPEC_COPY = {
   extraDevices: {
     heading: '그 외 게임에 쓰는 기기·보조기기',
     intro:
-      '위에서 고르지 못한 기기가 있으면 모델명을 적어주세요. 게임기·태블릿은 물론, 위 목록에 없는 보조기기(발 페달, 커스텀 키패드, 마우스 스틱 등)도 여기에 적어주시면 됩니다. 없으면 비워두셔도 됩니다.',
+      '게임기·태블릿처럼 이 기기 말고 게임에 쓰는 기기나, 위에서 고른 보조기기의 모델명을 적어주세요. 없으면 비워두셔도 됩니다.',
     label: (index: number) => `기기 ${index} 모델명`,
-    hint: '예: PlayStation 5, Nintendo Switch OLED, iPad Air, 발 페달, 커스텀 키패드',
+    hint: '예: PlayStation 5, Nintendo Switch OLED, iPad Air, Xbox 적응형 컨트롤러, Tobii 아이트래커',
     addButton: '기기 추가',
     removeButton: (index: number) => `기기 ${index} 삭제`,
     added: (index: number) => `기기 ${index} 입력란이 추가되었습니다.`,
-    removed: (index: number) => `기기 ${index}을 삭제했습니다.`,
+    // 숫자 뒤 조사는 읽는 법에 따라 갈린다(1을·2를). 조사가 필요 없는 문장으로 쓴다
+    removed: (index: number) => `기기 ${index} 입력란을 삭제했습니다.`,
     emptyMissing: (index: number) => `기기 ${index}의 모델명을 입력하거나 삭제해 주세요.`,
   },
 

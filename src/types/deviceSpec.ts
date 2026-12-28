@@ -19,16 +19,30 @@ export type Resolution = 'fhd' | 'qhd' | 'uhd4k' | 'other' | 'unknown';
 
 export type RefreshRate = 'hz60' | 'hz90' | 'hz120' | 'hz144' | 'hz240' | 'unknown';
 
+/**
+ * 게임할 때 쓰는 입력장치 (2026-12-28 정리). 화면에서는 네 묶음으로 나눠 보여준다
+ * (data/deviceSpecFields.ts INPUT_DEVICE_SECTIONS).
+ */
 export type InputDevice =
-  | 'mouse'
+  // 키보드
   | 'keyboard'
+  | 'specialKeyboard'
+  | 'onScreenKeyboard'
+  // 마우스 등 커서를 움직이는 장치
+  | 'mouse'
+  | 'trackball'
+  | 'touchpad'
+  | 'headMouse'
+  | 'eyeTracker'
+  // 게임 컨트롤러
   | 'gamepad'
   | 'adaptiveController'
-  | 'trackball'
-  | 'switchInterface'
-  | 'eyeTracker'
-  | 'headMouse'
-  | 'touch'
+  // 그 밖의 조작 방법
+  | 'switch'
+  | 'footDevice'
+  | 'mouthDevice'
+  | 'voiceControl'
+  | 'touchScreen'
   | 'other';
 
 export type AudioOutput = 'builtInSpeaker' | 'externalSpeaker' | 'wiredHeadset' | 'wirelessHeadset' | 'noSound';

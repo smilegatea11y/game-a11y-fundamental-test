@@ -10,7 +10,7 @@ import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   AUDIO_OUTPUT_OPTIONS,
   DEVICE_SPEC_COPY as C,
-  INPUT_DEVICE_OPTIONS,
+  INPUT_DEVICE_SECTIONS,
   OS_OPTIONS,
   REFRESH_RATE_OPTIONS,
   RESOLUTION_OPTIONS,
@@ -218,7 +218,7 @@ export function DeviceSpecScreen({ session, onComplete }: DeviceSpecScreenProps)
             legend={C.inputDevices.legend}
             hint={C.inputDevices.hint}
             error={form.errorFor('inputDevices') ?? form.errorFor('inputDeviceOther')}
-            options={INPUT_DEVICE_OPTIONS}
+            sections={INPUT_DEVICE_SECTIONS}
             selected={form.value.inputDevices}
             onToggle={form.toggleInputDevice}
             renderRevealed={(v) =>

@@ -22,6 +22,15 @@ export interface FieldOption<T extends string> {
   caption?: string;
 }
 
+/**
+ * 한 질문 안의 선택지 묶음 (예: 입력장치 — 키보드 / 커서 장치 / 컨트롤러 / 그 밖의 방법).
+ * 질문은 하나로 두고(힌트·오류도 한 곳) 묶음마다 작은 제목만 붙인다.
+ */
+export interface OptionSection<T extends string> {
+  heading: string;
+  options: readonly FieldOption<T>[];
+}
+
 interface OptionGroupProps<T extends string> {
   /** 'radio' = 단일 선택, 'checkbox' = 다중 선택 */
   type: 'radio' | 'checkbox';
@@ -32,7 +41,14 @@ interface OptionGroupProps<T extends string> {
   error?: string | null;
   /** 오류는 아니지만 알려야 하는 내용 (예: ID 경로코드 불일치) */
   warning?: string | null;
-  options: readonly FieldOption<T>[];
+  /** 선택지. sections 를 주면 쓰지 않는다 */
+  options?: readonly FieldOption<T>[];
+  /**
+   * 묶음으로 나눈 선택지. 묶음마다 안쪽 fieldset + legend 로 그려서 스크린리더가
+   * "키보드 그룹"처럼 묶음 이름을 함께 읽는다. 선택지 id 는 묶음과 상관없이
+   * `그룹id-선택지값` 이다
+   */
+  sections?: readonly OptionSection<T>[];
   /** radio 면 단일 값, checkbox 면 선택된 값들 */
   selected: readonly T[];
   onToggle: (value: T, checked: boolean) => void;
@@ -69,7 +85,8 @@ export function OptionGroup<T extends string>({
   hint,
   error,
   warning,
-  options,
+  options = [],
+  sections,
   selected,
   onToggle,
   renderRevealed,
@@ -85,6 +102,48 @@ export function OptionGroup<T extends string>({
   ]
     .filter(Boolean)
     .join(' ');
+
+  const renderOption = (option: FieldOption<T>) => {
+    const id = `${groupId}-${option.value}`;
+    const captionId = `${id}-caption`;
+    const isSelected = selected.includes(option.value);
+    const showRevealed = Boolean(option.revealsDetail) && isSelected && renderRevealed;
+
+    return (
+      <div className="radio-option" key={option.value}>
+        <input
+          type={type}
+          id={id}
+          name={type === 'radio' ? groupId : `${groupId}-${option.value}`}
+          value={option.value}
+          checked={isSelected}
+          onChange={(event) => onToggle(option.value, event.target.checked)}
+          aria-describedby={
+            [option.caption ? captionId : null, describedBy || null]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
+          aria-invalid={error ? 'true' : undefined}
+        />
+        <label htmlFor={id}>{option.label}</label>
+
+        {/* 선택지별 캡션. 라벨과 같은 열(2열)에 붙어 어느 선택지의 설명인지 드러난다. */}
+        {option.caption ? (
+          <p className="radio-option__description" id={captionId}>
+            {option.caption}
+          </p>
+        ) : null}
+
+        {/*
+         * 조건부 입력란. 트리거 바로 다음에 두어 다음 Tab 이 여기로 들어온다.
+         * grid 의 2열(라벨과 같은 열)에 붙여 라디오 아이콘 아래로 들여쓴다.
+         */}
+        {showRevealed ? (
+          <div className="radio-option__revealed">{renderRevealed(option.value)}</div>
+        ) : null}
+      </div>
+    );
+  };
 
   return (
     <fieldset className="radio-group" aria-describedby={describedBy || undefined}>
@@ -110,49 +169,18 @@ export function OptionGroup<T extends string>({
         </p>
       ) : null}
 
-      <div className="radio-group__options">
-        {options.map((option) => {
-          const id = `${groupId}-${option.value}`;
-          const captionId = `${id}-caption`;
-          const isSelected = selected.includes(option.value);
-          const showRevealed = Boolean(option.revealsDetail) && isSelected && renderRevealed;
-
-          return (
-            <div className="radio-option" key={option.value}>
-              <input
-                type={type}
-                id={id}
-                name={type === 'radio' ? groupId : `${groupId}-${option.value}`}
-                value={option.value}
-                checked={isSelected}
-                onChange={(event) => onToggle(option.value, event.target.checked)}
-                aria-describedby={
-                  [option.caption ? captionId : null, describedBy || null]
-                    .filter(Boolean)
-                    .join(' ') || undefined
-                }
-                aria-invalid={error ? 'true' : undefined}
-              />
-              <label htmlFor={id}>{option.label}</label>
-
-              {/* 선택지별 캡션. 라벨과 같은 열(2열)에 붙어 어느 선택지의 설명인지 드러난다. */}
-              {option.caption ? (
-                <p className="radio-option__description" id={captionId}>
-                  {option.caption}
-                </p>
-              ) : null}
-
-              {/*
-               * 조건부 입력란. 트리거 바로 다음에 두어 다음 Tab 이 여기로 들어온다.
-               * grid 의 2열(라벨과 같은 열)에 붙여 라디오 아이콘 아래로 들여쓴다.
-               */}
-              {showRevealed ? (
-                <div className="radio-option__revealed">{renderRevealed(option.value)}</div>
-              ) : null}
+      {sections === undefined ? (
+        <div className="radio-group__options">{options.map(renderOption)}</div>
+      ) : (
+        sections.map((section, index) => (
+          <fieldset className="radio-group__section" key={section.heading}>
+            <legend className="radio-group__section-legend">{section.heading}</legend>
+            <div className="radio-group__options" id={`${groupId}-section-${index}`}>
+              {section.options.map(renderOption)}
             </div>
-          );
-        })}
-      </div>
+          </fieldset>
+        ))
+      )}
     </fieldset>
   );
 }
