@@ -998,3 +998,69 @@
 .gng-shape[data-kind='noGo'] {
   fill: #3d9bff;
 }
+
+/* ── 방해 속 판단 (flk-v1) ─────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역은 반응속도와 같은 근검정(.rt-arena). 화살표 다섯 개가 가운데 한 줄.
+ * 크기는 ANT(Fan 외 2002) 비율 그대로 약 2배: 화살표 40×28px, 사이 5px, 전체 220px.
+ * 화살표는 오프화이트(#f2f4f8) 고정 — 이 테스트는 구분이 아니라 방해를 재므로 잘 보이게 둔다.
+ * 기다리는 동안은 가운데 + 만 보인다. 2초에 한 번쯤 나타났다 사라진다 (점멸 없음).
+ */
+.flk-stimulus {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 220px;
+  height: 28px;
+  flex: none;
+  forced-color-adjust: none;
+}
+
+.flk-row {
+  display: inline-flex;
+  gap: 5px;
+}
+
+.flk-arrow {
+  display: block;
+  width: 40px;
+  height: 28px;
+  fill: #f2f4f8;
+  transition: none !important;
+  animation: none !important;
+}
+
+/* 화살표는 오른쪽을 가리키게 그렸다. 왼쪽은 뒤집는다 */
+.flk-stimulus[data-target='left'] .flk-arrow--target,
+.flk-stimulus[data-flanker='left'] .flk-arrow--flanker {
+  transform: scaleX(-1);
+}
+
+.flk-stimulus .flk-row {
+  visibility: hidden;
+}
+
+.flk-stimulus[data-state='on'] .flk-row {
+  visibility: visible;
+}
+
+/* 가운데 + (기다리는 동안 어디를 볼지) */
+.flk-fixation {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  margin: -12px 0 0 -12px;
+  visibility: hidden;
+  background:
+    linear-gradient(#8b8e97, #8b8e97) center / 100% 4px no-repeat,
+    linear-gradient(#8b8e97, #8b8e97) center / 4px 100% no-repeat;
+  forced-color-adjust: none;
+}
+
+.flk-stimulus[data-state='fixation'] .flk-fixation {
+  visibility: visible;
+}

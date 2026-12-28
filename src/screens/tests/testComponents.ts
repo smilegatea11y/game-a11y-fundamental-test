@@ -12,6 +12,7 @@ import { ColorTest } from './ColorTest';
 import { GoNoGoTest } from './GoNoGoTest';
 import { FieldExtentTest } from './FieldExtentTest';
 import { VigilanceTest } from './VigilanceTest';
+import { FlankerTest } from './FlankerTest';
 import { SeeingTest } from './SeeingTest';
 import { TextTest } from './TextTest';
 import { VisualFieldTest } from './VisualFieldTest';
@@ -38,3 +39,4 @@ export const TEST_COMPONENTS: { [K in TestId]: ComponentType<TestScreenProps<K>>
   goNoGo: GoNoGoTest,
   vigilance: VigilanceTest,
 };
+  flanker: FlankerTest,

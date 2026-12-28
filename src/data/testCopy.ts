@@ -173,6 +173,42 @@ export const VIGILANCE_COPY = {
   },
 } as const;
 
+/* ── 방해 속 판단 ──────────────────────────────────────────────────────────── */
+
+export const FLANKER_COPY = {
+  title: '방해 속 판단 테스트',
+
+  intro: {
+    lead: '화살표 다섯 개가 한 줄로 나옵니다. 가운데 화살표가 가리키는 방향만 보고 최대한 빨리 누르는 테스트입니다. 양옆 화살표는 무시하세요.',
+    /** 예시 그림 두 개. 그림을 못 보는 경우를 위해 설명을 함께 둔다 */
+    examples: [
+      { look: '모두 왼쪽', answer: '가운데가 왼쪽 → 왼쪽' },
+      { look: '양옆은 왼쪽, 가운데만 오른쪽', answer: '가운데가 오른쪽 → 오른쪽' },
+    ],
+    counts: (practice: number, main: number) => `연습 ${practice}회를 한 뒤 본측정 ${main}회를 합니다.`,
+    method:
+      '키보드의 왼쪽(←)·오른쪽(→) 방향키를 누르거나, 마우스의 왼쪽·오른쪽 버튼을 누르세요. 다른 키는 답으로 세지 않습니다.',
+  },
+
+  /** 반응 영역 안에 크게 띄우는 문구. 맞고 틀림은 연습에서만 알려 준다 */
+  arena: {
+    practice: '연습!',
+    main: '이제 측정합니다',
+    error: '반대 방향이에요. 가운데만 보세요',
+    miss: '더 빨리 눌러 주세요',
+    early: '너무 빨랐어요!',
+  },
+
+  run: {
+    practiceHeading: '연습',
+    mainHeading: '본측정',
+    progress: (label: string, done: number, total: number) => `${label} ${done} / ${total}`,
+    method: '가운데 화살표 방향: ← 또는 → (마우스 왼쪽·오른쪽 버튼)',
+    arenaLabel:
+      '반응 영역. 가운데 화살표가 왼쪽이면 왼쪽 방향키나 마우스 왼쪽 버튼, 오른쪽이면 오른쪽 방향키나 마우스 오른쪽 버튼을 누르세요. Esc 키를 누르면 그만둡니다.',
+  },
+} as const;
+
 /* ── 선택 반응속도 ─────────────────────────────────────────────────────────── */
 
 export const CHOICE_REACTION_COPY = {

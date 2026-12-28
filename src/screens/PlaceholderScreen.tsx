@@ -374,6 +374,10 @@ function describeTestData(record: CompletedRecord): string {
       const s = (record.data as TestDataMap['vigilance']).summary;
       return `신호 ${s.stimulusCount}회, 끊김 ${s.lapseCount}, 너무 빠름 ${s.falseStartCount}`;
     }
+    case 'flanker': {
+      const s = (record.data as TestDataMap['flanker']).summary;
+      return `맞힘 ${s.congruent.correctCount + s.incongruent.correctCount}/${s.congruent.trialCount + s.incongruent.trialCount}, 방해 ${s.interferenceMedianMs ?? '-'}ms`;
+    }
     case 'visualField': {
       const s = (record.data as TestDataMap['visualField']).summary;
       return `맞힘 ${s.hitCount}/${s.trialCount}, 찾기·반응 중앙값 ${s.medianOnsetMs ?? '-'}ms`;

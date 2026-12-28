@@ -268,7 +268,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | id(안) | 테스트 | 출제 조건 | 주요 측정값 | 근거 |
 |---|---|---|---|---|
 | K1 | **누를 때와 참을 때** ✅ 구현 (`gng-v1`, Go/No-Go: 적은 쏘고 아군은 참기, 누르기 30 · 참기 10) | suddenPrompt, reactionSpeed | 잘못 누른 비율, 놓친 비율, RT | Go/No-Go — 드문 참기·빠른 진행 (Wessel 2018), 누르기:참기 2:1~4:1 (Young 외 2018). ~~Logan & Cowan 1984~~ 는 정지 신호 과제의 근거라 바꿈 (2026-12-24) |
-| K2 | **방해 속 판단** (가운데 화살표 방향, 양옆은 무시) | manyElements, suddenPrompt | 일치/불일치 RT 차이 | 플랭커 (Eriksen & Eriksen 1974) |
+| K2 | **방해 속 판단** ✅ 구현 (`flk-v1`, 화살표 다섯 개 중 가운데 방향, 연습 4 · 본측정 40 = 일치 20 · 불일치 20, 반응 제한 1.7초) | manyElements, suddenPrompt | 불일치 − 일치 RT 차이, 오답률 차이 | 플랭커 (Eriksen & Eriksen 1974), 화살표 방식·조건 ANT (Fan 외 2002 — 수치는 원문 확인 전), 짧은 판 NIH Toolbox (Zelazo 외 2013), 차이 값 신뢰도 한계 (Hedge 외 2018) |
 | K3 | **지속 집중** ✅ 구현 (`pvtb-v1`, 3분 동안 원이 켜지면 누르기) | sustainedFocus, medication, needBreaks | 1/RT 평균, 끊김(355ms 이상), 1분 단위 변화, 너무 빠름 | PVT (Dinges & Powell 1985), 3분형 PVT-B (Basner 외 2011) — 조건·요약 값은 원문 2.2·2.3절 그대로, 반응시간 숫자 표시만 뺐다 |
 | K4 | **위치 순서 기억** (불이 켜진 순서대로 클릭) | memory, learningTime | 기억 폭(span) | Corsi 블록 (Corsi 1972; Kessels 외 2000) |
 | K5 | **규칙 바꾸기** (색 기준 → 모양 기준) | learningTime, complexInstruction | 전환 비용(ms), 전환 직후 오답 | 과제 전환 (Monsell 2003), DCCS (NIH Toolbox 계열) |
@@ -420,6 +420,9 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 
 ### 인지·주의
 - Eriksen, B. A., & Eriksen, C. W. (1974). Effects of noise letters upon the identification of a target letter in a nonsearch task. *Perception & Psychophysics*, 16(1), 143–149.
+- Fan, J., McCandliss, B. D., Sommer, T., Raz, A., & Posner, M. I. (2002). Testing the efficiency and independence of attentional networks. *Journal of Cognitive Neuroscience*, 14(3), 340–347. doi:10.1162/089892902317361886 (⚠️ 화살표 0.55°·사이 0.06°·+ 0.4~1.6초·최대 1.7초는 ANT 설명 자료에서 인용되는 값. 원문 본문 미확인)
+- Zelazo, P. D., Anderson, J. E., Richler, J., Wallner-Allen, K., Beaumont, J. L., & Weintraub, S. (2013). II. NIH Toolbox Cognition Battery (CB): Measuring executive function and attention. *Monographs of the Society for Research in Child Development*, 78(4), 16–33. doi:10.1111/mono.12032 (플랭커 짧은 판, 본측정 20회)
+- Hedge, C., Powell, G., & Sumner, P. (2018). The reliability paradox: Why robust cognitive tasks do not produce reliable individual differences. *Behavior Research Methods*, 50(3), 1166–1186. doi:10.3758/s13428-017-0935-1
 - Logan, G. D., & Cowan, W. B. (1984). On the ability to inhibit thought and action. *Psychological Review*, 91(3), 295–327. (정지 신호 과제. K1 의 근거가 아니다)
 - Wessel, J. R. (2018). Prepotent motor activity and inhibitory control demands in different variants of the go/no-go paradigm. *Psychophysiology*, 55(3), e12871. doi:10.1111/psyp.12871
 - Young, M. E., Sutherland, S. C., & McCoy, A. W. (2018). Optimal go/no-go ratios to maximize false alarms. *Behavior Research Methods*, 50, 1020–1029. doi:10.3758/s13428-017-0923-5

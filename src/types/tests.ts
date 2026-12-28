@@ -1397,6 +1397,84 @@ export interface VigilanceResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 방해 속 판단 (K2, 화살표 플랭커) ─────────────────────────────────────── */
+
+/** congruent = 양옆이 가운데와 같은 방향 · incongruent = 반대 방향 */
+export type FlankerCongruency = 'congruent' | 'incongruent';
+export type FlankerDirection = 'left' | 'right';
+
+/**
+ * correct — 가운데 방향을 1.7초 안에 맞게 누름
+ * error   — 반대 방향을 누름
+ * miss    — 1.7초 안에 답하지 않음
+ * early   — 화살표 뒤 100ms 안의 입력. 화살표를 보고 누른 것이 아니다
+ */
+export type FlankerOutcome = 'correct' | 'error' | 'miss' | 'early';
+
+export interface FlankerTrial {
+  /** 1부터 */
+  index: number;
+  congruency: FlankerCongruency;
+  /** 가운데 화살표 방향 (정답) */
+  target: FlankerDirection;
+  outcome: FlankerOutcome;
+  /** 누른 방향. 답하지 않았으면 null */
+  response: FlankerDirection | null;
+  /** 화살표부터 답까지 (ms). 답하지 않았으면 null */
+  rtMs: number | null;
+  /** 화살표 앞 가운데 + 만 보인 시간 (ms) */
+  fixationMs: number;
+  /** 화살표 앞 빈 화면·+ 동안 누른 횟수 */
+  pressesBefore: number;
+  /** 화살표가 보이는 동안 답이 아닌 키·버튼을 누른 횟수 */
+  otherPresses: number;
+  inputKind: InputKind | null;
+  inputDetail: string | null;
+}
+
+/** 조건 하나(일치 또는 불일치)의 요약 */
+export interface FlankerConditionSummary {
+  trialCount: number;
+  correctCount: number;
+  errorCount: number;
+  missCount: number;
+  /** 오답률 = (반대 방향 + 놓침 + 너무 빠름) ÷ 회차 */
+  errorRate: number | null;
+  /** 맞힌 회차의 반응시간 */
+  medianMs: number | null;
+  meanMs: number | null;
+  sdMs: number | null;
+}
+
+export interface FlankerSummary {
+  congruent: FlankerConditionSummary;
+  incongruent: FlankerConditionSummary;
+  /** 방해받은 정도 (반응시간): 불일치 중앙값 − 일치 중앙값 (ms) — 이 테스트의 주요 값 */
+  interferenceMedianMs: number | null;
+  /** 같은 값을 평균으로 (ANT 원문은 평균을 쓴다) */
+  interferenceMeanMs: number | null;
+  /** 방해받은 정도 (오답률): 불일치 오답률 − 일치 오답률 */
+  interferenceErrorRate: number | null;
+  /** 전체 맞힌 회차의 반응시간 중앙값 */
+  overallMedianMs: number | null;
+  overallErrorRate: number | null;
+  earlyCount: number;
+  /** 화살표 없는 동안 누른 횟수 합 */
+  strayPressCount: number;
+  /** 화살표가 보이는 동안 답이 아닌 키·버튼을 누른 횟수 합 */
+  otherPressCount: number;
+}
+
+export interface FlankerResult {
+  protocol: string;
+  /** 화살표 크기 (px). 시각 크기 환산은 시스템 B 에서 화면 맞추기 값으로 한다 */
+  arrowWidthPx: number;
+  arrowGapPx: number;
+  trials: FlankerTrial[];
+  summary: FlankerSummary;
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1457,3 +1535,4 @@ export interface TestProgress {
 }
 
 export const EMPTY_TESTS_STATE: TestsState = { records: {}, runCounts: {}, progress: {}, viewingSetups: [] };
+  flanker: FlankerResult;

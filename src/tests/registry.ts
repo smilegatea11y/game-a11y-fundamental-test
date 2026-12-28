@@ -111,6 +111,11 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
     shortTitle: '지속 집중',
     appliesTo: MAPPING_PENDING,
   },
+  {
+    id: 'flanker',
+    shortTitle: '방해 속 판단',
+    appliesTo: MAPPING_PENDING,
+  },
 ];
 
 /** 이 참여자가 할 테스트 목록 (순서 유지) */

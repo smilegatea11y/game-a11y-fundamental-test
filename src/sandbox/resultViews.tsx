@@ -27,6 +27,7 @@ import type {
   ColorResult,
   GoNoGoResult,
   VigilanceResult,
+  FlankerResult,
   FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
@@ -1223,6 +1224,52 @@ function VigilanceView({ data, runCount }: { data: VigilanceResult; runCount: nu
 }
 
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
+const FLK_OUTCOME_LABEL: Record<FlankerResult['trials'][number]['outcome'], string> = {
+  correct: '맞힘',
+  error: '반대 방향',
+  miss: '놓침 (1.7초)',
+  early: '너무 빠름 (100ms 안)',
+};
+const FLK_DIR = { left: '←', right: '→' } as const;
+
+function FlankerView({ data, runCount }: { data: FlankerResult; runCount: number }) {
+  const { summary: s } = data;
+  const cond = (c: typeof s.congruent) =>
+    `${c.correctCount}/${c.trialCount} 맞힘 (오답률 ${pct(c.errorRate)}) · 중앙값 ${ms(c.medianMs)} · 평균 ${ms(c.meanMs)} · 표준편차 ${ms(c.sdMs)}`;
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[
+          ['방해받은 정도 — 반응시간 (불일치 − 일치, 중앙값 · 평균)', `${ms(s.interferenceMedianMs)} · ${ms(s.interferenceMeanMs)}`],
+          ['방해받은 정도 — 오답률 (불일치 − 일치)', pct(s.interferenceErrorRate)],
+          ['일치', cond(s.congruent)],
+          ['불일치', cond(s.incongruent)],
+          ['전체 중앙값 · 오답률', `${ms(s.overallMedianMs)} · ${pct(s.overallErrorRate)}`],
+          ['너무 빠름 · 화살표 없을 때 누름 · 다른 키', `${s.earlyCount}회 · ${s.strayPressCount}회 · ${s.otherPressCount}회`],
+          ['화살표 크기 · 간격', `${data.arrowWidthPx} px · ${data.arrowGapPx} px`],
+          ...envRows(data, runCount),
+        ]}
+      />
+      <TrialsTable
+        headers={['회차', '조건', '가운데', '누름', '결과', '반응시간', '+ 시간', '전에 누름 · 다른 키', '입력']}
+        rows={data.trials.map((t) => [
+          t.index,
+          t.congruency === 'congruent' ? '일치' : '불일치',
+          FLK_DIR[t.target],
+          t.response === null ? '-' : FLK_DIR[t.response],
+          FLK_OUTCOME_LABEL[t.outcome],
+          ms(t.rtMs),
+          ms(t.fixationMs),
+          `${t.pressesBefore} · ${t.otherPresses}`,
+          t.inputKind === null ? '-' : `${t.inputKind} (${t.inputDetail})`,
+        ])}
+      />
+    </>
+  );
+}
+
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
   pointing: PointingView,
@@ -1260,3 +1307,4 @@ export function CompletedResult({
     </>
   );
 }
+  flanker: FlankerView,
