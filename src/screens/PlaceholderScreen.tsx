@@ -366,6 +366,10 @@ function describeTestData(record: CompletedRecord): string {
       const s = (record.data as TestDataMap['goNoGo']).summary;
       return `잘못 누름 ${s.commissionCount}/${s.noGoCount}, 놓침 ${s.missCount}/${s.goCount}`;
     }
+    case 'fieldExtent': {
+      const s = (record.data as TestDataMap['fieldExtent']).summary;
+      return `보이는 화면 ${Math.round(s.visibleAreaRatio * 100)}%, 끝까지 ${s.edgeCount} · 안 보임 ${s.notSeenCount}방향`;
+    }
     case 'vigilance': {
       const s = (record.data as TestDataMap['vigilance']).summary;
       return `신호 ${s.stimulusCount}회, 끊김 ${s.lapseCount}, 너무 빠름 ${s.falseStartCount}`;

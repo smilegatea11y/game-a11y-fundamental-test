@@ -27,6 +27,7 @@ import type {
   ColorResult,
   GoNoGoResult,
   VigilanceResult,
+  FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
 } from '../types/tests';
@@ -1114,6 +1115,67 @@ function GoNoGoView({ data, runCount }: { data: GoNoGoResult; runCount: number }
   );
 }
 
+const FE_STATUS_LABEL = { edge: '화면 끝까지 보임', seen: '경계 잡힘', notSeen: '가운데까지 안 보임' } as const;
+const FE_KIND_LABEL = { boundary: '경계', repeat: '다시 재기', reaction: '반응시간' } as const;
+
+function FieldExtentView({ data, runCount }: { data: FieldExtentResult; runCount: number }) {
+  const { summary: s } = data;
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[
+          ['보이는 화면 면적 (주요 값)', pct(s.visibleAreaRatio)],
+          [
+            '쪽별 평균 비율 (왼 · 오른 · 위 · 아래)',
+            `${pct(s.sideRatios.left)} · ${pct(s.sideRatios.right)} · ${pct(s.sideRatios.upper)} · ${pct(s.sideRatios.lower)}`,
+          ],
+          ['점 · 속도', `${data.dotPx} px · ${data.speedPxPerS} px/초`],
+          ['반응시간 중앙값 (유효 개수) · 보정 거리', `${ms(s.rtMedianMs)} (${s.rtValidCount}/4) · ${px(s.rtCorrectionPx)}`],
+          ['화면 끝까지 보임 · 가운데까지 안 보임', `${s.edgeCount}방향 · ${s.notSeenCount}방향`],
+          ['다시 잰 값 차이 평균', px(s.repeatMeanAbsDiffPx)],
+          ['점이 나오기 전에 누름', `${s.earlyPressCount}회`],
+          ['반응 영역 (위쪽 여백)', `${data.environment.arenaWidthPx}×${data.environment.arenaHeightPx} (${data.environment.arenaTopPx})`],
+          [
+            '창 최대화 · 영역 가운데의 모니터 가운데 대비 어긋남 (근사)',
+            `${data.environment.windowFillsScreen ? '예' : '아니오'} · 가로 ${data.environment.arenaCenterOffsetXPx} px, 세로 ${data.environment.arenaCenterOffsetYPx} px`,
+          ],
+          ...envRows(data, runCount),
+        ]}
+      />
+      <TrialsTable
+        headers={['방향', '상태', '경계 (보정)', '누른 곳', '가장자리', '비율', '좌표 (오른쪽·위 +)', '다시 잰 경계 · 차이']}
+        rows={s.meridians.map((m) => [
+          `${m.angleDeg}°`,
+          FE_STATUS_LABEL[m.status],
+          px(m.boundaryPx),
+          px(m.rawDistancePx),
+          px(m.edgeDistancePx),
+          m.boundaryRatio === null ? '-' : `${(m.boundaryRatio * 100).toFixed(1)}%`,
+          m.boundaryX === null ? '-' : `${m.boundaryX}, ${m.boundaryY}`,
+          m.repeatBoundaryPx === null && m.repeatDiffPx === null ? '-' : `${px(m.repeatBoundaryPx)} · ${px(m.repeatDiffPx)}`,
+        ])}
+      />
+      <TrialsTable
+        headers={['회차', '종류', '방향', '대기', '출발', '결과', '걸린 시간', '누른 곳', '전에 누름', '입력']}
+        rows={data.trials.map((t) => [
+          t.index,
+          FE_KIND_LABEL[t.kind],
+          `${t.angleDeg}°`,
+          ms(t.foreperiodMs),
+          px(t.startDistancePx),
+          t.outcome === 'seen' ? '보임' : '안 보임',
+          ms(t.elapsedMs),
+          px(t.pressDistancePx),
+          t.pressesBefore,
+          t.inputKind === null ? '-' : `${t.inputKind} (${t.inputDetail})`,
+        ])}
+      />
+    </>
+  );
+}
+
 const VIG_OUTCOME_LABEL: Record<VigilanceResult['trials'][number]['outcome'], string> = {
   response: '누름',
   early: '너무 빠름 (100ms 안)',
@@ -1169,6 +1231,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   holdRelease: HoldReleaseView,
   hearing: HearingView,
   visualField: VisualFieldView,
+  fieldExtent: FieldExtentView,
   seeing: SeeingView,
   text: TextView,
   color: ColorView,

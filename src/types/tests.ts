@@ -1151,6 +1151,119 @@ export interface VisualFieldResult {
   environment: VisualFieldEnvironment;
 }
 
+/* ── 보이는 범위 (V4-2, 움직이는 점 시야 검사) ────────────────────────────── */
+
+/** boundary = 경계 재기 · repeat = 같은 방향 다시 재기 · reaction = 반응시간 재기 (이미 보이는 곳에서 출발) */
+export type FieldExtentTrialKind = 'boundary' | 'repeat' | 'reaction';
+
+export interface FieldExtentTrial {
+  /** 1부터 */
+  index: number;
+  kind: FieldExtentTrialKind;
+  /** 0° = 오른쪽, 90° = 위 */
+  angleDeg: number;
+  foreperiodMs: number;
+  /** 그 방향 가운데에서 영역 가장자리까지 (px). 화면이 허락하는 최대 거리 */
+  edgeDistancePx: number;
+  /** 점이 출발한 곳, 가운데에서 (px) */
+  startDistancePx: number;
+  /** seen = 보여서 누름 · notSeen = 가운데까지 와도 누르지 않음 */
+  outcome: 'seen' | 'notSeen';
+  /** 점이 나온 때부터 누를 때까지 (ms) */
+  elapsedMs: number | null;
+  /** 누른 순간 점의 위치, 가운데에서 (px). 반응 지연 보정 전 */
+  pressDistancePx: number | null;
+  /** 이 점이 나오기 전(대기·앞 회차 뒤)에 누른 횟수 */
+  pressesBefore: number;
+  inputKind: InputKind | null;
+  inputDetail: string | null;
+}
+
+/**
+ * 방향 하나의 경계.
+ * edge    — 출발하자마자 보임 → "화면 끝까지 보임" (실제 시야는 화면보다 넓을 수 있다)
+ * seen    — 화면 안에서 경계가 잡힘
+ * notSeen — 가운데까지 와도 안 보임
+ */
+export interface FieldExtentMeridian {
+  angleDeg: number;
+  edgeDistancePx: number;
+  status: 'edge' | 'seen' | 'notSeen';
+  /** 누른 위치 (보정 전, px) */
+  rawDistancePx: number | null;
+  /** 반응 지연을 보정한 경계 (px) = 누른 위치 + 속도 × 반응시간 중앙값. 가장자리를 넘지 않는다 */
+  boundaryPx: number | null;
+  /** 경계 ÷ 가장자리 거리 (0~1) */
+  boundaryRatio: number | null;
+  /** 경계의 가운데 기준 좌표 (px, 오른쪽·위가 +) */
+  boundaryX: number | null;
+  boundaryY: number | null;
+  /** 다시 잰 방향만: 다시 잰 경계와 차이 (px, 다시 잰 값 − 처음 값) */
+  repeatBoundaryPx: number | null;
+  repeatDiffPx: number | null;
+}
+
+/** 쪽별 평균 경계 비율 (0~1). 그 쪽 6방향의 경계 ÷ 가장자리, 화면 끝까지 = 1, 안 보임 = 0 */
+export interface FieldExtentSideRatios {
+  left: number;
+  right: number;
+  upper: number;
+  lower: number;
+}
+
+export interface FieldExtentSummary {
+  /**
+   * 주요 값: 가운데를 볼 때 보이는 화면 면적 비율 (0~1).
+   * 12방향 경계를 이은 다각형 넓이 ÷ 12방향 가장자리를 이은 다각형 넓이.
+   * 시야 전체가 아니라 "이 화면에서 보이는 부분"이다
+   */
+  visibleAreaRatio: number;
+  sideRatios: FieldExtentSideRatios;
+  /** 반응시간 중앙값 (180~1500ms 만). 없으면 보정하지 않는다 */
+  rtMedianMs: number | null;
+  rtValidCount: number;
+  /** 보정에 쓴 거리 = 속도 × 반응시간 중앙값 (px) */
+  rtCorrectionPx: number;
+  /** 12방향, 각도 순 */
+  meridians: FieldExtentMeridian[];
+  edgeCount: number;
+  notSeenCount: number;
+  /** 다시 잰 방향들의 차이 절댓값 평균 (px, 둘 다 경계가 잡힌 방향만) */
+  repeatMeanAbsDiffPx: number | null;
+  /** 점이 나오기 전에 누른 횟수 합 */
+  earlyPressCount: number;
+}
+
+export interface FieldExtentEnvironment extends VisualFieldEnvironment {
+  /** 반응 영역 위쪽이 창 위에서 떨어진 거리 (안내 줄 높이) */
+  arenaTopPx: number;
+  arenaLeftPx: number;
+  /** 브라우저 창의 모니터 안 위치 (window.screenX·Y) */
+  windowScreenX: number;
+  windowScreenY: number;
+  /** 지금 모니터의 쓸 수 있는 영역 시작점 (Chrome·Edge 의 screen.availLeft·Top, 없으면 0) */
+  screenAvailLeftPx: number;
+  screenAvailTopPx: number;
+  /** 창이 쓸 수 있는 영역을 꽉 채웠는가 (최대화 근사) */
+  windowFillsScreen: boolean;
+  /**
+   * 반응 영역 가운데가 모니터 가운데에서 벗어난 거리 (px, 오른쪽·아래가 +). 근사값 —
+   * 창 테두리·주소창 높이를 "바깥 크기 − 안쪽 크기"로 어림한다. 화면 가운데를 본다고
+   * 가정할 때 측정 가운데가 어긋난 정도를 사후에 보려는 값이다
+   */
+  arenaCenterOffsetXPx: number;
+  arenaCenterOffsetYPx: number;
+}
+
+export interface FieldExtentResult {
+  protocol: string;
+  dotPx: number;
+  speedPxPerS: number;
+  trials: FieldExtentTrial[];
+  summary: FieldExtentSummary;
+  environment: FieldExtentEnvironment;
+}
+
 /* ── 누를 때와 참을 때 (K1, Go/No-Go) ─────────────────────────────────────── */
 
 /** 회차 종류. go = 적(누르기), noGo = 아군(참기) */
@@ -1293,6 +1406,7 @@ export interface TestDataMap {
   holdRelease: HoldReleaseResult;
   hearing: HearingResult;
   visualField: VisualFieldResult;
+  fieldExtent: FieldExtentResult;
   seeing: SeeingResult;
   text: TextResult;
   color: ColorResult;

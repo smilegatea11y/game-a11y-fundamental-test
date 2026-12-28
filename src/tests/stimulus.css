@@ -648,6 +648,97 @@
   forced-color-adjust: none;
 }
 
+/* ── 보이는 범위 (fe-v1) ──────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역은 표적 찾기와 같은 창 전체 근검정(.vf-arena).
+ * 가운데 십자: 영역 끝까지 그은 흐린 가로·세로 선 + 가운데의 밝은 짧은 십자.
+ * 긴 선은 가운데가 안 보이는 참여자(중심 시야 결손)도 선을 따라 가운데를 찾게 한다.
+ * 점은 상하좌우 축에서 15° 비켜 움직이므로 선 위를 지나지 않는다.
+ * 흐린 선 #45474d (반응속도의 꺼진 원과 같은 값), 밝은 십자 #8b8e97 (배경 대비 5.14:1, 표적 찾기 시작점과 같은 값).
+ */
+.fe-cross {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+.fe-cross::before,
+.fe-cross::after {
+  content: '';
+  position: absolute;
+  background: #45474d;
+}
+
+.fe-cross::before {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+}
+
+.fe-cross::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 2px;
+  margin-left: -1px;
+}
+
+.fe-center {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+.fe-center::before,
+.fe-center::after {
+  content: '';
+  position: absolute;
+  background: #8b8e97;
+}
+
+.fe-center::before {
+  width: 28px;
+  height: 4px;
+  margin: -2px 0 0 -14px;
+}
+
+.fe-center::after {
+  width: 4px;
+  height: 28px;
+  margin: -14px 0 0 -2px;
+}
+
+/*
+ * 점: 지름 16px(config.ts DOT_PX — 보통 환경에서 병원 표준 III번 0.43°), 노랑 #ffd400
+ * (다른 테스트 자극과 같은 값, 배경 대비 11.76:1). 위치는 엔진이 transform 으로 매 프레임 정한다.
+ */
+.fe-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffd400;
+  forced-color-adjust: none;
+  pointer-events: none;
+  will-change: transform;
+  transition: none !important;
+  animation: none !important;
+}
+
+.fe-dot[data-state='off'] {
+  visibility: hidden;
+}
+
 /* ── 보기 테스트 (see-v1) ─────────────────────────────────────────────────── */
 
 /*

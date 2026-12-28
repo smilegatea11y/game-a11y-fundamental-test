@@ -78,6 +78,12 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
     appliesTo: MAPPING_PENDING,
   },
   {
+    id: 'fieldExtent',
+    shortTitle: '보이는 범위',
+    vision: true,
+    appliesTo: MAPPING_PENDING,
+  },
+  {
     id: 'seeing',
     shortTitle: '보기',
     vision: true,
