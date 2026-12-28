@@ -1064,3 +1064,44 @@
 .flk-stimulus[data-state='fixation'] .flk-fixation {
   visibility: visible;
 }
+
+/* ── 위치 순서 기억 (corsi-v1) ─────────────────────────────────────────────── */
+
+/*
+ * 반응 영역은 반응속도와 같은 근검정(.rt-arena)이되, 위쪽 문구와 격자가 겹치지 않게 키운다.
+ * 3×3 격자: 블록 88px, 사이 24px, 전체 312px. 꺼진 블록은 회색, 켜지면 노랑(#ffd400, 반응속도
+ * 원과 같은 값), 누른 블록은 0.2초 오프화이트. 1초에 한 번 켜진다 (초당 3회 넘는 점멸 없음).
+ */
+.corsi-arena {
+  box-sizing: border-box;
+  height: 480px;
+  padding-top: 64px;
+}
+
+.corsi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 88px);
+  grid-template-rows: repeat(3, 88px);
+  gap: 24px;
+  flex: none;
+  forced-color-adjust: none;
+}
+
+.corsi-block {
+  display: block;
+  width: 88px;
+  height: 88px;
+  background: #4a4d55;
+  cursor: pointer;
+  transition: none !important;
+  animation: none !important;
+  forced-color-adjust: none;
+}
+
+.corsi-block[data-state='show'] {
+  background: #ffd400;
+}
+
+.corsi-block[data-state='tap'] {
+  background: #f2f4f8;
+}

@@ -209,6 +209,42 @@ export const FLANKER_COPY = {
   },
 } as const;
 
+/* ── 위치 순서 기억 ────────────────────────────────────────────────────────── */
+
+export const CORSI_COPY = {
+  title: '위치 순서 기억 테스트',
+
+  intro: {
+    lead: '네모 9개 중 몇 개가 차례로 노랗게 켜집니다. 다 켜진 뒤 같은 순서대로 누르는 테스트입니다. 맞히면 순서가 한 칸씩 길어집니다.',
+    counts: (practice: number, length: number) =>
+      `연습으로 ${length}개짜리 순서를 ${practice}번 해 본 뒤 본측정을 합니다. 본측정은 같은 길이를 두 번 다 틀리면 끝납니다. 누르는 시간에는 제한이 없습니다.`,
+    method: '마우스로 네모를 누르거나, 키보드에서 같은 자리의 키를 누르세요.',
+    keyMapTitle: '키보드 자리',
+    keyMapNote: '숫자패드 7 8 9 / 4 5 6 / 1 2 3, 또는 글자 Q W E / A S D / Z X C 가 네모 9개와 같은 자리입니다. 둘 중 편한 쪽을 쓰세요.',
+  },
+
+  /** 반응 영역 안에 크게 띄우는 문구. 맞고 틀림은 연습에서만 알려 준다 */
+  arena: {
+    practice: '연습!',
+    main: '이제 측정합니다',
+    watch: '잘 보세요',
+    go: '순서대로 누르세요',
+    correct: '맞았어요!',
+    wrong: '순서가 달라요',
+  },
+
+  run: {
+    practiceHeading: '연습',
+    mainHeading: '본측정',
+    /** 본측정은 전체 개수를 모른다 (맞히면 길어진다) */
+    progress: (label: string, trialNo: number, total: number | null) =>
+      total === null ? `${label} ${trialNo}번째` : `${label} ${trialNo} / ${total}`,
+    method: '켜진 순서대로 누르세요. 마우스 또는 숫자패드·Q W E / A S D / Z X C',
+    arenaLabel:
+      '반응 영역. 3줄 3칸 네모가 차례로 켜지면, 끝난 뒤 같은 순서대로 누르세요. 마우스로 누르거나 숫자패드 7 8 9, 4 5 6, 1 2 3 또는 Q W E, A S D, Z X C 를 쓰세요. Esc 키를 누르면 그만둡니다.',
+  },
+} as const;
+
 /* ── 선택 반응속도 ─────────────────────────────────────────────────────────── */
 
 export const CHOICE_REACTION_COPY = {

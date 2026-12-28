@@ -28,6 +28,7 @@ import type {
   GoNoGoResult,
   VigilanceResult,
   FlankerResult,
+  CorsiResult,
   FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
@@ -1223,7 +1224,6 @@ function VigilanceView({ data, runCount }: { data: VigilanceResult; runCount: nu
   );
 }
 
-const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
 const FLK_OUTCOME_LABEL: Record<FlankerResult['trials'][number]['outcome'], string> = {
   correct: '맞힘',
   error: '반대 방향',
@@ -1270,6 +1270,48 @@ function FlankerView({ data, runCount }: { data: FlankerResult; runCount: number
   );
 }
 
+/** 칸 번호 0~8 을 사람이 읽는 자리로 (1~9, 왼쪽 위부터) */
+const corsiSeq = (seq: number[]) => (seq.length === 0 ? '-' : seq.map((b) => b + 1).join(' '));
+const CORSI_END_LABEL = { twoFailures: '한 길이를 둘 다 틀림', maxLength: '최대 길이(9)까지 마침' } as const;
+
+function CorsiView({ data, runCount }: { data: CorsiResult; runCount: number }) {
+  const { summary: s } = data;
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[
+          ['기억 폭 (주요 값)', s.span],
+          ['맞힌 회차 · 전체 회차', `${s.correctTrialCount} / ${s.trialCount}`],
+          ['합산 점수 (기억 폭 × 맞힌 회차)', s.totalScore],
+          ['마지막 길이 · 끝난 이유', `${s.lastLength} · ${CORSI_END_LABEL[s.endedBy]}`],
+          ['첫 번째 누름까지 중앙값', ms(s.firstPressMedianMs)],
+          ['켜지는 동안 누른 횟수', `${s.pressesDuringShowCount}회`],
+          ['판 · 블록 · 간격', `3×3 격자 · ${data.blockPx} px · ${data.blockGapPx} px`],
+          ...envRows(data, runCount),
+        ]}
+      />
+      <TrialsTable
+        headers={['회차', '길이', '길이 안 순번', '켜진 순서 (칸 1~9)', '누른 순서', '결과', '앞에서 맞은 개수', '누른 시각 (누적)', '켜질 때 누름', '입력']}
+        rows={data.trials.map((t) => [
+          t.index,
+          t.length,
+          t.trialInLength,
+          corsiSeq(t.sequence),
+          corsiSeq(t.responses),
+          t.correct ? '맞힘' : '틀림',
+          t.correctPrefix,
+          t.pressTimesMs.map((v) => Math.round(v)).join(' · ') || '-',
+          t.pressesDuringShow,
+          t.inputs[0] ?? '-',
+        ])}
+      />
+    </>
+  );
+}
+
+const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
   pointing: PointingView,
@@ -1284,6 +1326,8 @@ function FlankerView({ data, runCount }: { data: FlankerResult; runCount: number
   color: ColorView,
   goNoGo: GoNoGoView,
   vigilance: VigilanceView,
+  flanker: FlankerView,
+  corsi: CorsiView,
 };
 
 export function CompletedResult({
@@ -1307,4 +1351,3 @@ export function CompletedResult({
     </>
   );
 }
-  flanker: FlankerView,

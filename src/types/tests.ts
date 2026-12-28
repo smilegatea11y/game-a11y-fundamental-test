@@ -1475,6 +1475,58 @@ export interface FlankerResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 위치 순서 기억 (K4, Corsi 블록) ──────────────────────────────────────── */
+
+export interface CorsiTrial {
+  /** 1부터 (본측정 안에서) */
+  index: number;
+  /** 순서 길이 */
+  length: number;
+  /** 이 길이에서 몇 번째 회차인지 (1 또는 2) */
+  trialInLength: number;
+  /** 켜진 순서. 칸 번호 0~8 (왼쪽 위부터 오른쪽으로, 줄 바꿔) */
+  sequence: number[];
+  /** 누른 순서 (칸 번호) */
+  responses: number[];
+  /** 순서를 모두 맞게 눌렀는가 */
+  correct: boolean;
+  /** 앞에서부터 몇 개까지 맞았는지 */
+  correctPrefix: number;
+  /** "누르세요" 신호부터 각 누름까지 (ms, 누적) */
+  pressTimesMs: number[];
+  /** 블록이 켜지는 동안 누른 횟수 (답으로 세지 않음) */
+  pressesDuringShow: number;
+  /** 누름마다 입력 종류·세부 */
+  inputs: string[];
+}
+
+export interface CorsiSummary {
+  /** 기억 폭 = 하나라도 맞힌 가장 긴 길이. 길이 2 를 둘 다 틀리면 0 — 이 테스트의 주요 값 */
+  span: number;
+  trialCount: number;
+  correctTrialCount: number;
+  /** 기억 폭 × 맞힌 회차 수 (흔히 함께 보는 합산 점수) */
+  totalScore: number;
+  /** 마지막으로 낸 길이 */
+  lastLength: number;
+  /** 끝난 이유: 한 길이를 둘 다 틀림 · 최대 길이(9)까지 마침 */
+  endedBy: 'twoFailures' | 'maxLength';
+  /** 첫 번째 누름까지 걸린 시간의 중앙값 (ms) */
+  firstPressMedianMs: number | null;
+  pressesDuringShowCount: number;
+}
+
+export interface CorsiResult {
+  protocol: string;
+  /** 판: 3×3 격자 (원판의 불규칙 배치가 아니다) */
+  layout: 'grid3x3';
+  blockPx: number;
+  blockGapPx: number;
+  trials: CorsiTrial[];
+  summary: CorsiSummary;
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1490,6 +1542,8 @@ export interface TestDataMap {
   color: ColorResult;
   goNoGo: GoNoGoResult;
   vigilance: VigilanceResult;
+  flanker: FlankerResult;
+  corsi: CorsiResult;
 }
 
 export type TestId = keyof TestDataMap;
@@ -1535,4 +1589,3 @@ export interface TestProgress {
 }
 
 export const EMPTY_TESTS_STATE: TestsState = { records: {}, runCounts: {}, progress: {}, viewingSetups: [] };
-  flanker: FlankerResult;

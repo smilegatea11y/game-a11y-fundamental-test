@@ -116,6 +116,11 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
     shortTitle: '방해 속 판단',
     appliesTo: MAPPING_PENDING,
   },
+  {
+    id: 'corsi',
+    shortTitle: '위치 순서 기억',
+    appliesTo: MAPPING_PENDING,
+  },
 ];
 
 /** 이 참여자가 할 테스트 목록 (순서 유지) */
