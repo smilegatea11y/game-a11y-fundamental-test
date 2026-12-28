@@ -213,13 +213,15 @@ npm run deploy
 저장될 원본 데이터를 보여줍니다. 참여자 초안(localStorage)은 건드리지 않고, 배포 빌드에는
 코드가 들어가지 않습니다 (`src/sandbox/`). 테스트는 이렇게 하나씩 완성한 뒤 본 흐름에 연결합니다.
 
-**6단계(결과 제출)**는 아직 `PlaceholderScreen` 이 받습니다. 저장된 입력과 진행 로그를
-보여주며, 해당 화면이 만들어지면 `App.tsx` 분기에서 빼면 됩니다.
+**6단계(결과 제출)** — `src/screens/submit/`. 결과 파일 내려받기 → 이메일로 보내기 →
+이 기기에서 기록 지우기 순서입니다. 결과 수치는 화면에 보여주지 않습니다.
 
-**결과 제출 기반** (SYSTEM_SPEC 3-5) — 컬럼 구성은 테스트가 만들어진 뒤 확정합니다.
+**결과 파일** (SYSTEM_SPEC 3-5) — 세로형, 한 줄에 값 하나(`고유ID | 묶음 | 항목 | 값`).
+줄은 `id` → `info` → `result` 순서이고, 철회는 묶음 열에서 `info` 줄을 지우면 끝납니다.
 
 | 파일 | 역할 |
 |---|---|
+| `src/state/resultFile.ts` | 결과 파일 내용 (어떤 값이 어느 묶음·항목으로 들어가는지) |
 | `src/lib/csv.ts` | CSV 직렬화(BOM·CRLF·RFC 4180), 파일명 `{ID}_{YYYYMMDD}_결과.csv` |
 | `src/lib/useCsvFile.ts` | `<a download>` 용 Blob URL (합성 클릭 대신 진짜 링크) |
 | `src/lib/participantId.ts` | 고유 ID 생성 (경로코드 + 연도 + 무작위 6자리, 헷갈리는 글자 제외) |

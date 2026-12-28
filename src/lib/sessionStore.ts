@@ -45,7 +45,6 @@ const MAX_LOG_ENTRIES = 400;
 
 /**
  * 참여자가 지나는 단계. SYSTEM_SPEC 3-2~3-5 의 순서를 그대로 따른다.
- * 아직 구현되지 않은 단계는 PlaceholderScreen 이 받는다.
  */
 export type SessionStep =
   | 'consent'

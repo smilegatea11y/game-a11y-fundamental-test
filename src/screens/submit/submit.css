@@ -1,0 +1,52 @@
+/* 6단계 결과 제출 */
+
+.submit__action {
+  margin-top: var(--space-4);
+}
+
+/* 파일 이름·주소·제목은 길어도 화면 밖으로 넘치지 않게 끊는다 */
+.submit__value {
+  font-weight: var(--font-weight-bold);
+  overflow-wrap: anywhere;
+}
+
+.submit__note {
+  margin-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+.submit__list {
+  margin-bottom: var(--space-4);
+}
+
+/*
+ * 내려받기는 진짜 링크(<a download>)다 (lib/useCsvFile.ts). 눈에는 주 버튼으로 보이게 한다.
+ * a:visited 가 .btn--primary 보다 우선하므로 글자색을 다시 정한다.
+ */
+a.submit__link-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+a.submit__link-button,
+a.submit__link-button:visited,
+a.submit__link-button:hover {
+  color: var(--color-accent-contrast);
+}
+
+/* 지우기 확인 — 되돌릴 수 없는 동작이라 굵은 테두리로 구분한다 */
+.submit__confirm {
+  margin-top: var(--space-4);
+  border-color: var(--color-border-strong);
+  border-width: var(--border-width-strong);
+}
+
+.submit__confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}

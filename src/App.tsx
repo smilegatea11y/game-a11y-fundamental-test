@@ -2,8 +2,9 @@ import { BasicInfoScreen } from './screens/basicInfo/BasicInfoScreen';
 import { ConsentScreen } from './screens/consent/ConsentScreen';
 import { DeviceSpecScreen } from './screens/deviceSpec/DeviceSpecScreen';
 import { DisabilityScreen } from './screens/disability/DisabilityScreen';
-import { PlaceholderScreen } from './screens/PlaceholderScreen';
+import { FinishedScreen, SubmitScreen } from './screens/submit/SubmitScreen';
 import { TestsScreen } from './screens/tests/TestsScreen';
+import { useState } from 'react';
 import { useStepHistory } from './lib/useStepHistory';
 import { useSession } from './state/useSession';
 
@@ -27,6 +28,12 @@ import { useSession } from './state/useSession';
 export function App() {
   const session = useSession();
   const step = session.draft?.currentStep ?? 'consent';
+  /*
+   * 결과 제출 화면에서 이 기기의 기록을 지운 뒤. 세션이 비면 원래는 동의 화면으로 돌아가는데,
+   * 방금 참여를 마친 사람에게 빈 동의서를 띄우면 무슨 일이 일어났는지 알 수 없다.
+   * 새로고침하면 이 상태도 사라지고 동의 화면부터 다시 시작한다.
+   */
+  const [erased, setErased] = useState(false);
 
   /*
    * 브라우저 뒤로 가기를 단계 뒤로 가기로 연결한다. 없으면 뒤로 가기가
@@ -35,6 +42,8 @@ export function App() {
   useStepHistory(step, session.enterStep);
 
   const renderScreen = () => {
+    if (erased) return <FinishedScreen />;
+
     // 동의 기록이 없으면 어떤 단계가 저장돼 있든 동의 화면으로 되돌린다.
     if (session.consent === null) {
       return (
@@ -92,9 +101,8 @@ export function App() {
         return <DeviceSpecScreen session={session} onComplete={() => session.enterStep('tests')} />;
       case 'tests':
         return <TestsScreen session={session} onComplete={() => session.enterStep('submit')} />;
-      // 아직 만들지 않은 단계는 공용 자리표시 화면이 받는다.
-      default:
-        return <PlaceholderScreen step={step} session={session} />;
+      case 'submit':
+        return <SubmitScreen session={session} onErased={() => setErased(true)} />;
     }
   };
 
