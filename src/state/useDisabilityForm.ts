@@ -4,6 +4,7 @@ import {
   ASPECT_GROUP_MAP,
   ASPECT_GROUP_ORDER,
   DISABILITY_COPY as C,
+  OPTIONAL_ASPECT_GROUPS_BY_TYPE,
 } from '../data/disabilityFields';
 import { EMPTY_DISABILITY_INFO, sideKey } from '../types/disability';
 import type {
@@ -38,6 +39,17 @@ export const disabilityDomId = {
  * 띄울지"가 바뀌고, 그때 사라진 그룹의 값이 남아 있으면 참여자가 보지도 않은
  * 답이 CSV 에 실린다. 두 경로가 같은 정리 규칙을 써야 하므로 한 곳에 둔다.
  */
+/**
+ * 법정 유형에서 띄울 그룹. required = 하나 이상 골라야 하는 그룹,
+ * all = 비워 둘 수 있는 그룹(OPTIONAL_ASPECT_GROUPS_BY_TYPE)까지 합친 것
+ */
+function groupsForTypes(types: readonly DisabilityType[]): { required: Set<AspectGroup>; all: Set<AspectGroup> } {
+  const required = new Set(types.map((t) => ASPECT_GROUP_BY_TYPE[t]));
+  const all = new Set(required);
+  for (const t of types) for (const g of OPTIONAL_ASPECT_GROUPS_BY_TYPE[t] ?? []) all.add(g);
+  return { required, all };
+}
+
 function pruneAspects(prev: DisabilityInfo, stillNeeded: Set<AspectGroup>): DisabilityInfo {
   const aspectsByGroup: DisabilityInfo['aspectsByGroup'] = {};
   const aspectOtherByGroup: DisabilityInfo['aspectOtherByGroup'] = {};
@@ -73,14 +85,20 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
    * 지체장애와 뇌병변장애는 같은 그룹을 가리키므로 둘을 모두 선택해도
    * 질문은 한 번만 나온다. 순서는 ASPECT_GROUP_ORDER 를 따라
    * 화면 배치가 선택 순서에 따라 흔들리지 않게 한다.
+   * 뇌병변장애는 인지·시각 그룹도 함께 띄운다 (비워 둘 수 있음 — optionalGroups).
    */
   const activeGroups = useMemo<AspectGroup[]>(() => {
     const needed =
-      value.registration === 'unregistered'
-        ? new Set(value.affectedAreas)
-        : new Set(value.types.map((t) => ASPECT_GROUP_BY_TYPE[t]));
+      value.registration === 'unregistered' ? new Set(value.affectedAreas) : groupsForTypes(value.types).all;
     return ASPECT_GROUP_ORDER.filter((g) => needed.has(g));
   }, [value.registration, value.types, value.affectedAreas]);
+
+  /** 띄우기는 하지만 비워 둘 수 있는 그룹 (등록자 경로에서만 생긴다) */
+  const optionalGroups = useMemo<AspectGroup[]>(() => {
+    if (value.registration === 'unregistered') return [];
+    const { required, all } = groupsForTypes(value.types);
+    return ASPECT_GROUP_ORDER.filter((g) => all.has(g) && !required.has(g));
+  }, [value.registration, value.types]);
 
   /**
    * 등록 여부를 바꾼다. 반대편 경로의 값을 버리는 것이 핵심이다.
@@ -101,7 +119,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
       const stillNeeded =
         registration === 'unregistered'
           ? new Set(cleared.affectedAreas)
-          : new Set(cleared.types.map((t) => ASPECT_GROUP_BY_TYPE[t]));
+          : groupsForTypes(cleared.types).all;
       return pruneAspects(cleared, stillNeeded);
     });
   }, []);
@@ -131,7 +149,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
   const toggleType = useCallback((type: DisabilityType, checked: boolean) => {
     setValue((prev) => {
       const types = checked ? [...prev.types, type] : prev.types.filter((t) => t !== type);
-      const stillNeeded = new Set(types.map((t) => ASPECT_GROUP_BY_TYPE[t]));
+      const stillNeeded = groupsForTypes(types).all;
       return pruneAspects({ ...prev, types }, stillNeeded);
     });
   }, []);
@@ -232,6 +250,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
       const selected = value.aspectsByGroup[group] ?? [];
 
       if (selected.length === 0) {
+        if (optionalGroups.includes(group)) continue; // 비워 둘 수 있는 그룹
         list.push({
           key: `aspects-${group}`,
           targetId: `${disabilityDomId.aspects(group)}-${spec.options[0].value}`,
@@ -274,7 +293,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
 
     // 3단계는 선택이므로 검증하지 않는다. (스펙 3-3: "선택, 권장")
     return list;
-  }, [value, activeGroups]);
+  }, [value, activeGroups, optionalGroups]);
 
   const errorFor = useCallback(
     (key: string): string | null => {
@@ -297,6 +316,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
     value,
     normalized,
     activeGroups,
+    optionalGroups,
     setRegistration,
     toggleAffectedArea,
     toggleType,

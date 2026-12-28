@@ -261,7 +261,7 @@ export function DisabilityScreen({ session, onComplete }: DisabilityScreenProps)
                   type="checkbox"
                   groupId={domId.aspects(group)}
                   legend={spec.title}
-                  hint={spec.hint}
+                  hint={form.optionalGroups.includes(group) ? C.step2.optionalHint : spec.hint}
                   error={
                     form.errorFor(`aspects-${group}`) ?? form.errorFor(`aspect-other-${group}`)
                   }

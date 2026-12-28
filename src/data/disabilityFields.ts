@@ -235,6 +235,19 @@ export const ASPECT_GROUP_BY_TYPE: Record<DisabilityType, AspectGroup> = {
   facial: 'speechAspects',
 };
 
+/**
+ * 유형이 함께 묻는 **비워 둘 수 있는** 그룹 (2026-12-28 결정).
+ *
+ * 뇌병변장애는 양상이 다양하다 — 운동만이 아니라 인지·시야 문제도 흔하다(뇌졸중 뒤 반맹 등).
+ * 운동 그룹(위 매핑)은 다른 유형처럼 필수로 묻고, 인지·시각 그룹은 함께 보여 주되 비워 둘 수 있다.
+ * 비워 둘 수 있게 하는 이유: 그룹마다 하나 이상 고르게 되어 있고 "해당 없음" 선택지는 일부러
+ * 두지 않았으므로, 필수로 붙이면 해당 없는 사람이 억지로 무언가를 골라야 한다.
+ * 다른 유형이 같은 그룹을 필수로 가리키면(예: 시각장애도 함께 고름) 그 그룹은 필수다.
+ */
+export const OPTIONAL_ASPECT_GROUPS_BY_TYPE: Partial<Record<DisabilityType, readonly AspectGroup[]>> = {
+  brainLesion: ['cognitiveAspects', 'visionAspects'],
+};
+
 const OTHER_OPTION: AspectOption = { value: 'other', label: '기타 (직접 입력)', revealsDetail: true };
 
 const ASPECT_GROUPS: readonly AspectGroupSpec[] = [
@@ -488,6 +501,8 @@ export const DISABILITY_COPY = {
     intro:
       '1단계에서 선택하신 유형에 대해서만 나타납니다. 진단명을 모르셔도 됩니다 — 실제로 겪는 어려움을 골라주세요.',
     sideLegend: '어느 쪽인가요?',
+    /** 뇌병변장애 때문에 함께 나온 그룹의 힌트 (비워 둘 수 있음) */
+    optionalHint: '뇌병변장애를 고르셔서 함께 여쭙습니다. 해당되는 것을 모두 선택하고, 없으면 비워 두셔도 됩니다.',
     colorTypeLegend: '색을 구분하기 어려움 — 어떤 색을 구분하기 어려운가요?',
     colorTypeMissing: '어떤 색을 구분하기 어려운지 선택해 주세요.',
     otherLabel: '직접 입력',
