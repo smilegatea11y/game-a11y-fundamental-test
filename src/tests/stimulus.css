@@ -1419,3 +1419,130 @@
 .trk-target[hidden] {
   display: none;
 }
+
+/* ── 자막 읽기 (sub-v1) ──────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역: 다른 테스트와 같은 근검정. 글·질문은 테마·글자 크기 설정과 상관없이 고정값이다 —
+ * 읽은 시간을 참여자끼리 비교하려면 글 크기와 줄 길이가 같아야 한다.
+ * 글 28px · 행간 1.6 · 상자 폭 640px (한 줄 22자 안팎). 셸 본문(24px)보다 크게 둔다.
+ */
+.sub-arena {
+  position: relative;
+  width: 100%;
+  min-width: 660px;
+  height: 560px;
+  margin: 16px 0;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+.sub-message {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  margin: 0;
+  padding: 0 32px;
+  color: #f2f4f8;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+  text-align: center;
+  word-break: keep-all;
+  white-space: pre-line;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+.sub-stage {
+  position: absolute;
+  left: 50%;
+  top: 40px;
+  width: 640px;
+  margin-left: -320px;
+  font-family: 'Pretendard', sans-serif;
+  color: #f2f4f8;
+  letter-spacing: 0.01em;
+}
+
+.sub-stage[data-state='blank'] .sub-reading,
+.sub-stage[data-state='blank'] .sub-asking,
+.sub-stage[data-state='reading'] .sub-asking,
+.sub-stage[data-state='question'] .sub-reading {
+  display: none;
+}
+
+.sub-text {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 500;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+/* "다 읽었어요": 밝은 테두리 상자. 셸 버튼이 아니라 측정 영역의 일부다 (포커스를 받지 않는다) */
+.sub-done {
+  display: inline-block;
+  margin-top: 32px;
+  padding: 10px 24px;
+  border: 3px solid #f2f4f8;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.sub-question {
+  margin: 0 0 20px;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.sub-options {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sub-option {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  padding: 8px 16px;
+  border: 3px solid #f2f4f8;
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.4;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+/* 숫자 칸: 노랑 바탕에 검정 숫자 (#ffd400 / #1c1d21, 11.76:1) */
+.sub-option__key {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: #ffd400;
+  color: #1c1d21;
+  font-weight: 700;
+}
+
+/* "잘 모르겠어요"는 점선 테두리로 다른 선택지와 구분한다 (색만으로 구분하지 않는다) */
+.sub-option[data-position='4'] {
+  border-style: dashed;
+}

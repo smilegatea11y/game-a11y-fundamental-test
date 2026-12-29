@@ -30,8 +30,8 @@ import type { TestId } from '../types/tests';
 export interface AssignmentRule {
   /** 모든 참여자 */
   common?: true;
-  /** 이 묶음의 양상 중 무엇이든(기타 포함) 고르면 */
-  anyIn?: AspectGroup;
+  /** 이 묶음(여럿이면 그중 어느 묶음이든)의 양상 중 무엇이든(기타 포함) 고르면 */
+  anyIn?: AspectGroup | readonly AspectGroup[];
   /** 이 양상 중 하나를 고르면 (묶음별) */
   aspects?: Partial<Record<AspectGroup, readonly string[]>>;
   /** 뇌병변장애로 등록했으면 인지 양상을 고르지 않았어도 (§7 규칙 6) */
@@ -184,6 +184,20 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
       aspects: { cognitiveAspects: ['learningTime', 'complexInstruction'] },
     },
   },
+  /*
+   * 자막 읽기: 인지 어려운 낱말·긴 문장 + 청각 묶음 전체 + 말하기 묶음 전체 (2026-12-29 결정).
+   * 전농이 아니어도 보청기·인공와우 사용자 중 언어 발달에 어려움이 있는 경우가 많고(수어가 첫
+   * 언어인 경우 포함), 청각장애 없는 언어장애도 있다. 말하기 묶음은 안면장애도 묻지만, 거기서
+   * 무언가를 골랐다면 소통에 어려움이 있다는 뜻이라 그대로 낸다
+   */
+  {
+    id: 'subtitle',
+    shortTitle: '자막 읽기',
+    assign: {
+      anyIn: ['hearingAspects', 'speechAspects'],
+      aspects: { cognitiveAspects: ['difficultWords', 'longSentence'] },
+    },
+  },
 ];
 
 /* ── 출제 근거 ──────────────────────────────────────────────────────────────── */
@@ -208,8 +222,10 @@ export function reasonsFor(test: TestDefinition, draft: SessionDraft): Assignmen
   const reasons: AssignmentReason[] = [];
   const picked = (group: AspectGroup) => info.aspectsByGroup[group] ?? [];
 
-  if (rule.anyIn !== undefined) {
-    for (const aspect of picked(rule.anyIn)) reasons.push(`${rule.anyIn}:${aspect}`);
+  const anyGroups: readonly AspectGroup[] =
+    rule.anyIn === undefined ? [] : typeof rule.anyIn === 'string' ? [rule.anyIn] : rule.anyIn;
+  for (const group of anyGroups) {
+    for (const aspect of picked(group)) reasons.push(`${group}:${aspect}`);
   }
   for (const [group, wanted] of Object.entries(rule.aspects ?? {}) as [AspectGroup, readonly string[]][]) {
     for (const aspect of picked(group)) {

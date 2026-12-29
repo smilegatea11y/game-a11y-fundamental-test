@@ -36,6 +36,7 @@ import type {
   PrecisionDoubleSizeSummary,
   PrecisionDragSizeSummary,
   TrackingResult,
+  SubtitleResult,
   FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
@@ -1473,6 +1474,41 @@ function TrackingView({ data, runCount }: { data: TrackingResult; runCount: numb
   );
 }
 
+const SUB_PART = { words: '1부 낱말', sentences: '2부 문장' } as const;
+const SUB_VERSION = { plain: '쉬운 판', hard: '어려운 판' } as const;
+const SUB_CHOICE = { correct: '맞음', wrong: '틀림', unsure: '모르겠어요' } as const;
+
+function SubtitleView({ data, runCount }: { data: SubtitleResult; runCount: number }) {
+  const rows: [string, ReactNode][] = data.summary.map((c) => [
+    `${SUB_PART[c.part]} · ${SUB_VERSION[c.version]}`,
+    `${c.correct}/${c.count} 맞음 · 틀림 ${c.wrong} · 모르겠어요 ${c.unsure} · 읽은 시간 ${ms(c.medianReadMs)} (글자당 ${ms(c.medianReadMsPerChar)}) · 답한 시간 ${ms(c.medianAnswerMs)}`,
+  ]);
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[['묶음 · 문항 판', `${data.list} · ${data.itemsVersion}`], ...rows, ...envRows(data, runCount)]}
+      />
+      <TrialsTable
+        headers={['회차', '부분', '문항', '판', '글자 수', '읽은 시간', '답한 시간', '답', '고른 자리 · 정답 자리', '입력']}
+        rows={data.trials.map((t) => [
+          t.index,
+          SUB_PART[t.part],
+          t.itemId,
+          SUB_VERSION[t.version],
+          t.charCount,
+          ms(t.readMs),
+          ms(t.answerMs),
+          SUB_CHOICE[t.choice],
+          `${t.chosenPosition} · ${t.correctPosition}`,
+          `${t.inputKind} (${t.inputDetail})`,
+        ])}
+      />
+    </>
+  );
+}
+
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
@@ -1493,6 +1529,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   ruleSwitch: RuleSwitchView,
   precision: PrecisionView,
   tracking: TrackingView,
+  subtitle: SubtitleView,
 };
 
 export function CompletedResult({

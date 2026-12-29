@@ -479,6 +479,44 @@ export const TRACKING_COPY = {
   },
 } as const;
 
+/* ── 자막 읽기 (K6) ─────────────────────────────────────────────────────────── */
+
+export const SUBTITLE_COPY = {
+  title: '자막 읽기 테스트',
+
+  intro: {
+    lead: '게임 안내문 같은 짧은 글을 읽고, 글이 사라진 뒤 질문에 답하는 테스트입니다.',
+    counts: (total: number) => `연습 1개를 한 뒤 글 ${total}개를 읽습니다. 3분쯤 걸리고, 제한 시간은 없습니다.`,
+    method:
+      '글을 다 읽으면 Space 키를 누르거나 "다 읽었어요"를 누르세요. 글이 사라지고 질문이 나옵니다. 숫자 키 1~4 로 고르거나 마우스로 누르세요.',
+    unsureNote: '답을 모르면 4번 "잘 모르겠어요"를 고르세요. 글은 다시 볼 수 없으니 천천히 읽어도 됩니다.',
+  },
+
+  /** 반응 영역 안 문구 */
+  arena: {
+    intro: {
+      practice: '연습입니다. 준비되면 Space 키를 누르거나 이 영역을 누르세요',
+      words: '이제 측정합니다 (1부). 준비되면 Space 키를 누르거나 이 영역을 누르세요',
+      sentences: '2부입니다. 이번에는 조금 긴 글이 나옵니다. 준비되면 Space 키를 누르거나 이 영역을 누르세요',
+    },
+    done: '다 읽었어요 (Space)',
+    unsure: '잘 모르겠어요',
+    /** 연습에서만 */
+    correct: '맞았어요',
+    answer: (correct: string) => `정답은 "${correct}"입니다`,
+  },
+
+  run: {
+    method: '글을 읽고 질문에 답하기',
+    progress: (label: string, done: number, total: number) => `${label} ${done} / ${total}`,
+    labels: { practice: '연습', words: '1부', sentences: '2부' },
+    practiceHeading: '자막 읽기 · 연습',
+    mainHeading: '자막 읽기 · 측정',
+    arenaLabel:
+      '자막 읽기 영역. 글을 다 읽으면 Space 키, 질문에는 숫자 키 1에서 4로 답합니다. 4번은 잘 모르겠어요입니다. Esc 키를 누르면 그만둡니다.',
+  },
+} as const;
+
 /* ── 주변 시야 + 무작위 표적 클릭 (V4) ─────────────────────────────────────── */
 
 export const VISUAL_FIELD_COPY = {

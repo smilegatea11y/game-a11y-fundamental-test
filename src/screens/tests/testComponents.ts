@@ -8,6 +8,7 @@ import { KeyComboTest } from './KeyComboTest';
 import { PointingTest } from './PointingTest';
 import { PrecisionTest } from './PrecisionTest';
 import { TrackingTest } from './TrackingTest';
+import { SubtitleTest } from './SubtitleTest';
 import { TappingTest } from './TappingTest';
 import { ReactionTimeTest } from './ReactionTimeTest';
 import { ColorTest } from './ColorTest';
@@ -47,4 +48,5 @@ export const TEST_COMPONENTS: { [K in TestId]: ComponentType<TestScreenProps<K>>
   ruleSwitch: RuleSwitchTest,
   precision: PrecisionTest,
   tracking: TrackingTest,
+  subtitle: SubtitleTest,
 };

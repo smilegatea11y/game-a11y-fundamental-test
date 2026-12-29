@@ -1763,6 +1763,62 @@ export interface TrackingResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 자막 읽기 (K6) ────────────────────────────────────────────────────────── */
+
+/** words: 1부 낱말 · sentences: 2부 문장 */
+export type SubtitlePart = 'words' | 'sentences';
+/** plain: 쉬운 판 · hard: 어려운 판 (어려운 낱말 / 긴 한 문장) */
+export type SubtitleVersion = 'plain' | 'hard';
+/** 고른 답. unsure = "잘 모르겠어요" */
+export type SubtitleChoice = 'correct' | 'wrong' | 'unsure';
+
+export interface SubtitleTrial {
+  index: number;
+  part: SubtitlePart;
+  /** 문항 번호 (data/subtitleItems.ts) */
+  itemId: string;
+  version: SubtitleVersion;
+  /** 보여 준 글의 글자 수 (띄어쓰기 빼고). 쉬운 판이 더 길 수 있어 읽은 시간과 함께 본다 */
+  charCount: number;
+  /** 글이 화면에 나온 때부터 "다 읽었어요"까지 */
+  readMs: number | null;
+  /** 질문이 화면에 나온 때부터 답할 때까지 */
+  answerMs: number | null;
+  choice: SubtitleChoice;
+  /** 누른 선택지 자리 (1~4, 4 = 잘 모르겠어요) */
+  chosenPosition: number;
+  /** 정답이 놓인 자리 (1~3, 회차마다 섞는다) */
+  correctPosition: number;
+  /** 답한 입력 */
+  inputKind: InputKind;
+  inputDetail: string;
+}
+
+/** 부분 × 판 하나의 요약 */
+export interface SubtitleCell {
+  part: SubtitlePart;
+  version: SubtitleVersion;
+  count: number;
+  correct: number;
+  wrong: number;
+  unsure: number;
+  medianReadMs: number | null;
+  /** 글자당 읽은 시간 중앙값 (ms) */
+  medianReadMsPerChar: number | null;
+  medianAnswerMs: number | null;
+}
+
+export interface SubtitleResult {
+  protocol: string;
+  /** 문항 판 (data/subtitleItems.ts 의 SUBTITLE_ITEMS_VERSION) */
+  itemsVersion: string;
+  /** 글마다 어느 판을 보여 줄지 정한 묶음 */
+  list: 'A' | 'B';
+  trials: SubtitleTrial[];
+  summary: SubtitleCell[];
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1783,6 +1839,7 @@ export interface TestDataMap {
   ruleSwitch: RuleSwitchResult;
   precision: PrecisionResult;
   tracking: TrackingResult;
+  subtitle: SubtitleResult;
 }
 
 export type TestId = keyof TestDataMap;

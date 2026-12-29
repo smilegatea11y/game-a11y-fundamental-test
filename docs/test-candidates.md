@@ -276,7 +276,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | K3 | **지속 집중** ✅ 구현 (`pvtb-v1`, 3분 동안 원이 켜지면 누르기) | sustainedFocus, medication, needBreaks | 1/RT 평균, 끊김(355ms 이상), 1분 단위 변화, 너무 빠름 | PVT (Dinges & Powell 1985), 3분형 PVT-B (Basner 외 2011) — 조건·요약 값은 원문 2.2·2.3절 그대로, 반응시간 숫자 표시만 뺐다 |
 | K4 | **위치 순서 기억** ✅ 구현 (`corsi-v1`, 3×3 격자, 마우스·숫자패드·QWE/ASD/ZXC, 길이 2 부터 길이마다 2회, 둘 다 틀리면 끝) | memory, learningTime | 기억 폭(span), 맞힌 회차 | Corsi 블록 (Corsi 1972). 절차는 eCorsi (Brunetti 외 2014) 원문에서 확인. Kessels 외 2000 은 원문 미확인 — 판 배치·순서 목록 대신 3×3 격자·무작위 순서 |
 | K5 | **규칙 바꾸기** ✅ 구현 (`rsw-v1`, 연습 4회(두 기준 섞어서) → 색 기준 5 → 모양 기준 5 → 섞기 30, 기준 미달이면 멈춤) | learningTime, complexInstruction | 맞힌 수, 섞기 드문 기준 정답 중앙값, 전환 비용(ms), 바꾼 뒤 예전 규칙대로 고른 횟수 | DCCS — NIH Toolbox (Zelazo 외 2014, Weintraub 외 2014) 원문에서 절차 확인, 본측정은 원문대로. 연습만 원문(기준마다 4회, 최대 세 번)에서 줄였다 (2026-12-29). 낱말 예고 시간·반응 제한·회차 간격은 원문에 없어 정함. 과제 전환 (Monsell 2003) |
-| K6 | **자막 읽기** (짧은 자막을 읽고 내용 고르기) | difficultWords, longSentence, deaf | 읽는 데 걸린 시간, 이해 정답률 | MNREAD 읽기 속도 패러다임 |
+| K6 | **자막 읽기** ✅ 구현 (`sub-v1`, 같은 내용의 쉬운 판·어려운 판, 1부 낱말 8 · 2부 문장 8, 글마다 한 판만 — 묶음 A·B, 다 읽으면 글이 사라지고 질문) | difficultWords, longSentence, 청각 묶음 전체, 말하기 묶음 전체 | 부분 × 판별 정답·모르겠어요 수, 읽은 시간·글자당 읽은 시간 (정답률과 함께만 해석) | 지침: WCAG 3.1.3·3.1.4·3.1.5, COGA 4.4.1·4.4.3·4.4.5, Game Accessibility Guidelines "쉽고 분명한 말". 방법: Säuberli 외 2024·Martínez 외 2023 (원문 확인). 쉬운 판의 효과가 작다는 결과: Fajardo 외 2014·Buell 외 2020 (초록), Chinn & Homeyard 2017 (원문). 문항은 사내 검토 전 초안 ⚠️ |
 | K7 | ~~시간 제한 유무 비교~~ ✖ 만들지 않음 (2026-12-29) | timeLimit | — | 아래 메모 |
 | K8 | **여러 단계 지시 따르기** | complexInstruction | 단계 수별 성공률 | Token Test (De Renzi & Vignolo 1962) |
 
@@ -306,7 +306,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | 빛 자극·발작 (flashing, pattern, longPlay, unknownTrigger) | 측정 = 발작 유발 위험 | 3단계 자가보고. 모든 테스트 자극은 WCAG 2.3.1(초당 3회 초과 점멸 금지)·ITU-R BT.1702 기준 이내로 제작 |
 | 감각 과민 (sensoryOverload), 공포증 (phobia) | 측정 = 증상 유발 | 자가보고. 해당 참여자에겐 H 묶음 음량 상한을 낮추는 등 출제 조정 |
 | 체력·지속 시간 (internalAspects) | 따로 재면 세션이 더 길어짐 | 테스트별 끝난 시각(세션 전체 소요 시간)과 자가보고로 대체 (C9 는 만들지 않음). 단 약 때문에 집중 저하(medication)·자주 쉬어야 함(needBreaks)은 지속 집중(K3)을 낸다 (§7) |
-| 말하기·음성 (speechAspects) | 입력 키보드·마우스 고정, 음성 녹음은 새 민감정보 | 자가보고 |
+| 말하기·음성 (speechAspects) | 입력 키보드·마우스 고정, 음성 녹음은 새 민감정보 | 말하기 자체는 자가보고. 글 이해는 자막 읽기(K6)를 낸다 (§7) |
 | 다리·발 (legs) | 입력 장치 밖 | 자가보고 |
 
 ---
@@ -359,13 +359,13 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | 인지 | 지속 집중 (K3) | 오래 집중하기 어려움 · 기타, 체력 묶음의 약 때문에 집중 저하 · 자주 쉬어야 함 / 뇌병변 기본 | 3분 |
 | 인지 | 위치 순서 기억 (K4) | 기억 · 새 규칙 익히기 · 기타 / 뇌병변 기본 | 2분 30초 |
 | 인지 | 규칙 바꾸기 (K5) | 새 규칙 익히기 · 여러 단계 지시 | 약 2분 30초 |
+| 인지 | 자막 읽기 (K6) | 어려운 낱말 · 긴 문장 / 청각 양상을 하나라도 고르면 / 말하기 양상을 하나라도 고르면 (보청기·인공와우 사용자·수어가 첫 언어인 사람·청각장애 없는 언어장애도 한국어 글 이해가 어려울 수 있다. 말하기 묶음을 묻는 안면장애도 포함) | 약 3분 |
 
 - **"기타"를 고르면** 그 묶음의 기본 테스트를 낸다: 시각은 보기 + 글자 보기, 인지는 뇌병변 기본과 같은
   세 개(K1·K3·K4), 조작은 연타·누르고 떼기·정밀 조작·표적 따라가기, 청각은 묶음 전체.
 - 시각 테스트가 하나라도 있으면 첫 시각 테스트 앞에서 화면 맞추기(약 1분)를 한다.
-- **맞는 테스트가 아직 없어 출제하지 않는 양상**: 어려운 낱말·긴 문장(→ K6).
-  만들면 이 표에 더한다. 여러 단계 지시는 지금 K5 를 내고, K8 을 만들면 K8 도 더한다.
-- **측정하지 않는 양상** (§6, 자가보고로만 남는다): 감각 과민, 공포증, 뇌전증 묶음 전체, 말하기 묶음 전체,
+- 여러 단계 지시는 지금 K5 를 내고, K8 을 만들면 K8 도 더한다.
+- **측정하지 않는 양상** (§6, 자가보고로만 남는다): 감각 과민, 공포증, 뇌전증 묶음 전체, 말하기 묶음의 말하기 자체(이 묶음을 고르면 자막 읽기는 낸다),
   체력 묶음의 통증·자세·짧은 세션, 조작 묶음의 다리, 인지 묶음의 시간 제한 압박 (K7 을 만들지 않음).
 - 중심 시야 결손 참여자는 지금은 표적 찾기만 낸다. 전용 프로그램은 참여자가 나타나면 따로 만든다.
 
@@ -421,6 +421,10 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 - *Game Accessibility Guidelines*. https://gameaccessibilityguidelines.com
 - AbleGamers. *Accessible Player Experiences (APX)*. https://accessible.games
 - W3C. *WCAG 2.2*, SC 2.3.1 Three Flashes or Below Threshold. / ITU-R BT.1702.
+- W3C. *Understanding WCAG 2.2* — SC 3.1.3 Unusual Words, 3.1.4 Abbreviations, 3.1.5 Reading Level (AAA), 2.2.1 Timing Adjustable, 2.2.3 No Timing. https://www.w3.org/WAI/WCAG22/Understanding/ (2026-12-29 확인 — K6 근거, K7 을 만들지 않은 근거)
+- W3C (2021). *Making Content Usable for People with Cognitive and Learning Disabilities* (Working Group Note, 강제력 없음). https://www.w3.org/TR/coga-usable/ — 4.4.1 Use Clear Words(흔한 낱말 1,500개, 줄임말·전문 용어 풀기), 4.4.3 Avoid Double Negatives or Nested Clauses, 4.4.5 Keep Text Succinct(한 문장에 한 가지), 4.5.9 Avoid Data Loss and "Timeouts" (2026-12-29 확인)
+- Game Accessibility Guidelines — "Use simple clear language"(인지 기본), "Highlight important words"(인지 중급), 자막 "한 줄 40자 이하·두 줄까지"(청각 기본), "Include an option to adjust the game speed" (2026-12-29 확인)
+- Microsoft. XAG 104 Subtitles and captions(한 줄 40자 이하·두 줄까지), XAG 116 Time limits(핵심 게임 규칙의 타이머는 대상 밖) (2026-12-29 확인, 보관 페이지)
 
 ### 반응·포인팅·운동
 - Hick, W. E. (1952). On the rate of gain of information. *Quarterly Journal of Experimental Psychology*, 4(1), 11–26.
@@ -480,6 +484,13 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 - Zelazo, P. D. (2006). The Dimensional Change Card Sort (DCCS): a method of assessing executive function in children. *Nature Protocols*, 1(1), 297–301. doi:10.1038/nprot.2006.46 (원형)
 - Monsell, S. (2003). Task switching. *Trends in Cognitive Sciences*, 7(3), 134–140.
 - De Renzi, E., & Vignolo, L. A. (1962). The Token Test. *Brain*, 85, 665–678.
+- Säuberli, A., et al. (2024). Digital comprehensibility assessment of simplified texts among persons with intellectual disabilities. *CHI '24*. doi:10.1145/3613904.3642570 (원문 확인 2026-12-29: 지적장애 성인 18명·비교 18명, 글 12개 × 원문·사람이 고친 판·기계가 고친 판, 같은 글을 두 판으로 읽지 않게 짬, 글마다 객관식 4문항 — "글에 없었어요" 선택지, "계속" 버튼으로 읽은 시간. 정답률이 가장 믿을 만했고, 원문을 더 빨리 읽어 읽은 시간만으로는 쉬움을 알 수 없었다 — K6)
+- Martínez, E., Mollica, F., & Gibson, E. (2023). Even lawyers do not like legalese. *PNAS*, 120(23), e2302672120. doi:10.1073/pnas.2302672120 (원문 확인 2026-12-29: 같은 내용 두 판 12쌍, 한 사람은 한 판만, 쉬운 판의 이해가 더 좋았다 — K6)
+- Martínez, E., Mollica, F., & Gibson, E. (2022). Poor writing, not specialized concepts, drives processing difficulty in legal language. *Cognition*, 224, 105070. doi:10.1016/j.cognition.2022.105070 (초록 확인: 드문 전문 용어·문장 속 문장·피동이 이해·회상을 떨어뜨리고 문장 속 문장의 영향이 가장 컸다)
+- Fajardo, I., Ávila, V., Ferrer, A., Tavares, G., Gómez, M., & Hernández, A. (2014). Easy-to-read texts for students with intellectual disability: linguistic factors affecting comprehension. *Journal of Applied Research in Intellectual Disabilities*, 27(3), 212–225. doi:10.1111/jar.12065 (초록 확인: 경도 지적장애 학생 16명, 낱말 빈도·길이는 이해에 영향이 없었다)
+- Buell, S., Langdon, P. E., Pounds, G., & Bunning, K. (2020). An open randomised controlled trial of the effects of linguistic simplification and mediation on the comprehension of 'easy read' text by people with intellectual disabilities. *Journal of Applied Research in Intellectual Disabilities*, 33(2), 219–231. doi:10.1111/jar.12666 (초록 확인: 성인 60명, 글을 쉽게 고친 것만으로는 이해에 차이가 없었다. 권·호는 출판사 기록으로 다시 확인 필요 ⚠️)
+- Chinn, D., & Homeyard, C. (2017). Easy read and accessible information for people with intellectual disabilities: is it worth it? A meta-narrative literature review. *Health Expectations*, 20(6), 1189–1200. doi:10.1111/hex.12520 (원문 확인: 비교 연구 13개 중 쉬운 판의 이해가 더 좋았던 것은 1개)
+- Sutherland, R. J., & Isherwood, T. (2016). The evidence for easy-read for people with intellectual disabilities: a systematic literature review. *Journal of Policy and Practice in Intellectual Disabilities*, 13(4), 297–310. doi:10.1111/jppi.12201 (초록 확인)
 - Shields, R. H., Kaat, A. J., McKenzie, F. J., et al. (2020). Validation of the NIH Toolbox Cognitive Battery in intellectual disability. *Neurology*, 94(12), e1229–e1240. doi:10.1212/WNL.0000000000009131
 
 ### 웹 측정 정확도·도구
