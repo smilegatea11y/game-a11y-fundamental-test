@@ -29,6 +29,8 @@ import type {
   VigilanceResult,
   FlankerResult,
   CorsiResult,
+  RuleSwitchResult,
+  RuleBlockSummary,
   FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
@@ -1311,6 +1313,66 @@ function CorsiView({ data, runCount }: { data: CorsiResult; runCount: number }) 
   );
 }
 
+const RSW_OUTCOME_LABEL: Record<RuleSwitchResult['trials'][number]['outcome'], string> = {
+  correct: '맞힘',
+  error: '반대쪽 (다른 규칙대로)',
+  miss: '놓침 (10초)',
+  early: '너무 빠름 (100ms 안)',
+};
+const RSW_BLOCK_LABEL = { practice: '연습', preSwitch: '바꾸기 전', postSwitch: '바꾼 뒤', mixed: '섞기' } as const;
+const RSW_DIM_LABEL = { color: '색', shape: '모양' } as const;
+const RSW_SIDE = { left: '←', right: '→' } as const;
+const RSW_STOP_LABEL = {
+  practice: '연습에서 멈춤',
+  preSwitch: '바꾸기 전에서 멈춤',
+  postSwitch: '바꾼 뒤에서 멈춤',
+} as const;
+
+function RuleSwitchView({ data, runCount }: { data: RuleSwitchResult; runCount: number }) {
+  const { summary: s } = data;
+  const block = (b: RuleBlockSummary | null) =>
+    b === null ? '-' : `${b.correctCount}/${b.trialCount} 맞힘 · 중앙값 ${ms(b.medianMs)} · 평균 ${ms(b.meanMs)}`;
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[
+          ['끝난 곳', s.stoppedAt === null ? '끝까지 마침' : RSW_STOP_LABEL[s.stoppedAt]],
+          ['본측정 맞힌 수 (원문 재료 1)', `${s.correctCount} / 40`],
+          ['섞기 드문 기준 정답 중앙값 (원문 재료 2)', ms(s.nonDominantMedianMs)],
+          ['전환 비용 (바뀐 회차 − 이어진 회차, 중앙값)', ms(s.mixed?.switchCostMedianMs ?? null)],
+          ['연습 묶음 수', `${s.practiceSeries}`],
+          ['바꾸기 전 (색)', block(s.preSwitch)],
+          ['바꾼 뒤 (모양) · 예전 규칙대로 고름', `${block(s.postSwitch)} · ${s.postSwitchPerseverationCount ?? '-'}회`],
+          ['섞기 전체', block(s.mixed?.all ?? null)],
+          ['섞기 흔한 기준 (모양)', block(s.mixed?.dominant ?? null)],
+          ['섞기 드문 기준 (색)', block(s.mixed?.nonDominant ?? null)],
+          ['섞기 바뀐 회차 · 이어진 회차', `${block(s.mixed?.switchTrials ?? null)} / ${block(s.mixed?.repeatTrials ?? null)}`],
+          ['놓침 · 너무 빠름 · 그림 전 누름 · 다른 키', `${s.missCount}회 · ${s.earlyCount}회 · ${s.strayPressCount}회 · ${s.otherPressCount}회`],
+          ...envRows(data, runCount),
+        ]}
+      />
+      <TrialsTable
+        headers={['회차', '블록', '규칙', '그림', '정답', '누름', '결과', '반응시간', '전환', '전에 누름 · 다른 키', '입력']}
+        rows={[...data.practiceTrials, ...data.trials].map((t) => [
+          t.index,
+          t.block === 'practice' ? `연습 ${t.series}묶음` : RSW_BLOCK_LABEL[t.block],
+          RSW_DIM_LABEL[t.dimension],
+          t.stimulus,
+          RSW_SIDE[t.answer],
+          t.response === null ? '-' : RSW_SIDE[t.response],
+          RSW_OUTCOME_LABEL[t.outcome],
+          ms(t.rtMs),
+          t.transition === null ? '-' : t.transition === 'switch' ? '바뀜' : '이어짐',
+          `${t.pressesBefore} · ${t.otherPresses}`,
+          t.inputKind === null ? '-' : `${t.inputKind} (${t.inputDetail})`,
+        ])}
+      />
+    </>
+  );
+}
+
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
@@ -1328,6 +1390,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   vigilance: VigilanceView,
   flanker: FlankerView,
   corsi: CorsiView,
+  ruleSwitch: RuleSwitchView,
 };
 
 export function CompletedResult({

@@ -1105,3 +1105,130 @@
 .corsi-block[data-state='tap'] {
   background: #f2f4f8;
 }
+
+/* ── 규칙 바꾸기 (rsw-v1) ──────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역은 반응속도와 같은 근검정(.rt-arena)이되, 낱말·가운데 그림·아래 기준 그림 세 줄이
+ * 겹치지 않게 키운다 (540px). 그림 120px. 본측정은 노랑(#ffd400, 반응속도 원과 같은 값)·
+ * 파랑(#3d9bff, 누를 때와 참을 때의 파랑과 같은 값), 연습은 초록·오프화이트.
+ * 규칙 낱말은 44px 굵게 오프화이트, 그림보다 0.5초 먼저 나와 답할 때까지 남는다.
+ * 기준 그림은 측정 내내 보인다. 깜빡임 없음.
+ */
+.rs-arena {
+  height: 540px;
+}
+
+/* 블록 안내는 두 줄 (안내 + "준비되면 …"). 한국어는 낱말 중간에서 끊지 않는다 */
+.rs-arena .rt-message {
+  white-space: pre-line;
+  text-wrap: balance;
+  word-break: keep-all;
+}
+
+.rs-stage {
+  position: absolute;
+  inset: 0;
+  forced-color-adjust: none;
+}
+
+.rs-cue {
+  position: absolute;
+  top: 104px;
+  left: 0;
+  right: 0;
+  margin: 0;
+  color: #f2f4f8;
+  font-family: 'Pretendard', system-ui, sans-serif;
+  font-size: 44px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.01em;
+  text-align: center;
+  visibility: hidden;
+}
+
+.rs-stage[data-state='cue'] .rs-cue,
+.rs-stage[data-state='on'] .rs-cue {
+  visibility: visible;
+}
+
+.rs-center {
+  position: absolute;
+  top: 176px;
+  left: 50%;
+  margin-left: -60px;
+  visibility: hidden;
+}
+
+.rs-stage[data-state='on'] .rs-center {
+  visibility: visible;
+}
+
+.rs-card {
+  display: block;
+  width: 120px;
+  height: 120px;
+  forced-color-adjust: none;
+}
+
+.rs-card svg {
+  display: block;
+  width: 120px;
+  height: 120px;
+}
+
+.rs-shape {
+  display: none;
+}
+
+.rs-card[data-shape='circle'] .rs-shape--circle,
+.rs-card[data-shape='triangle'] .rs-shape--triangle,
+.rs-card[data-shape='star'] .rs-shape--star,
+.rs-card[data-shape='heart'] .rs-shape--heart {
+  display: inline;
+}
+
+.rs-card[data-color='yellow'] svg {
+  fill: #ffd400;
+}
+
+.rs-card[data-color='blue'] svg {
+  fill: #3d9bff;
+}
+
+.rs-card[data-color='white'] svg {
+  fill: #f2f4f8;
+}
+
+.rs-card[data-color='green'] svg {
+  fill: #2fd27a;
+}
+
+/* 아래 양쪽 기준 그림. 회색 틀 + 아래에 누를 키. 마우스는 틀 안 어디를 눌러도 그 쪽이다 */
+.rs-targets {
+  position: absolute;
+  bottom: 24px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 max(24px, calc(50% - 300px));
+}
+
+.rs-target {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 3px solid #8b8e97;
+  cursor: pointer;
+}
+
+.rs-target__key {
+  color: #f2f4f8;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1;
+}

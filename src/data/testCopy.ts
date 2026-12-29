@@ -245,6 +245,61 @@ export const CORSI_COPY = {
   },
 } as const;
 
+/* ── 규칙 바꾸기 ───────────────────────────────────────────────────────────── */
+
+export const RULE_SWITCH_COPY = {
+  title: '규칙 바꾸기 테스트',
+
+  intro: {
+    lead: '가운데 그림을 아래 두 그림 중 하나와 짝짓는 테스트입니다. 위에 "색"이 나오면 색이 같은 쪽, "모양"이 나오면 모양이 같은 쪽을 고르세요. 중간에 규칙이 바뀝니다.',
+    /** 예시 그림. 그림을 못 보는 경우를 위해 설명을 함께 둔다 */
+    exampleTitle: '예시',
+    exampleTargets: '아래 두 그림: 왼쪽 노란 동그라미, 오른쪽 파란 세모',
+    exampleCard: '가운데 그림: 파란 동그라미',
+    exampleAnswers: ['"색"이 나오면 → 파랑이 같은 오른쪽', '"모양"이 나오면 → 동그라미가 같은 왼쪽'],
+    counts: (practice: number, main: number) =>
+      `연습 ${practice}번을 한 뒤 본측정 ${main}번을 합니다. 2분 30초쯤 걸립니다. 서두르지 않아도 됩니다.`,
+    method:
+      '마우스로 같은 쪽 그림을 누르거나, 키보드의 왼쪽(←)·오른쪽(→) 방향키를 누르세요. 그림 밖을 누르거나 다른 키를 누르면 답으로 세지 않습니다.',
+  },
+
+  /** 반응 영역 안에 크게 띄우는 문구. 맞고 틀림은 연습에서만 알려 준다 */
+  arena: {
+    intro: {
+      practice: '연습! 위 낱말이 "색"이면 색이 같은 쪽, "모양"이면 모양이 같은 쪽을 고르세요.',
+      preSwitch: '이제 측정합니다. 색 규칙: 색이 같은 쪽을 고르세요.',
+      postSwitch: '규칙이 바뀝니다! 이제부터 모양 규칙: 모양이 같은 쪽을 고르세요.',
+      mixed: '이제 두 규칙이 섞여 나옵니다. 위에 나오는 낱말을 보고 고르세요.',
+    },
+    retry: '한 번 더 해 볼게요.',
+    ready: '준비되면 ← → 키를 누르거나 이 영역을 누르세요.',
+    cue: { color: '색', shape: '모양' },
+    correct: '맞았어요!',
+    /** 연습에서 틀렸을 때. 규칙과 정답 쪽을 함께 알려 준다 ("색"·"모양" 모두 받침이 있어 "이") */
+    error: (rule: string, side: string) => `틀렸어요. ${rule}이 같은 그림은 ${side}이에요`,
+    sideNames: { left: '왼쪽', right: '오른쪽' },
+    miss: '시간이 지났어요',
+    early: '너무 빨랐어요!',
+    end: '이 테스트를 마쳤습니다',
+  },
+
+  run: {
+    blockLabels: {
+      practice: '연습',
+      preSwitch: '본측정 1부',
+      postSwitch: '본측정 2부',
+      mixed: '본측정 3부',
+    },
+    practiceHeading: '연습',
+    mainHeading: '본측정',
+    progress: (label: string, done: number, total: number) => `${label} ${done} / ${total}`,
+    method: '위 낱말(색·모양)대로 같은 쪽: 그림을 누르거나 ← →',
+    targetKeys: { left: '←', right: '→' },
+    arenaLabel:
+      '반응 영역. 위에 나오는 낱말이 색이면 가운데 그림과 색이 같은 쪽, 모양이면 모양이 같은 쪽을 고르세요. 왼쪽 방향키나 오른쪽 방향키를 누르거나, 마우스로 아래 왼쪽 그림이나 오른쪽 그림을 누르세요. Esc 키를 누르면 그만둡니다.',
+  },
+} as const;
+
 /* ── 선택 반응속도 ─────────────────────────────────────────────────────────── */
 
 export const CHOICE_REACTION_COPY = {

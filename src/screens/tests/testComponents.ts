@@ -14,6 +14,7 @@ import { FieldExtentTest } from './FieldExtentTest';
 import { VigilanceTest } from './VigilanceTest';
 import { FlankerTest } from './FlankerTest';
 import { CorsiTest } from './CorsiTest';
+import { RuleSwitchTest } from './RuleSwitchTest';
 import { SeeingTest } from './SeeingTest';
 import { TextTest } from './TextTest';
 import { VisualFieldTest } from './VisualFieldTest';
@@ -41,4 +42,5 @@ export const TEST_COMPONENTS: { [K in TestId]: ComponentType<TestScreenProps<K>>
   vigilance: VigilanceTest,
   flanker: FlankerTest,
   corsi: CorsiTest,
+  ruleSwitch: RuleSwitchTest,
 };

@@ -278,3 +278,46 @@
 .corsi-keymap__note {
   margin: var(--space-3) 0 0;
 }
+
+/* ── 규칙 바꾸기 — 안내 화면 예시 ──────────────────────────────────────────── */
+
+.rs-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+/* 그림 판은 측정 영역과 같은 근검정 고정색 — 밝은 화면에서도 자극과 같은 모습으로 보인다.
+   측정 영역의 배치(가운데 그림 위, 기준 그림 아래 양쪽)를 그대로 줄여 놓는다 */
+.rs-legend__plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  background: #1c1d21;
+}
+
+.rs-legend__plate .rs-targets {
+  position: static;
+  gap: 96px;
+  padding: 0;
+}
+
+.rs-legend__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-lg);
+}
+
+.rs-legend__title {
+  font-weight: var(--font-weight-bold);
+}
+
+.rs-legend__answers {
+  margin: 0;
+  padding-left: 1.2em;
+}

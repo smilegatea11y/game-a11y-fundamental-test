@@ -271,7 +271,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | K2 | **방해 속 판단** ✅ 구현 (`flk-v1`, 화살표 다섯 개 중 가운데 방향, 연습 4 · 본측정 40 = 일치 20 · 불일치 20, 반응 제한 1.7초) | manyElements, suddenPrompt | 불일치 − 일치 RT 차이, 오답률 차이 | 플랭커 (Eriksen & Eriksen 1974), 화살표 방식·조건 ANT (Fan 외 2002 — 수치는 원문 확인 전), 짧은 판 NIH Toolbox (Zelazo 외 2013), 차이 값 신뢰도 한계 (Hedge 외 2018) |
 | K3 | **지속 집중** ✅ 구현 (`pvtb-v1`, 3분 동안 원이 켜지면 누르기) | sustainedFocus, medication, needBreaks | 1/RT 평균, 끊김(355ms 이상), 1분 단위 변화, 너무 빠름 | PVT (Dinges & Powell 1985), 3분형 PVT-B (Basner 외 2011) — 조건·요약 값은 원문 2.2·2.3절 그대로, 반응시간 숫자 표시만 뺐다 |
 | K4 | **위치 순서 기억** ✅ 구현 (`corsi-v1`, 3×3 격자, 마우스·숫자패드·QWE/ASD/ZXC, 길이 2 부터 길이마다 2회, 둘 다 틀리면 끝) | memory, learningTime | 기억 폭(span), 맞힌 회차 | Corsi 블록 (Corsi 1972). 절차는 eCorsi (Brunetti 외 2014) 원문에서 확인. Kessels 외 2000 은 원문 미확인 — 판 배치·순서 목록 대신 3×3 격자·무작위 순서 |
-| K5 | **규칙 바꾸기** (색 기준 → 모양 기준) | learningTime, complexInstruction | 전환 비용(ms), 전환 직후 오답 | 과제 전환 (Monsell 2003), DCCS (NIH Toolbox 계열) |
+| K5 | **규칙 바꾸기** ✅ 구현 (`rsw-v1`, 연습 4회(두 기준 섞어서) → 색 기준 5 → 모양 기준 5 → 섞기 30, 기준 미달이면 멈춤) | learningTime, complexInstruction | 맞힌 수, 섞기 드문 기준 정답 중앙값, 전환 비용(ms), 바꾼 뒤 예전 규칙대로 고른 횟수 | DCCS — NIH Toolbox (Zelazo 외 2014, Weintraub 외 2014) 원문에서 절차 확인, 본측정은 원문대로. 연습만 원문(기준마다 4회, 최대 세 번)에서 줄였다 (2026-12-29). 낱말 예고 시간·반응 제한·회차 간격은 원문에 없어 정함. 과제 전환 (Monsell 2003) |
 | K6 | **자막 읽기** (짧은 자막을 읽고 내용 고르기) | difficultWords, longSentence, deaf | 읽는 데 걸린 시간, 이해 정답률 | MNREAD 읽기 속도 패러다임 |
 | K7 | **시간 제한 유무 비교** (C2 를 제한 시간 있이 한 번 더) | timeLimit | 제한 시 정답률·RT 변화 | C2 변형 |
 | K8 | **여러 단계 지시 따르기** | complexInstruction | 단계 수별 성공률 | Token Test (De Renzi & Vignolo 1962) |
@@ -343,12 +343,13 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | 인지 | 방해 속 판단 (K2) | 화면 정보가 많음 · 갑작스러운 신호 | 약 1분 |
 | 인지 | 지속 집중 (K3) | 오래 집중하기 어려움 · 기타, 체력 묶음의 약 때문에 집중 저하 · 자주 쉬어야 함 / 뇌병변 기본 | 3분 |
 | 인지 | 위치 순서 기억 (K4) | 기억 · 새 규칙 익히기 · 기타 / 뇌병변 기본 | 2분 30초 |
+| 인지 | 규칙 바꾸기 (K5) | 새 규칙 익히기 · 여러 단계 지시 | 약 2분 30초 |
 
 - **"기타"를 고르면** 그 묶음의 기본 테스트를 낸다: 시각은 보기 + 글자 보기, 인지는 뇌병변 기본과 같은
   세 개(K1·K3·K4), 조작·청각은 묶음 전체.
 - 시각 테스트가 하나라도 있으면 첫 시각 테스트 앞에서 화면 맞추기(약 1분)를 한다.
-- **맞는 테스트가 아직 없어 출제하지 않는 양상**: 어려운 낱말·긴 문장(→ K6), 여러 단계 지시(→ K8),
-  시간 제한 압박(→ K7). 만들면 이 표에 더한다.
+- **맞는 테스트가 아직 없어 출제하지 않는 양상**: 어려운 낱말·긴 문장(→ K6), 시간 제한 압박(→ K7).
+  만들면 이 표에 더한다. 여러 단계 지시는 지금 K5 를 내고, K8 을 만들면 K8 도 더한다.
 - **측정하지 않는 양상** (§6, 자가보고로만 남는다): 감각 과민, 공포증, 뇌전증 묶음 전체, 말하기 묶음 전체,
   체력 묶음의 통증·자세·짧은 세션, 조작 묶음의 다리.
 - 중심 시야 결손 참여자는 지금은 표적 찾기만 낸다. 전용 프로그램은 참여자가 나타나면 따로 만든다.
@@ -457,6 +458,9 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 - Dinges, D. F., & Powell, J. W. (1985). Microcomputer analyses of performance on a portable, simple visual RT task during sustained operations. *Behavior Research Methods, Instruments, & Computers*, 17(6), 652–655.
 - Corsi, P. M. (1972). *Human memory and the medial temporal region of the brain* (박사학위논문, McGill University).
 - Kessels, R. P. C., van Zandvoort, M. J. E., Postma, A., Kappelle, L. J., & de Haan, E. H. F. (2000). The Corsi Block-Tapping Task: standardization and normative data. *Applied Neuropsychology*, 7(4), 252–258. (⚠️ 원문 미확인. 찾으면 판 배치·순서 목록을 대조해 K4 를 보완한다)
+- Zelazo, P. D., Anderson, J. E., Richler, J., Wallner-Allen, K., Beaumont, J. L., Conway, K. P., Gershon, R., & Weintraub, S. (2014). NIH Toolbox Cognition Battery (CB): Validation of executive function measures in adults. *Journal of the International Neuropsychological Society*, 20(6), 620–629. doi:10.1017/S1355617714000472 (K5 본측정은 이대로 따르고 연습만 줄였다 (2026-12-29). 원문에서 확인 2026-12-28: DCCS 연습 기준마다 4회·4회 중 3회·최대 세 번, 바꾸기 전·바꾼 뒤 5회씩 5회 중 4회, 섞기 흔한 기준 80%·드문 기준 앞 흔한 기준 2~5회, 채점 재료 맞힌 수·드문 기준 정답 중앙값(100ms 미만·3표준편차 제외). 낱말 표시 시간·반응 제한·회차 간격은 밝히지 않음)
+- Weintraub, S., Dikmen, S. S., Heaton, R. K., Tulsky, D. S., Zelazo, P. D., Slotkin, J., 외 (2014). The Cognition Battery of the NIH Toolbox for Assessment of Neurological and Behavioral Function: Validation in an adult sample. *Journal of the International Neuropsychological Society*, 20(6), 567–578. doi:10.1017/S1355617714000320
+- Zelazo, P. D. (2006). The Dimensional Change Card Sort (DCCS): a method of assessing executive function in children. *Nature Protocols*, 1(1), 297–301. doi:10.1038/nprot.2006.46 (원형)
 - Monsell, S. (2003). Task switching. *Trends in Cognitive Sciences*, 7(3), 134–140.
 - De Renzi, E., & Vignolo, L. A. (1962). The Token Test. *Brain*, 85, 665–678.
 - Shields, R. H., Kaat, A. J., McKenzie, F. J., et al. (2020). Validation of the NIH Toolbox Cognitive Battery in intellectual disability. *Neurology*, 94(12), e1229–e1240. doi:10.1212/WNL.0000000000009131

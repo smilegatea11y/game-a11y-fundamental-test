@@ -1527,6 +1527,108 @@ export interface CorsiResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 규칙 바꾸기 (K5, 카드 분류 — DCCS 구조) ─────────────────────────────── */
+
+/** 이번 회차의 분류 기준 */
+export type RuleDimension = 'color' | 'shape';
+export type RuleSide = 'left' | 'right';
+/**
+ * 분류할 그림 두 가지. 언제나 한 기준 그림과는 색이, 다른 기준 그림과는 모양이 같다.
+ *  a — 왼쪽 기준 그림의 모양 + 오른쪽 기준 그림의 색
+ *  b — 오른쪽 기준 그림의 모양 + 왼쪽 기준 그림의 색
+ */
+export type RuleStimulus = 'a' | 'b';
+/** practice: 연습 (두 기준 섞어 4회) · preSwitch: 바꾸기 전 · postSwitch: 바꾼 뒤 · mixed: 섞기 */
+export type RuleBlockKind = 'practice' | 'preSwitch' | 'postSwitch' | 'mixed';
+/**
+ * correct — 기준에 맞는 쪽을 제한 시간 안에 고름
+ * error   — 반대쪽을 고름 (그림이 둘뿐이라 다른 기준대로 고른 것이다)
+ * miss    — 제한 시간 안에 답하지 않음
+ * early   — 그림 뒤 100ms 안의 입력. 그림을 보고 고른 것이 아니다
+ */
+export type RuleOutcome = 'correct' | 'error' | 'miss' | 'early';
+
+export interface RuleTrial {
+  /** 1부터 (연습과 본측정은 따로 센다. 연습은 묶음이 바뀌어도 이어 센다) */
+  index: number;
+  block: RuleBlockKind;
+  /** 연습에서 몇 번째 묶음(4회)인가. 1~2. 본측정은 1 */
+  series: number;
+  dimension: RuleDimension;
+  stimulus: RuleStimulus;
+  /** 정답 쪽 */
+  answer: RuleSide;
+  outcome: RuleOutcome;
+  response: RuleSide | null;
+  /** 그림부터 답까지 (ms). 답하지 않았으면 null */
+  rtMs: number | null;
+  /** 섞기에서 앞 회차와 기준이 바뀌었나(switch) 같은가(repeat). 섞기 첫 회차와 다른 블록은 null */
+  transition: 'switch' | 'repeat' | null;
+  /** 그림 앞(빈 화면·기준 낱말만 보일 때) 누른 횟수 */
+  pressesBefore: number;
+  /** 그림이 보이는 동안 답이 아닌 키·버튼을 누른 횟수 */
+  otherPresses: number;
+  inputKind: InputKind | null;
+  inputDetail: string | null;
+}
+
+/**
+ * 어디서 끝났나. 원문(NIH Toolbox DCCS)처럼 기준에 못 미치면 그 자리에서 멈춘다.
+ *  practice              — 연습 4회 중 3회를 두 번 다 못 맞힘
+ *  preSwitch / postSwitch — 5회 중 4회를 못 맞힘
+ *  null                  — 끝까지 마침
+ */
+export type RuleStoppedAt = 'practice' | 'preSwitch' | 'postSwitch' | null;
+
+export interface RuleBlockSummary {
+  trialCount: number;
+  correctCount: number;
+  /** 맞힌 회차의 반응시간 */
+  medianMs: number | null;
+  meanMs: number | null;
+}
+
+export interface RuleSwitchSummary {
+  stoppedAt: RuleStoppedAt;
+  /** 연습에 쓴 묶음 수 (1~2) */
+  practiceSeries: number;
+  preSwitch: RuleBlockSummary | null;
+  postSwitch: RuleBlockSummary | null;
+  /** 바꾼 뒤에 예전 기준(색)대로 고른 횟수 = 바꾼 뒤 틀린 횟수 */
+  postSwitchPerseverationCount: number | null;
+  mixed: {
+    all: RuleBlockSummary;
+    /** 흔한 기준(모양, 80%) · 드문 기준(색, 20%) */
+    dominant: RuleBlockSummary;
+    nonDominant: RuleBlockSummary;
+    /** 섞기에서 기준이 바뀐 회차 · 이어진 회차 (앞 회차를 맞힌 회차만) */
+    switchTrials: RuleBlockSummary;
+    repeatTrials: RuleBlockSummary;
+    /** 전환 비용 = 바뀐 회차 중앙값 − 이어진 회차 중앙값 (ms) */
+    switchCostMedianMs: number | null;
+  } | null;
+  /** 원문 채점 재료 1: 본측정(바꾸기 전 5 + 바꾼 뒤 5 + 섞기 30) 맞힌 수. 멈췄으면 그때까지 */
+  correctCount: number;
+  /**
+   * 원문 채점 재료 2: 섞기의 드문 기준 정답 반응시간 중앙값. 원문대로 100ms 미만과
+   * 본측정 정답 반응시간 평균에서 3표준편차 넘게 벗어난 값을 뺀다 (ms)
+   */
+  nonDominantMedianMs: number | null;
+  missCount: number;
+  earlyCount: number;
+  strayPressCount: number;
+  otherPressCount: number;
+}
+
+export interface RuleSwitchResult {
+  protocol: string;
+  /** 연습 회차 (연습에서 멈춘 경우 그 근거) */
+  practiceTrials: RuleTrial[];
+  trials: RuleTrial[];
+  summary: RuleSwitchSummary;
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1544,6 +1646,7 @@ export interface TestDataMap {
   vigilance: VigilanceResult;
   flanker: FlankerResult;
   corsi: CorsiResult;
+  ruleSwitch: RuleSwitchResult;
 }
 
 export type TestId = keyof TestDataMap;

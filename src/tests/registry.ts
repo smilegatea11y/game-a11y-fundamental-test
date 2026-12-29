@@ -165,6 +165,13 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
       brainLesionDefault: true,
     },
   },
+  {
+    id: 'ruleSwitch',
+    shortTitle: '규칙 바꾸기',
+    assign: {
+      aspects: { cognitiveAspects: ['learningTime', 'complexInstruction'] },
+    },
+  },
 ];
 
 /* ── 출제 근거 ──────────────────────────────────────────────────────────────── */
