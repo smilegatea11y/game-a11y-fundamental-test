@@ -1821,6 +1821,61 @@ export interface SubtitleResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 지시 따르기 (K8) ──────────────────────────────────────────────────────── */
+
+/** 한 번의 시도 (1~5부분은 틀리면 한 번 더 한다) */
+export interface TokenAttempt {
+  /** 마지막에 눌려 있던 조각 (누른 순서, data/tokenItems.ts 의 조각 id) */
+  selected: string[];
+  correct: boolean;
+  /** 지시가 화면에 나온 때부터 "다 읽었어요"까지 */
+  readMs: number | null;
+  /** 지시가 사라진 때부터 첫 조각을 누를 때까지. 아무것도 누르지 않았으면 null */
+  firstSelectMs: number | null;
+  /** 지시가 사라진 때부터 "다 했어요"까지 */
+  actMs: number | null;
+  /** 누른 조각을 다시 눌러 취소한 횟수 */
+  cancels: number;
+  /** 조각 누르기·다 했어요에 쓴 입력 (예: 'mouse', 'keyboard') — 섞였으면 둘 다 */
+  inputKinds: InputKind[];
+}
+
+export interface TokenTrial {
+  index: number;
+  part: 1 | 2 | 3 | 4 | 5 | 6;
+  /** 원문 문항 번호 (1~36) */
+  itemNo: number;
+  /** 1 = 처음에 맞음 · 0.5 = 다시 해서 맞음 · 0 */
+  score: number;
+  attempts: TokenAttempt[];
+}
+
+export interface TokenPartSummary {
+  part: 1 | 2 | 3 | 4 | 5 | 6;
+  /** 한 문항 (그만두면 덜 할 수 있다) */
+  items: number;
+  score: number;
+  maxScore: number;
+  firstTryCorrect: number;
+  /** 처음 시도 기준 중앙값 */
+  medianReadMs: number | null;
+  medianActMs: number | null;
+}
+
+export interface TokenResult {
+  protocol: string;
+  /** 지시문 판 (data/tokenItems.ts 의 TOKEN_ITEMS_VERSION) */
+  itemsVersion: string;
+  /** 1~5부분에서 다섯 문항 잇달아 0점이라 그만뒀는가 */
+  discontinued: boolean;
+  totalScore: number;
+  /** 문항 수 (모두 처음에 맞히면 받는 점수) */
+  maxScore: number;
+  parts: TokenPartSummary[];
+  trials: TokenTrial[];
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1842,6 +1897,7 @@ export interface TestDataMap {
   precision: PrecisionResult;
   tracking: TrackingResult;
   subtitle: SubtitleResult;
+  token: TokenResult;
 }
 
 export type TestId = keyof TestDataMap;

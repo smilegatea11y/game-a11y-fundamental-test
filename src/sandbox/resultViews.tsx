@@ -37,6 +37,7 @@ import type {
   PrecisionDragSizeSummary,
   TrackingResult,
   SubtitleResult,
+  TokenResult,
   FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
@@ -1509,6 +1510,45 @@ function SubtitleView({ data, runCount }: { data: SubtitleResult; runCount: numb
   );
 }
 
+function TokenView({ data, runCount }: { data: TokenResult; runCount: number }) {
+  const rows: [string, ReactNode][] = data.parts.map((p) => [
+    `${p.part}부분`,
+    `${p.score}/${p.maxScore}점 (${p.items}문항, 처음에 맞음 ${p.firstTryCorrect}) · 읽은 시간 ${ms(p.medianReadMs)} · 누른 시간 ${ms(p.medianActMs)}`,
+  ]);
+  return (
+    <>
+      <Summary
+        id="tk-summary"
+        title="요약"
+        rows={[
+          ['합계', `${data.totalScore}/${data.maxScore}점${data.discontinued ? ' · 다섯 문항 잇달아 틀려 그만둠' : ''}`],
+          ['지시문 판', data.itemsVersion],
+          ...rows,
+          ...envRows(data, runCount),
+        ]}
+      />
+      <TrialsTable
+        headers={['회차', '부분', '원문 번호', '점수', '시도', '누른 조각', '읽은 시간', '첫 누름', '누른 시간', '취소', '입력']}
+        rows={data.trials.flatMap((t) =>
+          t.attempts.map((a, i) => [
+            i === 0 ? t.index : '',
+            i === 0 ? t.part : '',
+            i === 0 ? t.itemNo : '',
+            i === 0 ? t.score : '',
+            `${i + 1}번째 ${a.correct ? '맞음' : '틀림'}`,
+            a.selected.join(', ') || '없음',
+            ms(a.readMs),
+            ms(a.firstSelectMs),
+            ms(a.actMs),
+            a.cancels,
+            a.inputKinds.join(' · '),
+          ]),
+        )}
+      />
+    </>
+  );
+}
+
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
@@ -1530,6 +1570,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   precision: PrecisionView,
   tracking: TrackingView,
   subtitle: SubtitleView,
+  token: TokenView,
 };
 
 export function CompletedResult({

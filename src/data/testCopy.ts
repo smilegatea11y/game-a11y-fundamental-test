@@ -517,6 +517,71 @@ export const SUBTITLE_COPY = {
   },
 } as const;
 
+/* ── 지시 따르기 (K8) ──────────────────────────────────────────────────────── */
+
+
+export const TOKEN_COPY = {
+  title: '지시 따르기 테스트',
+
+  intro: {
+    lead: '글로 나오는 지시를 읽고, 그대로 조각을 누르는 테스트입니다.',
+    counts: (practice: number, main: number) =>
+      `연습 ${practice}개를 한 뒤 지시 ${main}개를 따릅니다. 5분쯤 걸리고, 제한 시간은 없습니다.`,
+    /** 순서대로 한 가지씩. 화면에 나오는 버튼 이름과 키를 그대로 쓴다 */
+    steps: [
+      '가운데에 지시가 나옵니다. 끝까지 읽고 "다 읽었어요"를 누르세요. 지시는 다시 볼 수 없습니다.',
+      '지시가 사라지고 조각이 나옵니다. 지시대로 조각을 누르세요. 한 번 더 누르면 취소됩니다.',
+      '다 했으면 아래쪽 "다 했어요"를 누르세요.',
+    ],
+    tokens: '조각은 동그라미와 네모, 큰 것과 작은 것이 있고, 빨강·노랑·파랑·검정·흰색 다섯 가지 색입니다.',
+    keyboard: '키보드로 할 때: "다 읽었어요"는 Space 키, 조각은 화살표 키로 고르고 Space 키로 누르기, "다 했어요"는 Enter 키입니다.',
+  },
+
+  /** 반응 영역 안 문구. 카드 하나에 문구 하나 + 버튼 하나 */
+  arena: {
+    intro: (part: 'practice' | 1 | 2 | 3 | 4 | 5 | 6, total: number): string => {
+      switch (part) {
+        case 'practice':
+          return `연습 문제 ${total}개를 풀어 봅니다.`;
+        case 1:
+          return `이제 측정을 시작합니다. 지시는 모두 ${total}개입니다.`;
+        case 2:
+        case 4:
+          return '이번부터는 큰 조각만 나옵니다.';
+        case 3:
+        case 5:
+          return '이번부터는 작은 조각도 다시 나옵니다.';
+        case 6:
+          return '마지막 부분입니다. 큰 조각만 나옵니다.';
+      }
+    },
+    buttons: {
+      start: '시작 (Space)',
+      continue: '계속 (Space)',
+      retry: '다시 보기 (Space)',
+      read: '다 읽었어요 (Space)',
+    },
+    finish: '다 했어요 (Enter)',
+    /** 지시가 사라진 뒤 띠에 남는 안내 (지시 자체는 다시 보여 주지 않는다) */
+    actHint: '지시대로 조각을 누르세요',
+    /** 원문 절차: 틀리면 한 번 더 (1~5부분, 연습). 맞고 틀림을 말하지 않는다 */
+    retry: '같은 지시를 한 번 더 보여 드릴게요.',
+    /** 연습에서만 */
+    correct: '맞았어요.',
+    practiceMoveOn: '괜찮습니다. 다음으로 넘어갑니다.',
+  },
+
+  run: {
+    progress: (label: string, current: number, total: number) => `${label} ${current} / ${total}`,
+    practiceLabel: '연습',
+    mainLabel: '측정',
+    practiceHeading: '지시 따르기 · 연습',
+    mainHeading: '지시 따르기 · 측정',
+    arenaLabel:
+      '지시 따르기 영역. 안내와 지시는 Space 키로 넘깁니다. 지시가 사라지면 화살표 키로 조각을 고르고 Space 키로 누르고, 다 했으면 Enter 키를 누릅니다. Esc 키를 누르면 그만둡니다.',
+  },
+} as const;
+
 /* ── 주변 시야 + 무작위 표적 클릭 (V4) ─────────────────────────────────────── */
 
 export const VISUAL_FIELD_COPY = {

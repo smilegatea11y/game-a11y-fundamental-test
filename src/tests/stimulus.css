@@ -1546,3 +1546,220 @@
 .sub-option[data-position='4'] {
   border-style: dashed;
 }
+
+/* ── 지시 따르기 (tok-v1) ────────────────────────────────────────────────── */
+
+/*
+ * 판 바탕은 중간 회색이다 — 검은 조각과 흰 조각이 모두 바탕과 구분되어야 한다 (토큰 검사는 탁자 위에
+ * 조각을 놓는다). 모든 조각에 근검정 테두리를 둘러 색이 바탕과 비슷해도 모양이 드러나게 한다.
+ * 다섯 색은 색각이상 흉내(Machado 외 2009, 적색·녹색·청색 이상 각각)에서도 서로, 또 바탕과
+ * 구분되는 것을 확인했다 (Lab 색차 최소 29, 2026-12-29).
+ * 조각 크기: 큰 것 96px · 작은 것 64px (원문 30mm · 20mm 의 비율). 지시 글 28px (자막 읽기와 같다).
+ * 테마·글자 크기 설정과 상관없이 고정값이다.
+ */
+.tok-arena {
+  position: relative;
+  width: 100%;
+  min-width: 720px;
+  height: 664px;
+  margin: 16px 0;
+  background: #9aa0a8;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+/*
+ * 카드 (data-step="card" | "reading"): 영역 전체를 근검정으로 덮고 한가운데 문구 하나 + 버튼 하나.
+ * card = 안내 문구(시작·다시 보기·연습 결과·부분 바뀜), reading = 지시. 한 번에 하나만 보인다
+ * (2026-12-29 다시 설계 — 문구가 여러 곳에 흩어지면 어디를 읽고 무엇을 누를지 헷갈린다)
+ */
+.tok-card {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  padding: 0 48px;
+  background: #1c1d21;
+}
+
+.tok-arena[data-step='card'] .tok-card,
+.tok-arena[data-step='reading'] .tok-card {
+  display: flex;
+}
+
+.tok-arena:not([data-step='card']) .tok-message,
+.tok-arena:not([data-step='reading']) .tok-text {
+  display: none;
+}
+
+/* 안내 문구: 셸 글자 크기를 따른다 (자극이 아니다). #f2f4f8 / #1c1d21 = 15.9:1 */
+.tok-message {
+  max-width: 640px;
+  margin: 0;
+  color: #f2f4f8;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.6;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.tok-text {
+  max-width: 640px;
+  margin: 0;
+  color: #f2f4f8;
+  font-family: 'Pretendard', sans-serif;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* 위 띠: 근검정 바탕. 누르는 단계에서만 "지시대로 조각을 누르세요". "다 했어요"는 판 아래 (.tok-finish) */
+.tok-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 96px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 32px;
+  background: #1c1d21;
+}
+
+.tok-arena:not([data-step='acting']) .tok-band > * {
+  display: none;
+}
+
+/* 지시가 사라진 뒤의 안내: 지시와 헷갈리지 않게 작고 옅게 (#c9cdd4 / #1c1d21, 11:1 안팎) */
+.tok-hint {
+  margin: 0;
+  color: #c9cdd4;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.tok-board {
+  position: absolute;
+  left: 50%;
+  top: 120px;
+  transform: translateX(-50%);
+  display: grid;
+  grid-template-columns: repeat(5, 96px);
+  grid-template-rows: 96px 96px 64px 64px;
+  column-gap: 40px;
+  row-gap: 32px;
+  place-items: center;
+}
+
+.tok-token {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  border: 3px solid #1c1d21;
+  cursor: pointer;
+}
+
+.tok-token[data-size='large'] {
+  width: 96px;
+  height: 96px;
+}
+
+.tok-token[data-size='small'] {
+  width: 64px;
+  height: 64px;
+}
+
+.tok-token[data-shape='circle'] {
+  border-radius: 50%;
+}
+
+.tok-token[data-color='red'] {
+  background: #e0282e;
+}
+.tok-token[data-color='yellow'] {
+  background: #ffd60a;
+}
+.tok-token[data-color='blue'] {
+  background: #2a6fe8;
+}
+.tok-token[data-color='black'] {
+  background: #1c1d21;
+}
+.tok-token[data-color='white'] {
+  background: #f7f8fa;
+}
+
+/* 치운 조각: 자리는 그대로 두고 보이지 않게 */
+.tok-token[data-hidden='true'] {
+  visibility: hidden;
+}
+
+/* 누른 조각: 바탕색 틈 + 근검정 고리 (번짐 없는 실선, 색이 아니라 모양으로 구분) */
+.tok-token[data-selected='true'] {
+  box-shadow:
+    0 0 0 6px #9aa0a8,
+    0 0 0 12px #1c1d21;
+}
+
+/* 키보드 커서: 노랑 고리 + 근검정 가장자리. 키보드를 쓸 때만 보인다 */
+.tok-token[data-cursor='true']::after {
+  content: '';
+  position: absolute;
+  inset: -24px;
+  border: 5px solid #ffd400;
+  border-radius: inherit;
+  outline: 2px solid #1c1d21;
+  pointer-events: none;
+}
+
+.tok-board[data-state='hidden'] {
+  visibility: hidden;
+}
+
+/* 누르는 단계의 "다 했어요": 판 아래 가운데 */
+.tok-finish {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 24px;
+  display: none;
+  text-align: center;
+}
+
+.tok-arena[data-step='acting'] .tok-finish {
+  display: block;
+}
+
+/* 회색 판 위에서는 흰 조각과 헷갈리지 않게 근검정 버튼 (#f2f4f8 / #1c1d21) */
+.tok-finish .tok-action__box {
+  background: #1c1d21;
+  color: #f2f4f8;
+}
+
+/* 카드 버튼·"다 했어요": 셸 버튼이 아니라 측정 영역의 일부다 (포커스를 받지 않는다) */
+.tok-action__box {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 28px;
+  background: #f2f4f8;
+  color: #1c1d21;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.4;
+  cursor: pointer;
+}

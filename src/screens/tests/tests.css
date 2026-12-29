@@ -46,6 +46,16 @@
   font-weight: var(--font-weight-bold);
 }
 
+/* 지시 따르기(K8): 진행 순서 ①②③ — 번호가 순서를 드러낸다 */
+.tok-steps {
+  margin: 0;
+  padding-left: calc(var(--space-5) + 1.5em);
+}
+
+.tok-steps li + li {
+  margin-top: var(--space-3);
+}
+
 /* 누르는 방법 아래의 보조 안내 (예: 마우스 버튼에 키 지정) */
 .test-subnote {
   margin-top: var(--space-3);

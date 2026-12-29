@@ -278,7 +278,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | K5 | **규칙 바꾸기** ✅ 구현 (`rsw-v1`, 연습 4회(두 기준 섞어서) → 색 기준 5 → 모양 기준 5 → 섞기 30, 기준 미달이면 멈춤) | learningTime, complexInstruction | 맞힌 수, 섞기 드문 기준 정답 중앙값, 전환 비용(ms), 바꾼 뒤 예전 규칙대로 고른 횟수 | DCCS — NIH Toolbox (Zelazo 외 2014, Weintraub 외 2014) 원문에서 절차 확인, 본측정은 원문대로. 연습만 원문(기준마다 4회, 최대 세 번)에서 줄였다 (2026-12-29). 낱말 예고 시간·반응 제한·회차 간격은 원문에 없어 정함. 과제 전환 (Monsell 2003) |
 | K6 | **자막 읽기** ✅ 구현 (`sub-v1`, 같은 내용의 쉬운 판·어려운 판, 1부 낱말 8 · 2부 문장 8, 글마다 한 판만 — 묶음 A·B, 같은 수준 세트 셋을 본측정 시작 차례로 돌려 씀, 다 읽으면 글이 사라지고 질문 — 질문·선택지는 두 판의 낱말을 피해 제3의 말로 바꿔 씀) | difficultWords, longSentence, 청각 묶음 전체, 말하기 묶음 전체 | 부분 × 판별 정답·모르겠어요 수, 읽은 시간·글자당 읽은 시간 (정답률과 함께만 해석) | 지침: WCAG 3.1.3·3.1.4·3.1.5, COGA 4.4.1·4.4.3·4.4.5, Game Accessibility Guidelines "쉽고 분명한 말". 방법: Säuberli 외 2024·Martínez 외 2023 (원문 확인). 쉬운 판의 효과가 작다는 결과: Fajardo 외 2014·Buell 외 2020 (초록), Chinn & Homeyard 2017 (원문). 문항은 사내 검토 전 초안 ⚠️ |
 | K7 | ~~시간 제한 유무 비교~~ ✖ 만들지 않음 (2026-12-29) | timeLimit | — | 아래 메모 |
-| K8 | **여러 단계 지시 따르기** | complexInstruction | 단계 수별 성공률 | Token Test (De Renzi & Vignolo 1962) |
+| K8 | **지시 따르기** ✅ 구현 (`tok-v1`, 토큰 검사 짧은 판 구조: 조각 20개, 6부분 30문항 — 원문 36문항 중 끌어 놓기·빠르기 지시 6개를 뺌, 초록 → 파랑, 지시는 글로 보여 주고 다 읽으면 사라진 뒤 판이 나옴) | complexInstruction | 부분별 점수(처음에 맞으면 1 · 다시 해서 맞으면 0.5), 합계, 읽은 시간·누른 시간 | 토큰 검사 짧은 판 (De Renzi & Faglioni 1978) 원문에서 조각·배치·지시문·채점·그만두기 확인 (2026-12-29). 원래 판 De Renzi & Vignolo 1962 (⚠️ 원문 미확인). 우리말 지시문은 사내 검토 전 초안 ⚠️ |
 
 - **지적장애 참여자용 조정 근거**: NIH Toolbox 인지 배터리(플랭커·DCCS·
   기억 과제 등)는 지적장애인 대상 타당화 연구가 있고(Shields 외 2020, Neurology),
@@ -294,8 +294,9 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
   기대야 하고 10회 남짓으로는 잘 드러나지 않는다. 그래서 "제한 시간이 있으면 압박을 크게 느낌"은
   **자가보고로 남기고**, 지침과 이어지는 "시간이 얼마나 더 필요한가"는 기존 테스트의 반응 시간으로
   결과 해석 단계에서 다룬다
-- **K8 은 우선순위가 낮다.** 문항을 한국어로 새로 만들어 검증해야 하고, 문해력과
-  섞여 무엇을 쟀는지 해석이 어렵다.
+- **K8 은 마지막으로 만들었다 (2026-12-29).** 처음에 우선순위를 낮춘 까닭(우리말 문항을 새로 만들어야 하고
+  글 읽기와 섞인다)은 그대로 남는다 — 그래서 원문 지시문을 그대로 옮기고 쉬운 낱말만 썼으며, 글 읽기는
+  자막 읽기(K6) 결과와 함께 본다. 우리말 판으로 규준을 낸 연구는 찾지 못해 원문 기준점은 쓰지 않는다.
 
 ---
 
@@ -360,11 +361,12 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | 인지 | 위치 순서 기억 (K4) | 기억 · 새 규칙 익히기 · 기타 / 뇌병변 기본 | 2분 30초 |
 | 인지 | 규칙 바꾸기 (K5) | 새 규칙 익히기 · 여러 단계 지시 | 약 2분 30초 |
 | 인지 | 자막 읽기 (K6) | 어려운 낱말 · 긴 문장 / 청각 양상을 하나라도 고르면 / 말하기 양상을 하나라도 고르면 (보청기·인공와우 사용자·수어가 첫 언어인 사람·청각장애 없는 언어장애도 한국어 글 이해가 어려울 수 있다. 말하기 묶음을 묻는 안면장애도 포함) | 약 3분 |
+| 인지 | 지시 따르기 (K8) | 여러 단계 지시 | 약 5분 |
 
 - **"기타"를 고르면** 그 묶음의 기본 테스트를 낸다: 시각은 보기 + 글자 보기, 인지는 뇌병변 기본과 같은
   세 개(K1·K3·K4), 조작은 연타·누르고 떼기·정밀 조작·표적 따라가기, 청각은 묶음 전체.
 - 시각 테스트가 하나라도 있으면 첫 시각 테스트 앞에서 화면 맞추기(약 1분)를 한다.
-- 여러 단계 지시는 지금 K5 를 내고, K8 을 만들면 K8 도 더한다.
+- 여러 단계 지시는 K5 와 K8 을 함께 낸다.
 - **측정하지 않는 양상** (§6, 자가보고로만 남는다): 감각 과민, 공포증, 뇌전증 묶음 전체, 말하기 묶음의 말하기 자체(이 묶음을 고르면 자막 읽기는 낸다),
   체력 묶음의 통증·자세·짧은 세션, 조작 묶음의 다리, 인지 묶음의 시간 제한 압박 (K7 을 만들지 않음).
 - 중심 시야 결손 참여자는 지금은 표적 찾기만 낸다. 전용 프로그램은 참여자가 나타나면 따로 만든다.
@@ -483,7 +485,9 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 - Weintraub, S., Dikmen, S. S., Heaton, R. K., Tulsky, D. S., Zelazo, P. D., Slotkin, J., 외 (2014). The Cognition Battery of the NIH Toolbox for Assessment of Neurological and Behavioral Function: Validation in an adult sample. *Journal of the International Neuropsychological Society*, 20(6), 567–578. doi:10.1017/S1355617714000320
 - Zelazo, P. D. (2006). The Dimensional Change Card Sort (DCCS): a method of assessing executive function in children. *Nature Protocols*, 1(1), 297–301. doi:10.1038/nprot.2006.46 (원형)
 - Monsell, S. (2003). Task switching. *Trends in Cognitive Sciences*, 7(3), 134–140.
-- De Renzi, E., & Vignolo, L. A. (1962). The Token Test. *Brain*, 85, 665–678.
+- De Renzi, E., & Vignolo, L. A. (1962). The Token Test. *Brain*, 85, 665–678. (⚠️ 원문 미확인)
+- De Renzi, E., & Faglioni, P. (1978). Normative data and screening power of a shortened version of the Token Test. *Cortex*, 14(1), 41–49. doi:10.1016/S0010-9452(78)80006-9 (원문 확인 2026-12-29: 조각 20개 — 동그라미·네모 × 큰 30mm·작은 20mm × 검정·흰·빨강·노랑·초록, 그림 1 배치, 36개 지시문, 1·3·5부분 조각 모두 · 2·4·6부분 큰 조각만, 1~5부분 틀리면 다시 — 두 번째에 맞으면 0.5점, 6부분은 다시 하지 않음, 다섯 문항 잇달아 틀리면 그만둠. 파랑이 초록과 헷갈린다는 이유로 파랑 대신 검정을 넣었다고 밝힘 — K8)
+- Moreira, L., et al. (2011). Estudo normativo do Token Test versão reduzida: dados preliminares para uma população de idosos brasileiros. *Rev Psiq Clín*, 38(3), 97–101. (원문 확인 2026-12-29: 짧은 판 6부분 7·4·4·4·4·13문항, 1점/0점, 원래 판 기준점 29 — K8)
 - Säuberli, A., et al. (2024). Digital comprehensibility assessment of simplified texts among persons with intellectual disabilities. *CHI '24*. doi:10.1145/3613904.3642570 (원문 확인 2026-12-29: 지적장애 성인 18명·비교 18명, 글 12개 × 원문·사람이 고친 판·기계가 고친 판, 같은 글을 두 판으로 읽지 않게 짬, 글마다 객관식 4문항 — "글에 없었어요" 선택지, "계속" 버튼으로 읽은 시간. 정답률이 가장 믿을 만했고, 원문을 더 빨리 읽어 읽은 시간만으로는 쉬움을 알 수 없었다 — K6)
 - Martínez, E., Mollica, F., & Gibson, E. (2023). Even lawyers do not like legalese. *PNAS*, 120(23), e2302672120. doi:10.1073/pnas.2302672120 (원문 확인 2026-12-29: 같은 내용 두 판 12쌍, 한 사람은 한 판만, 쉬운 판의 이해가 더 좋았다 — K6)
 - Martínez, E., Mollica, F., & Gibson, E. (2022). Poor writing, not specialized concepts, drives processing difficulty in legal language. *Cognition*, 224, 105070. doi:10.1016/j.cognition.2022.105070 (초록 확인: 드문 전문 용어·문장 속 문장·피동이 이해·회상을 떨어뜨리고 문장 속 문장의 영향이 가장 컸다)

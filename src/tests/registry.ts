@@ -198,6 +198,11 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
       aspects: { cognitiveAspects: ['difficultWords', 'longSentence'] },
     },
   },
+  {
+    id: 'token',
+    shortTitle: '지시 따르기',
+    assign: { aspects: { cognitiveAspects: ['complexInstruction'] } },
+  },
 ];
 
 /* ── 출제 근거 ──────────────────────────────────────────────────────────────── */
