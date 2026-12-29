@@ -1629,6 +1629,103 @@ export interface RuleSwitchResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 정밀 조작 (M5, 작은 표적 클릭 · 더블클릭 · 끌어 놓기) ─────────────────── */
+
+/** click: 작은 표적 클릭 · double: 더블클릭 · drag: 끌어 놓기 */
+export type PrecisionPartId = 'click' | 'double' | 'drag';
+/** success — 제한 시간 안에 성공 · timeout — 10초 안에 성공하지 못해 넘어감 */
+export type PrecisionOutcome = 'success' | 'timeout';
+
+interface PrecisionTrialBase {
+  /** 1부터, 부분 안에서 센다 */
+  index: number;
+  outcome: PrecisionOutcome;
+  /** 표적이 나온 때(앞 회차 성공·시작 클릭)부터 성공까지 (ms). 시간 초과면 null */
+  timeMs: number | null;
+  /** 이 회차에서 마우스 왼쪽 버튼을 누른 횟수 (성공한 누름 포함) */
+  presses: number;
+  /** 표적(끌어 놓기는 아이템) 밖을 누른 횟수 */
+  misses: number;
+  /** 표적 안에서 눌렀는데 밖에서 뗀 횟수 — 누르는 사이 커서가 미끄러졌다 */
+  slips: number;
+}
+
+export interface PrecisionClickTrial extends PrecisionTrialBase {
+  /** 표적 지름 (px) */
+  sizePx: number;
+}
+
+export interface PrecisionDoubleTrial extends PrecisionTrialBase {
+  /** 표적 지름 (px) */
+  sizePx: number;
+  /** 두 번째 누름이 0.5초 안에 오지 않은 횟수 */
+  slow: number;
+  /** 두 번째 누름이 표적 밖이었던 횟수 — 두 번 누르는 사이 커서가 움직였다 */
+  moved: number;
+  /** 성공한 더블클릭의 두 누름 사이 간격 (ms) */
+  intervalMs: number | null;
+  /** 성공한 더블클릭의 두 누름 사이 커서가 움직인 거리 (px) */
+  movePx: number | null;
+}
+
+export type PrecisionDirection = 'right' | 'down' | 'left' | 'up';
+
+export interface PrecisionDragTrial extends PrecisionTrialBase {
+  /**
+   * 칸의 여유 (px). 아이템이 칸 안에 다 들어가면 성공이고, 칸은 아이템보다 이만큼 크다.
+   * 곧 아이템 중심이 칸 중심에서 가로·세로 각각 이 값의 절반 안이어야 한다
+   */
+  tolerancePx: number;
+  /** 아이템 처음 자리에서 칸까지 거리 (px) */
+  distancePx: number;
+  direction: PrecisionDirection;
+  /** 칸 밖에 놓은 횟수 (놓으면 아이템이 처음 자리로 돌아간다) */
+  drops: number;
+  /** 그중 칸까지 절반도 못 가서 놓은 횟수 — 끄는 도중 버튼이 풀렸다 */
+  earlyDrops: number;
+  /** 성공한 끌기: 아이템을 누른 때부터 칸에 놓은 때까지 (ms) */
+  dragMs: number | null;
+}
+
+/** 크기(끌어 놓기는 칸 여유)별 요약 */
+export interface PrecisionSizeSummary {
+  sizePx: number;
+  trialCount: number;
+  successCount: number;
+  /** 한 번도 실패하지 않고 바로 성공한 회차 수 */
+  firstTryCount: number;
+  /** 성공 회차의 걸린 시간 중앙값 (ms) */
+  medianTimeMs: number | null;
+  misses: number;
+  slips: number;
+}
+
+export interface PrecisionDoubleSizeSummary extends PrecisionSizeSummary {
+  slow: number;
+  moved: number;
+  medianIntervalMs: number | null;
+  medianMovePx: number | null;
+}
+
+export interface PrecisionDragSizeSummary extends PrecisionSizeSummary {
+  drops: number;
+  earlyDrops: number;
+  medianDragMs: number | null;
+}
+
+/** 부분마다 했는지(completed) 참여자가 "이 부분은 할 수 없어요"로 건너뛰었는지(skipped) */
+export type PrecisionPartRecord<T, S> = { status: 'completed'; trials: T[]; bySize: S[] } | { status: 'skipped' };
+
+export interface PrecisionResult {
+  protocol: string;
+  parts: {
+    click: PrecisionPartRecord<PrecisionClickTrial, PrecisionSizeSummary>;
+    double: PrecisionPartRecord<PrecisionDoubleTrial, PrecisionDoubleSizeSummary>;
+    drag: PrecisionPartRecord<PrecisionDragTrial, PrecisionDragSizeSummary>;
+  };
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1647,6 +1744,7 @@ export interface TestDataMap {
   flanker: FlankerResult;
   corsi: CorsiResult;
   ruleSwitch: RuleSwitchResult;
+  precision: PrecisionResult;
 }
 
 export type TestId = keyof TestDataMap;

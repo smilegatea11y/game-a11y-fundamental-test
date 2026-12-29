@@ -108,7 +108,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | M2 | **누르고 있기 + 신호에 떼기** ✅ 구현 (`hr-v1`, 단독 화면: 막대가 4초 동안 차서 "떼기" 칸에 닿으면 바로 떼기, 연습 1 + 3회) — 유지는 합격 기준 없이 **4초까지 유지한 시간**을 연속값으로 잰다 (2026-12-22: 유지 시간 기준은 표준이 없다. 3초 → 5초 → 4초로 정했다. 짧은 길게 누르기를 여유 있게 덮되 한 회 체감이 너무 길지 않게 한 절충이고, 지구력·피로는 M1 30초가 본다. 판단 기준은 시스템 B 에서 게임별 요구 시간에 맞춰 정한다) | fingerStrength, involuntary | 끝까지 버틴 회 수, 누르고 있던 시간, 다 찬 뒤 떼기까지 걸린 시간 | Xbox Accessibility Guidelines(입력: 길게 누르기 대체 요구) |
 | M3 | **동시 입력 심화** ✅ C4 와 함께 구현 (3키·먼 2키 — 게임에서 많이 쓰는 조합 12종을 한 번씩) | simultaneous, oneHandUnusable | 조합별 성공률, 시점 차이 | Trewin & Pain 1999 |
 | M4 | **추적** (움직이는 표적을 커서로 따라가기) | preciseAim, tremor, involuntary | 표적 이탈 거리 RMS, 이탈 시간 비율 | 추적 과제(Poulton 1974), 조향 법칙(Accot & Zhai 1997) |
-| M5 | **드래그·정밀 클릭** (작은 표적, 더블클릭, 끌어 놓기) | tremor, preciseAim | 성공한 최소 표적 크기, 더블클릭 성공률, 드래그 중 놓침 | Trewin & Pain 1999, Gajos 외 2008 (SUPPLE++ 능력 측정 과제) |
+| M5 | **정밀 조작** ✅ 구현 (`prc-v1`, 1부 작은 표적 25·15·10px × 9 · 2부 더블클릭 60·25·10px × 4 · 3부 끌어 놓기 칸 여유 40·20·10px × 4, 성공할 때까지·10초 제한, 부분별 건너뛰기) | tremor, preciseAim, involuntary, 기타 | 크기별 성공 수·한 번에 성공한 수·걸린 시간, 미끄러짐, 더블클릭 간격·사이 이동, 끄는 도중 놓침 | Gajos 외 2008·2007 (SUPPLE++ 능력 측정 과제) 원문에서 과제·크기·성공 규칙 확인 (2026-12-29). 더블클릭 0.5초·끌기 가운데 크기·회차 수는 정함. Trewin & Pain 1999 (⚠️ 원문 미확인) |
 | M7 | **타이밍 예측** (움직이는 표시가 목표 지점에 올 때 누르거나 떼기 — 모아 쏘기·리듬·QTE 게이지) — 보류 | 맵핑 때 결정 | 부호 있는 오차(이르면 −, 늦으면 +) | 동시성 예측 과제 (Bassin 타이머 계열) |
 | M6 | **떨어진 키 연속 입력** ✅ 구현 (`kc-v1` "키 조합" 2부) (짧은 시간 안에 멀리 떨어진 키 2~3개를 차례로) | oneHandUnusable, rapidPress | 키 사이 간격(ms), 순서 오류, 키 거리별 간격 | 표준 검사 없음 — Trewin & Pain 1999 의 오류 유형(인접 키 오입력)을 과제로 옮긴다 |
 
@@ -333,6 +333,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 |---|---|---|---|
 | 공통 | 반응속도 · 선택 반응속도 · 조준 클릭 · 키 조합 | 모두 | 약 6분 |
 | 조작 | 연타 · 누르고 떼기 | 조작 양상을 하나라도 고르면 (기타 포함, 묶음 전체 — 둘 다 1분 안팎이라 가르지 않는다) | 약 2분 |
+| 조작 | 정밀 조작 (M5) | 떨림 · 정밀 조준 · 불수의 운동 · 기타 | 약 3분 30초 |
 | 청각 | 청각 시리즈 (H1~H4 전체) | 청각 양상을 하나라도 고르면. 단 전농이면서 보청기·인공와우를 쓰지 않으면 내지 않는다 (소리를 낼 방법이 없다). 부분별로 가르지 않는다 | 5~6분 |
 | 시각 | 표적 찾기 (V4) | 반맹 · 터널 시야 · 중심 시야 결손 · 한쪽 눈 · 시야 흔들림 | 1분 30초 |
 | 시각 | 보이는 범위 (V4-2) | 반맹 · 터널 시야 | 약 3분 |
@@ -346,7 +347,7 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 | 인지 | 규칙 바꾸기 (K5) | 새 규칙 익히기 · 여러 단계 지시 | 약 2분 30초 |
 
 - **"기타"를 고르면** 그 묶음의 기본 테스트를 낸다: 시각은 보기 + 글자 보기, 인지는 뇌병변 기본과 같은
-  세 개(K1·K3·K4), 조작·청각은 묶음 전체.
+  세 개(K1·K3·K4), 조작은 연타·누르고 떼기·정밀 조작, 청각은 묶음 전체.
 - 시각 테스트가 하나라도 있으면 첫 시각 테스트 앞에서 화면 맞추기(약 1분)를 한다.
 - **맞는 테스트가 아직 없어 출제하지 않는 양상**: 어려운 낱말·긴 문장(→ K6), 시간 제한 압박(→ K7).
   만들면 이 표에 더한다. 여러 단계 지시는 지금 K5 를 내고, K8 을 만들면 K8 도 더한다.
@@ -416,8 +417,9 @@ Wobbrock 외(2011) "능력 기반 설계(Ability-Based Design)"의 출발점이�
 - MacKenzie, I. S., Kauppinen, T., & Silfverberg, M. (2001). Accuracy measures for evaluating computer pointing devices. *CHI 2001*.
 - Accot, J., & Zhai, S. (1997). Beyond Fitts' law: Models for trajectory-based HCI tasks. *CHI '97*.
 - Keates, S., Hwang, F., Langdon, P., Clarkson, P. J., & Robinson, P. (2002). Cursor measures for motion-impaired computer users. *ASSETS 2002*, 135–142. (저널판: *UAIS* 2(1), 18–29)
-- Trewin, S., & Pain, H. (1999). Keyboard and mouse errors due to motor disabilities. *International Journal of Human-Computer Studies*, 50(2), 109–144.
-- Gajos, K. Z., Wobbrock, J. O., & Weld, D. S. (2008). Improving the performance of motor-impaired users with automatically-generated, ability-based interfaces. *CHI 2008*, 1257–1266. doi:10.1145/1357054.1357250
+- Trewin, S., & Pain, H. (1999). Keyboard and mouse errors due to motor disabilities. *International Journal of Human-Computer Studies*, 50(2), 109–144. (⚠️ 원문 미확인 — 마우스 오류 유형(누르는 사이 미끄러짐, 더블클릭, 끌기)의 세부 수치는 확인하지 못했다)
+- Gajos, K. Z., Wobbrock, J. O., & Weld, D. S. (2008). Improving the performance of motor-impaired users with automatically-generated, ability-based interfaces. *CHI 2008*, 1257–1266. doi:10.1145/1357054.1357250 (원문에서 확인 2026-12-29: 능력 측정 네 과제 — 포인팅 10~90px 6단계·거리 25~675px 7단계·16방향, 끌기 한 방향 왕복·표적 10~40px 3단계·거리 100·300px·상하좌우, 여러 번 클릭 지름 10~60px 표적 5개, 목록 고르기. 운동장애 참여자 30~90분)
+- Gajos, K. Z., Wobbrock, J. O., & Weld, D. S. (2007). Automatically generating user interfaces adapted to users' motor and vision capabilities. *UIST 2007*. (원문에서 확인 2026-12-29: 클릭 성공 = 누르고 떼기 둘 다 표적 안, 회차마다 성공까지 시간과 실패한 클릭 수, 끌기 약 40회면 충분, 끌기를 못 하는 참여자는 건너뜀)
 - Wobbrock, J. O., & Gajos, K. Z. (2008). Goal crossing with mice and trackballs for people with motor impairments. *ACM TACCESS*, 1(1).
 - Reitan, R. M., & Wolfson, D. *The Halstead-Reitan Neuropsychological Test Battery* (Finger Tapping Test).
 

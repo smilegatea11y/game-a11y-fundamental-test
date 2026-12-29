@@ -31,6 +31,10 @@ import type {
   CorsiResult,
   RuleSwitchResult,
   RuleBlockSummary,
+  PrecisionResult,
+  PrecisionSizeSummary,
+  PrecisionDoubleSizeSummary,
+  PrecisionDragSizeSummary,
   FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
@@ -1373,6 +1377,73 @@ function RuleSwitchView({ data, runCount }: { data: RuleSwitchResult; runCount: 
   );
 }
 
+const PRC_DIR = { right: '→', down: '↓', left: '←', up: '↑' } as const;
+
+function PrecisionView({ data, runCount }: { data: PrecisionResult; runCount: number }) {
+  const { click, double, drag } = data.parts;
+  const base = (b: PrecisionSizeSummary) =>
+    `${b.successCount}/${b.trialCount} 성공 · 바로 성공 ${b.firstTryCount} · 중앙값 ${ms(b.medianTimeMs)} · 밖 누름 ${b.misses} · 미끄러짐 ${b.slips}`;
+  const rows: [string, ReactNode][] = [];
+  if (click.status === 'skipped') rows.push(['1부 작은 표적', '건너뜀']);
+  else click.bySize.forEach((b) => rows.push([`1부 작은 표적 ${b.sizePx}px`, base(b)]));
+  if (double.status === 'skipped') rows.push(['2부 더블클릭', '건너뜀']);
+  else
+    double.bySize.forEach((b: PrecisionDoubleSizeSummary) =>
+      rows.push([
+        `2부 더블클릭 ${b.sizePx}px`,
+        `${base(b)} · 느림 ${b.slow} · 움직임 ${b.moved} · 간격 ${ms(b.medianIntervalMs)} · 사이 이동 ${b.medianMovePx ?? '-'}px`,
+      ]),
+    );
+  if (drag.status === 'skipped') rows.push(['3부 끌어 놓기', '건너뜀']);
+  else
+    drag.bySize.forEach((b: PrecisionDragSizeSummary) =>
+      rows.push([
+        `3부 끌어 놓기 여유 ${b.sizePx}px`,
+        `${base(b)} · 칸 밖 ${b.drops} (도중 ${b.earlyDrops}) · 끌기 ${ms(b.medianDragMs)}`,
+      ]),
+    );
+
+  const trialRows: ReactNode[][] = [
+    ...(click.status === 'completed'
+      ? click.trials.map((t) => ['1부', t.index, `${t.sizePx}px`, t.outcome === 'success' ? '성공' : '시간 초과', ms(t.timeMs), t.presses, `${t.misses} · ${t.slips}`, '-'])
+      : []),
+    ...(double.status === 'completed'
+      ? double.trials.map((t) => [
+          '2부',
+          t.index,
+          `${t.sizePx}px`,
+          t.outcome === 'success' ? '성공' : '시간 초과',
+          ms(t.timeMs),
+          t.presses,
+          `${t.misses} · ${t.slips}`,
+          `느림 ${t.slow} · 움직임 ${t.moved} · 간격 ${ms(t.intervalMs)} · 이동 ${t.movePx ?? '-'}px`,
+        ])
+      : []),
+    ...(drag.status === 'completed'
+      ? drag.trials.map((t) => [
+          '3부',
+          t.index,
+          `여유 ${t.tolerancePx}px · ${PRC_DIR[t.direction]} ${t.distancePx}px`,
+          t.outcome === 'success' ? '성공' : '시간 초과',
+          ms(t.timeMs),
+          t.presses,
+          `${t.misses} · ${t.slips}`,
+          `칸 밖 ${t.drops} (도중 ${t.earlyDrops}) · 끌기 ${ms(t.dragMs)}`,
+        ])
+      : []),
+  ];
+
+  return (
+    <>
+      <Summary id="sb-summary" title="요약" rows={[...rows, ...envRows(data, runCount)]} />
+      <TrialsTable
+        headers={['부분', '회차', '조건', '결과', '걸린 시간', '누름', '밖 누름 · 미끄러짐', '부분별']}
+        rows={trialRows}
+      />
+    </>
+  );
+}
+
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
@@ -1391,6 +1462,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   flanker: FlankerView,
   corsi: CorsiView,
   ruleSwitch: RuleSwitchView,
+  precision: PrecisionView,
 };
 
 export function CompletedResult({

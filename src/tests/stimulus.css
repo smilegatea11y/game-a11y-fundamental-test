@@ -1232,3 +1232,106 @@
   font-weight: 700;
   line-height: 1;
 }
+
+/* ── 정밀 조작 (prc-v1) ───────────────────────────────────────────────────── */
+
+/*
+ * 반응 영역: 조준 클릭과 같은 근검정. 위쪽에 문구 한 줄, 그 아래 표적 영역(640×420).
+ * 문구를 가운데가 아니라 위에 두는 것은 끌어 놓기 경로가 영역 가운데를 지나기 때문이다.
+ * 커서는 참여자 운영체제 설정을 그대로 쓴다 (조준 클릭과 같다).
+ */
+.pr-arena {
+  position: relative;
+  width: 100%;
+  min-width: 660px;
+  height: 500px;
+  margin: 16px 0;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+/* 안내·연습 실패 이유. 셸 글자 크기, 고정 배경 위라 글자색 고정 (.pt-message 와 같은 값) */
+.pr-message {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  min-height: 1.4em;
+  margin: 0;
+  padding: 0 16px;
+  color: #f2f4f8;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+/*
+ * 블록 시작 버튼: 자극이 아니라 셸 버튼(.btn)이다 — 노란 원(표적)과 모양이 달라 시작 클릭을
+ * 측정으로 헷갈리지 않는다. 표적 영역 위에 떠 있고 시작하면 hidden 으로 숨긴다.
+ */
+.pr-start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+}
+
+.pr-start[hidden] {
+  display: none;
+}
+
+/* 표적 좌표의 기준. 크기는 config.ts 의 FIELD_W · FIELD_H 와 같아야 한다 */
+.pr-field {
+  position: absolute;
+  left: 50%;
+  top: 68px;
+  width: 640px;
+  height: 420px;
+  margin-left: -320px;
+}
+
+/*
+ * 표적·시작 원: 노랗게 속이 찬 원 (조준 클릭의 켜진 표적과 같은 #ffd400, 배경 대비 11.76:1).
+ * 가장 작은 10px 도 속이 차 있어 보인다. 테두리를 두지 않는다 — 판정은 지름 안쪽이다.
+ */
+.pr-target {
+  position: absolute;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #ffd400;
+  pointer-events: none;
+  transition: none !important;
+  animation: none !important;
+}
+
+/*
+ * 끌어 놓기 칸: 밝은 테두리만 있는 네모 (#f2f4f8, 배경 대비 15:1 이상). 아이템: 노랗게 속이
+ * 찬 네모. 색만이 아니라 "비었나/찼나"로도 구분된다. 칸 테두리는 칸 크기 안쪽에 그린다
+ * (box-sizing) — 아이템이 테두리까지 포함한 칸 안에 들어가면 성공이다.
+ */
+.pr-slot {
+  position: absolute;
+  box-sizing: border-box;
+  border: 3px solid #f2f4f8;
+  background: transparent;
+  pointer-events: none;
+}
+
+.pr-item {
+  position: absolute;
+  box-sizing: border-box;
+  background: #ffd400;
+  pointer-events: none;
+  transition: none !important;
+  animation: none !important;
+}

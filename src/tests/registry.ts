@@ -75,9 +75,15 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   { id: 'pointing', shortTitle: '조준 클릭', assign: { common: true } },
   { id: 'keyCombo', shortTitle: '키 조합', assign: { common: true } },
 
-  /* ── 조작: 묶음 전체 (둘 다 1분 안팎이라 양상별로 가르지 않는다) ── */
+  /* ── 조작: 연타·누르고 떼기는 묶음 전체 (둘 다 1분 안팎이라 양상별로 가르지 않는다) ── */
   { id: 'tapping', shortTitle: '연타', assign: { anyIn: 'motorAspects' } },
   { id: 'holdRelease', shortTitle: '누르고 떼기', assign: { anyIn: 'motorAspects' } },
+  /* 정밀 조작: 떨림·정밀 조준·불수의 운동 + 기타 (조작 "기타"는 묶음 전체를 낸다) */
+  {
+    id: 'precision',
+    shortTitle: '정밀 조작',
+    assign: { aspects: { motorAspects: ['tremor', 'preciseAim', 'involuntary', 'other'] } },
+  },
 
   /* ── 청각: 시리즈 전체 ── */
   { id: 'hearing', shortTitle: '청각', assign: { anyIn: 'hearingAspects', unless: cannotHear } },

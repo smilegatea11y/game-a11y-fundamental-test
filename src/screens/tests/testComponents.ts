@@ -6,6 +6,7 @@ import { HearingTest } from './HearingTest';
 import { HoldReleaseTest } from './HoldReleaseTest';
 import { KeyComboTest } from './KeyComboTest';
 import { PointingTest } from './PointingTest';
+import { PrecisionTest } from './PrecisionTest';
 import { TappingTest } from './TappingTest';
 import { ReactionTimeTest } from './ReactionTimeTest';
 import { ColorTest } from './ColorTest';
@@ -43,4 +44,5 @@ export const TEST_COMPONENTS: { [K in TestId]: ComponentType<TestScreenProps<K>>
   flanker: FlankerTest,
   corsi: CorsiTest,
   ruleSwitch: RuleSwitchTest,
+  precision: PrecisionTest,
 };
