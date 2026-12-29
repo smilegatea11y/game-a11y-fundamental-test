@@ -35,6 +35,7 @@ import type {
   PrecisionSizeSummary,
   PrecisionDoubleSizeSummary,
   PrecisionDragSizeSummary,
+  TrackingResult,
   FieldExtentResult,
   VisualFieldGroupSummary,
   VisualFieldResult,
@@ -1444,6 +1445,34 @@ function PrecisionView({ data, runCount }: { data: PrecisionResult; runCount: nu
   );
 }
 
+const TRK_SPEED = { slow: '느림', fast: '빠름' } as const;
+
+function TrackingView({ data, runCount }: { data: TrackingResult; runCount: number }) {
+  const px = (v: number | null) => (v === null ? '-' : `${v}px`);
+  const rows: [string, ReactNode][] = data.runs.map((r) => [
+    `${TRK_SPEED[r.speed]} (표적 평균 ${r.targetMeanSpeedPxPerS ?? '-'}px/초)`,
+    `평균 오차 ${px(r.meanErrorPx)} · RMS ${px(r.rmsErrorPx)} · 원 안 ${r.onTargetRatio === null ? '-' : `${Math.round(r.onTargetRatio * 1000) / 10}%`} · 지연 ${ms(r.lagMs)} (뺀 오차 ${px(r.laggedMeanErrorPx)}) · 경로 비율 ${r.pathRatio ?? '-'}`,
+  ]);
+  return (
+    <>
+      <Summary
+        id="sb-summary"
+        title="요약"
+        rows={[[`표적 지름`, `${data.targetSizePx}px`], ...rows, ...envRows(data, runCount)]}
+      />
+      <TrialsTable
+        headers={['속도', '채점 시간', '표본 수', '구간별 평균 오차 (10초씩)']}
+        rows={data.runs.map((r) => [
+          TRK_SPEED[r.speed],
+          ms(r.scoredMs),
+          r.sampleCount,
+          r.segmentMeanErrorPx.map(px).join(' · '),
+        ])}
+      />
+    </>
+  );
+}
+
 const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: number }) => ReactNode } = {
   reactionTime: ReactionTimeView,
   choiceReaction: ChoiceReactionView,
@@ -1463,6 +1492,7 @@ const RESULT_VIEWS: { [K in TestId]: (props: { data: TestDataMap[K]; runCount: n
   corsi: CorsiView,
   ruleSwitch: RuleSwitchView,
   precision: PrecisionView,
+  tracking: TrackingView,
 };
 
 export function CompletedResult({

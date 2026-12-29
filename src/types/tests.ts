@@ -1726,6 +1726,43 @@ export interface PrecisionResult {
   environment: MeasurementEnvironment;
 }
 
+/* ── 표적 따라가기 (M4, 연속 추적) ──────────────────────────────────────────── */
+
+export type TrackingSpeed = 'slow' | 'fast';
+
+/** 속도 하나(30초)의 요약. 커서 경로 원본은 남기지 않는다 */
+export interface TrackingRunSummary {
+  speed: TrackingSpeed;
+  /** 채점한 구간 길이 (ms). 시작 뒤 멈춤 1초·서서히 움직이기 2초는 뺀다 */
+  scoredMs: number;
+  /** 채점에 쓴 화면 갱신 수 (커서 위치를 아직 모르는 갱신은 뺀다) */
+  sampleCount: number;
+  /** 표적 중심과 커서 사이 거리의 평균 (px) — 원문(Jones 외 1996)의 평균 오차를 평면으로 옮긴 값 */
+  meanErrorPx: number | null;
+  /** 같은 거리의 제곱평균제곱근 (px) */
+  rmsErrorPx: number | null;
+  /** 커서가 표적 원 안에 있던 갱신의 비율 (0~1) */
+  onTargetRatio: number | null;
+  /** 커서가 표적보다 늦게 따라간 시간 (ms, 0~1000). 늦춘 표적과의 평균 거리가 가장 작아지는 값 */
+  lagMs: number | null;
+  /** 그 지연을 빼고 잰 평균 거리 (px). 지연과 상관없는 흔들림·벗어남이 남는다 */
+  laggedMeanErrorPx: number | null;
+  /** 10초 구간별 평균 거리 (px, 3개). 뒤로 갈수록 커지면 지침을 의심한다 */
+  segmentMeanErrorPx: (number | null)[];
+  /** 커서가 움직인 길이 ÷ 표적이 움직인 길이. 떨림·잦은 수정은 1 보다 커진다 */
+  pathRatio: number | null;
+  /** 표적의 평균 속력 (px/s). 화면 갱신 간격에 따른 차이를 확인하려고 남긴다 */
+  targetMeanSpeedPxPerS: number | null;
+}
+
+export interface TrackingResult {
+  protocol: string;
+  /** 표적 지름 (px) */
+  targetSizePx: number;
+  runs: TrackingRunSummary[];
+  environment: MeasurementEnvironment;
+}
+
 export interface TestDataMap {
   reactionTime: ReactionTimeResult;
   choiceReaction: ChoiceReactionResult;
@@ -1745,6 +1782,7 @@ export interface TestDataMap {
   corsi: CorsiResult;
   ruleSwitch: RuleSwitchResult;
   precision: PrecisionResult;
+  tracking: TrackingResult;
 }
 
 export type TestId = keyof TestDataMap;

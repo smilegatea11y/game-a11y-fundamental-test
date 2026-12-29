@@ -84,6 +84,12 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
     shortTitle: '정밀 조작',
     assign: { aspects: { motorAspects: ['tremor', 'preciseAim', 'involuntary', 'other'] } },
   },
+  /* 표적 따라가기: 정밀 조작과 같은 양상 (움직이는 표적에 조준 유지) */
+  {
+    id: 'tracking',
+    shortTitle: '표적 따라가기',
+    assign: { aspects: { motorAspects: ['tremor', 'preciseAim', 'involuntary', 'other'] } },
+  },
 
   /* ── 청각: 시리즈 전체 ── */
   { id: 'hearing', shortTitle: '청각', assign: { anyIn: 'hearingAspects', unless: cannotHear } },

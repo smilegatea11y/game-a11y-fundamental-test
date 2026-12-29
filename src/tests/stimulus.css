@@ -1335,3 +1335,87 @@
   transition: none !important;
   animation: none !important;
 }
+
+/* ── 표적 따라가기 (trk-v1) ──────────────────────────────────────────────── */
+
+/*
+ * 반응 영역·문구·시작 버튼·표적 영역은 정밀 조작과 같은 배치다 (근검정, 위쪽 문구, 640×420).
+ * 표적 영역 크기는 config.ts 의 FIELD_W · FIELD_H 와 같아야 한다.
+ */
+.trk-arena {
+  position: relative;
+  width: 100%;
+  min-width: 660px;
+  height: 500px;
+  margin: 16px 0;
+  background: #1c1d21;
+  forced-color-adjust: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: default;
+}
+
+.trk-message {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 12px;
+  min-height: 1.4em;
+  margin: 0;
+  padding: 0 16px;
+  color: #f2f4f8;
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+  text-align: center;
+  word-break: keep-all;
+  pointer-events: none;
+  forced-color-adjust: none;
+}
+
+.trk-start {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 1;
+  transform: translate(-50%, -50%);
+}
+
+.trk-start[hidden] {
+  display: none;
+}
+
+/* 표적 좌표의 기준. 테두리를 그리지 않는다 — 표적이 이 안에서만 움직인다 */
+.trk-field {
+  position: absolute;
+  left: 50%;
+  top: 68px;
+  width: 640px;
+  height: 420px;
+  margin-left: -320px;
+}
+
+/*
+ * 움직이는 표적: 지름 40px 노란 원 (#ffd400, 배경 대비 11.76:1). 위치는 엔진이 transform 으로
+ * 매 화면 갱신마다 정한다. 전환·애니메이션을 끄는 것은 위치를 식 그대로 그리기 위해서다.
+ */
+.trk-target {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  background: #ffd400;
+  pointer-events: none;
+  will-change: transform;
+  transition: none !important;
+  animation: none !important;
+}
+
+.trk-target[hidden] {
+  display: none;
+}
