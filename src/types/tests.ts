@@ -1812,6 +1812,8 @@ export interface SubtitleResult {
   protocol: string;
   /** 문항 판 (data/subtitleItems.ts 의 SUBTITLE_ITEMS_VERSION) */
   itemsVersion: string;
+  /** 문항 세트 (1~3). 본측정을 몇 번째 시작했는지로 정해진다 — 대부분 1 */
+  itemSet: number;
   /** 글마다 어느 판을 보여 줄지 정한 묶음 */
   list: 'A' | 'B';
   trials: SubtitleTrial[];

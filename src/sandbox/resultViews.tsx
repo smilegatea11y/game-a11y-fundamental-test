@@ -1488,7 +1488,7 @@ function SubtitleView({ data, runCount }: { data: SubtitleResult; runCount: numb
       <Summary
         id="sb-summary"
         title="요약"
-        rows={[['묶음 · 문항 판', `${data.list} · ${data.itemsVersion}`], ...rows, ...envRows(data, runCount)]}
+        rows={[['세트 · 묶음 · 문항 판', `${data.itemSet}세트 · ${data.list} · ${data.itemsVersion}`], ...rows, ...envRows(data, runCount)]}
       />
       <TrialsTable
         headers={['회차', '부분', '문항', '판', '글자 수', '읽은 시간', '답한 시간', '답', '고른 자리 · 정답 자리', '입력']}

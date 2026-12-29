@@ -6,7 +6,7 @@ import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { SUBTITLE_COPY as C, TEST_COMMON_COPY as COMMON } from '../../data/testCopy';
 import { stepProgress } from '../../lib/sessionStore';
 import { useScreenSetup } from '../../lib/useScreenSetup';
-import { TOTAL_ITEMS } from '../../tests/subtitle/config';
+import { setForAttempt, TOTAL_ITEMS } from '../../tests/subtitle/config';
 import type { SubtitleList } from '../../tests/subtitle/config';
 import { createSubtitleRunner } from '../../tests/subtitle/runner';
 import type { AbortCause, SubtitleRunner } from '../../tests/subtitle/runner';
@@ -60,6 +60,18 @@ export function SubtitleTest({
   const latest = useRef({ onComplete, onRunStart });
   latest.current = { onComplete, onRunStart };
 
+  /*
+   * 문항 세트: 본측정을 몇 번째 시작하는지로 고른다 (그만두고 다시 하면 다른 세트).
+   * 본 흐름에서는 저장된 시작 횟수가 새로고침 뒤에도 남는다. 개발용 단독 화면은 그 값을 저장하지
+   * 않으므로 이 화면 안에서 센 횟수를 함께 본다 (본 흐름에서는 저장된 값이 늘 같거나 크다)
+   */
+  const localStarts = useRef(0);
+  const savedStarts = session.draft?.tests.runCounts.subtitle ?? 0;
+  const startsRef = useRef(savedStarts);
+  startsRef.current = Math.max(savedStarts, localStarts.current);
+  /** 연습을 시작할 때 고른 세트. 본측정도 같은 세트로 한다 */
+  const setRef = useRef(setForAttempt(0));
+
   const running = phase === 'practice' || phase === 'main';
 
   useEffect(() => {
@@ -75,11 +87,13 @@ export function SubtitleTest({
     const options = Array.from(optionList.querySelectorAll<HTMLElement>('[data-position]'));
 
     const isPractice = phase === 'practice';
+    if (isPractice) setRef.current = setForAttempt(startsRef.current);
+    const set = setRef.current;
     // 글마다 어느 판을 보여 줄지 — 본측정을 시작할 때마다 새로 정한다
     const list: SubtitleList = Math.random() < 0.5 ? 'A' : 'B';
     const runner = createSubtitleRunner(
       { arena, stage, text, question, options, progress, feedback },
-      isPractice ? 'practice' : { list },
+      isPractice ? { kind: 'practice', set } : { kind: 'main', set, list },
       {
         progress: (part, done, total) => C.run.progress(C.run.labels[part], done, total),
         intro: (part) => C.arena.intro[part],
@@ -94,11 +108,12 @@ export function SubtitleTest({
         },
         onFinish: (result) => {
           if (isPractice) {
+            localStarts.current += 1;
             latest.current.onRunStart();
             setPhase('main');
             return;
           }
-          latest.current.onComplete(buildSubtitleResult(list, result.trials, result.frameIntervalMs));
+          latest.current.onComplete(buildSubtitleResult(set.id, list, result.trials, result.frameIntervalMs));
         },
       },
     );

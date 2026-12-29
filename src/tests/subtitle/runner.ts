@@ -1,4 +1,4 @@
-import { SUBTITLE_PRACTICE } from '../../data/subtitleItems';
+import type { SubtitleSet } from '../../data/subtitleItems';
 import type { InputKind, SubtitleChoice, SubtitlePart, SubtitleTrial } from '../../types/tests';
 import { round1 } from '../stats';
 import { createFrameSampler, eventTime } from '../timing';
@@ -58,35 +58,37 @@ type Block = { part: SubtitlePart | 'practice'; specs: SubtitleTrialSpec[] };
 const NAV_MOUSE_BUTTONS = new Set([3, 4]);
 
 /** 연습도 정답 자리를 섞는다 — 늘 1번이면 "1번이 정답"으로 익힐 수 있다 */
-const practiceSpec = (): SubtitleTrialSpec => {
-  const options = shuffle([SUBTITLE_PRACTICE.correct, ...SUBTITLE_PRACTICE.wrong], Math.random);
+const practiceSpec = (set: SubtitleSet): SubtitleTrialSpec => {
+  const p = set.practice;
+  const options = shuffle([p.correct, ...p.wrong], Math.random);
   return {
     item: {
-      id: 'practice',
+      id: `${set.id}-practice`,
       part: 'words',
-      plain: SUBTITLE_PRACTICE.text,
-      hard: SUBTITLE_PRACTICE.text,
-      question: SUBTITLE_PRACTICE.question,
-      correct: SUBTITLE_PRACTICE.correct,
-      wrong: SUBTITLE_PRACTICE.wrong,
+      plain: p.text,
+      hard: p.text,
+      question: p.question,
+      correct: p.correct,
+      wrong: p.wrong,
     },
     version: 'plain',
-    text: SUBTITLE_PRACTICE.text,
+    text: p.text,
     options,
-    correctPosition: 1 + options.indexOf(SUBTITLE_PRACTICE.correct),
+    correctPosition: 1 + options.indexOf(p.correct),
   };
 };
 
 export function createSubtitleRunner(
   el: SubtitleElements,
-  plan: 'practice' | { list: SubtitleList },
+  plan: { kind: 'practice'; set: SubtitleSet } | { kind: 'main'; set: SubtitleSet; list: SubtitleList },
   messages: SubtitleMessages,
   callbacks: { onAbort: (cause: AbortCause) => void; onFinish: (result: SubtitleRunResult) => void },
 ): SubtitleRunner {
-  const isPractice = plan === 'practice';
-  const blocks: Block[] = isPractice
-    ? [{ part: 'practice', specs: [practiceSpec()] }]
-    : PART_ORDER.map((part) => ({ part, specs: makePart(part, plan.list) }));
+  const isPractice = plan.kind === 'practice';
+  const blocks: Block[] =
+    plan.kind === 'practice'
+      ? [{ part: 'practice', specs: [practiceSpec(plan.set)] }]
+      : PART_ORDER.map((part) => ({ part, specs: makePart(plan.set, part, plan.list) }));
   const trials: SubtitleTrial[] = [];
   const frames = createFrameSampler();
 

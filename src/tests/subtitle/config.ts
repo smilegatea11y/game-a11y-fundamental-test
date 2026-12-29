@@ -1,5 +1,5 @@
-import { SUBTITLE_ITEMS } from '../../data/subtitleItems';
-import type { SubtitleItem } from '../../data/subtitleItems';
+import { SUBTITLE_SETS } from '../../data/subtitleItems';
+import type { SubtitleItem, SubtitleSet } from '../../data/subtitleItems';
 import type { SubtitlePart, SubtitleVersion } from '../../types/tests';
 
 /**
@@ -25,7 +25,8 @@ import type { SubtitlePart, SubtitleVersion } from '../../types/tests';
  *  - 부분마다 8문항 (쉬운 판 4 · 어려운 판 4), 연습 1문항, 질문 하나에 선택지 3 + 잘 모르겠어요
  *  - 글은 "다 읽었어요" 뒤 사라진다 (게임 자막처럼, 2026-12-29 결정). 제한 시간 없음
  *  - 글 크기 28px 고정, 글 상자 폭 640px (stimulus.css .sub-text)
- *  - 문항 글 자체는 사내 검토 전 초안 (data/subtitleItems.ts)
+ *  - 문항 글 자체는 사내 검토 전 초안 (data/subtitleItems.ts). 같은 수준 세 세트를 본측정 시작
+ *    차례로 돌려 쓴다 — 그만두고 다시 할 때 같은 글을 또 읽지 않게 (setForAttempt)
  *
  *  바꾸면 SUBTITLE_PROTOCOL 을 올린다. 문항 글만 바꾸면 SUBTITLE_ITEMS_VERSION 을 올린다.
  * ─────────────────────────────────────────────────────────────────────────────
@@ -49,8 +50,8 @@ export type SubtitleList = 'A' | 'B';
  * 묶음 A 는 부분마다 홀수 번째 글을 어려운 판으로, B 는 짝수 번째 글을 어려운 판으로 보여 준다.
  * 두 묶음을 합치면 모든 글이 두 판으로 한 번씩 나온다 (참여자 사이에서 균형).
  */
-export function versionOf(item: SubtitleItem, list: SubtitleList): SubtitleVersion {
-  const inPart = SUBTITLE_ITEMS.filter((i) => i.part === item.part);
+export function versionOf(set: SubtitleSet, item: SubtitleItem, list: SubtitleList): SubtitleVersion {
+  const inPart = set.items.filter((i) => i.part === item.part);
   const odd = inPart.indexOf(item) % 2 === 0; // 0부터 세므로 0·2·4… 가 홀수 번째
   return (list === 'A') === odd ? 'hard' : 'plain';
 }
@@ -74,12 +75,17 @@ export const shuffle = <T,>(values: readonly T[], random: () => number): T[] => 
 };
 
 /** 부분 하나의 회차 목록. 글 순서와 선택지 순서를 섞는다 */
-export function makePart(part: SubtitlePart, list: SubtitleList, random: () => number = Math.random): SubtitleTrialSpec[] {
+export function makePart(
+  set: SubtitleSet,
+  part: SubtitlePart,
+  list: SubtitleList,
+  random: () => number = Math.random,
+): SubtitleTrialSpec[] {
   return shuffle(
-    SUBTITLE_ITEMS.filter((i) => i.part === part),
+    set.items.filter((i) => i.part === part),
     random,
   ).map((item) => {
-    const version = versionOf(item, list);
+    const version = versionOf(set, item, list);
     const options = shuffle([item.correct, ...item.wrong], random);
     return {
       item,
@@ -91,8 +97,15 @@ export function makePart(part: SubtitlePart, list: SubtitleList, random: () => n
   });
 }
 
-export const itemCountOf = (part: SubtitlePart) => SUBTITLE_ITEMS.filter((i) => i.part === part).length;
-export const TOTAL_ITEMS = SUBTITLE_ITEMS.length;
+/**
+ * 본측정을 몇 번째 시작하는지(이전에 시작한 횟수, 0부터)로 세트를 고른다.
+ * 처음 1세트 → 그만두고 다시 하면 2세트 → 3세트 → 다시 1세트
+ */
+export const setForAttempt = (previousStarts: number): SubtitleSet =>
+  SUBTITLE_SETS[Math.max(0, previousStarts) % SUBTITLE_SETS.length];
+
+/** 세트마다 문항 수가 같다 (data/subtitleItems.ts) */
+export const TOTAL_ITEMS = SUBTITLE_SETS[0].items.length;
 
 /** 띄어쓰기를 뺀 글자 수 */
 export const charCountOf = (text: string) => text.replace(/\s/g, '').length;

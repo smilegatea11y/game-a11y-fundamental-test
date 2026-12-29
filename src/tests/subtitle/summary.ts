@@ -29,6 +29,7 @@ export function summarizeSubtitle(trials: SubtitleTrial[]): SubtitleCell[] {
 }
 
 export function buildSubtitleResult(
+  itemSet: number,
   list: SubtitleList,
   trials: SubtitleTrial[],
   frameIntervalMs: number | null,
@@ -36,6 +37,7 @@ export function buildSubtitleResult(
   return {
     protocol: SUBTITLE_PROTOCOL,
     itemsVersion: SUBTITLE_ITEMS_VERSION,
+    itemSet,
     list,
     trials,
     summary: summarizeSubtitle(trials),
