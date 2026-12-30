@@ -3,14 +3,15 @@ import { AppHeader } from '../components/ui/AppHeader';
 import { SKIP_REASON_OPTIONS } from '../data/testCopy';
 import { useScreenSetup } from '../lib/useScreenSetup';
 import { TEST_COMPONENTS } from '../screens/tests/testComponents';
+import { TestsScreen } from '../screens/tests/TestsScreen';
 import { ViewingSetupScreen } from '../screens/tests/ViewingSetupScreen';
 import { VIEWING_DISTANCE_OPTIONS } from '../data/viewingSetupCopy';
 import type { ViewingSetup } from '../types/viewingSetup';
 import { TEST_DEFINITIONS } from '../tests/registry';
 import type { TestDefinition } from '../tests/registry';
-import type { SkipReason, TestDataMap, TestId } from '../types/tests';
+import type { SkipReason, TestDataMap, TestId, TestsState } from '../types/tests';
 import { CompletedResult } from './resultViews';
-import { sandboxUrl } from './sandbox';
+import { REVIEW_BUILD, sandboxUrl } from './sandbox';
 import { useSandboxSession } from './useSandboxSession';
 import '../screens/consent/consent.css';
 import './sandbox.css';
@@ -36,9 +37,12 @@ type Outcome =
 
 /** 화면 맞추기는 테스트가 아니라 registry 에 없다. 단독 화면에서는 이 id 로 연다 */
 const VIEWING_SETUP_ID = 'viewingSetup';
+/** 모든 테스트를 실제 참여자 흐름(시작 전 화면 → 테스트 → 진행률 화면 …)대로 이어서 */
+const ALL_TESTS_ID = 'all';
 
 export function TestSandbox({ testId }: { testId: string }) {
   if (testId === VIEWING_SETUP_ID) return <SandboxViewingSetup />;
+  if (testId === ALL_TESTS_ID) return <SandboxAllTests />;
   const test = TEST_DEFINITIONS.find((t) => t.id === testId);
   if (!test) return <SandboxIndex unknownId={testId || null} />;
   return <SandboxRunner test={test} />;
@@ -47,7 +51,17 @@ export function TestSandbox({ testId }: { testId: string }) {
 function SandboxBanner() {
   return (
     <p className="sandbox-banner">
-      <strong>개발용 단독 테스트 화면</strong> — 개발 서버에서만 열리고 참여자에게는 보이지 않습니다.
+      {REVIEW_BUILD ? (
+        <>
+          <strong>검토용 빌드</strong> — 배포 전 확인용입니다. 참여자에게 공개되는 사이트에는 들어가지
+          않습니다.
+        </>
+      ) : (
+        <>
+          <strong>개발용 단독 테스트 화면</strong> — 개발 서버에서만 열리고 참여자에게는 보이지
+          않습니다.
+        </>
+      )}{' '}
       입력과 결과는 어디에도 저장되지 않으며 새로고침하면 사라집니다.
     </p>
   );
@@ -66,6 +80,12 @@ function SandboxIndex({ unknownId }: { unknownId: string | null }) {
           <span aria-hidden="true">⚠ </span>"{unknownId}" 테스트를 찾을 수 없습니다. 아래에서 골라 주세요.
         </p>
       )}
+      <p className="sandbox-all">
+        <a className="btn btn--primary sandbox-link-button" href={sandboxUrl(ALL_TESTS_ID)}>
+          모든 테스트 이어서 하기 ({TEST_DEFINITIONS.length}개)
+        </a>
+      </p>
+      <h2 className="section__heading">하나씩 해 보기</h2>
       <ul className="sandbox-list">
         {TEST_DEFINITIONS.map((t) => (
           <li key={t.id}>
@@ -191,6 +211,116 @@ function SandboxResult({
 }
 
 const NO_CONDITIONS = { lightSensitive: false, colorBlueYellow: false };
+
+/**
+ * 모든 테스트를 참여자 흐름 그대로 이어서 한다 — 테스트 시작 전 화면, 시각 테스트 앞 화면 맞추기,
+ * 테스트 사이 진행률 화면까지 실제 TestsScreen 을 쓴다. 장애 정보로 고르지 않고 21개 전부를 낸다.
+ * 다 끝나면 모든 결과를 한 화면에 보여 준다 (개발·검토용이라 결과 수치를 보여 줘도 된다).
+ */
+function SandboxAllTests() {
+  const session = useSandboxSession(NO_CONDITIONS);
+  const [finished, setFinished] = useState(false);
+
+  if (finished && session.draft !== null) {
+    return <SandboxAllResults records={session.draft.tests.records} />;
+  }
+
+  /*
+   * 검토용 임시 건너뛰기 (2026-12-30 요청). 전체를 이어서 확인하다가 고칠 곳이 나온 테스트를
+   * 끝까지 하지 않고 다음으로 넘어간다. 참여자의 "할 수 없어요"와 섞이지 않게 이유를 비워
+   * 두고, 결과 화면에서 "검토 중 건너뜀"으로 보인다. 하던 측정은 화면이 바뀌며 정리된다.
+   */
+  const tests = session.draft?.tests;
+  const current = tests ? (TEST_DEFINITIONS.find((t) => tests.records[t.id] === undefined) ?? null) : null;
+  const skipCurrent = () => {
+    if (!tests || current === null) return;
+    const { [current.id as keyof TestsState['progress']]: _dropped, ...progress } = tests.progress;
+    session.save(
+      {
+        tests: {
+          ...tests,
+          welcomed: true,
+          breakPending: true,
+          progress,
+          records: {
+            ...tests.records,
+            [current.id]: {
+              testId: current.id,
+              status: 'skipped',
+              finishedAt: new Date().toISOString(),
+              runCount: tests.runCounts[current.id] ?? 0,
+            },
+          },
+        },
+      },
+      { type: 'test-skipped', step: 'tests', detail: `${current.shortTitle} 검토 중 건너뜀` },
+    );
+  };
+
+  return (
+    <>
+      <header className="page sandbox-bar">
+        <SandboxBanner />
+        <p className="sandbox-skip">
+          <a href={sandboxUrl('')}>테스트 목록으로</a>
+          {current !== null && (
+            <button type="button" className="btn btn--secondary" onClick={skipCurrent}>
+              다음 테스트로 건너뛰기 <span className="sandbox-skip__now">(지금: {current.shortTitle})</span>
+            </button>
+          )}
+        </p>
+      </header>
+      <TestsScreen
+        session={session}
+        onComplete={() => setFinished(true)}
+        planOverride={TEST_DEFINITIONS}
+        showStepBack={false}
+      />
+    </>
+  );
+}
+
+function SandboxAllResults({
+  records,
+}: {
+  records: NonNullable<ReturnType<typeof useSandboxSession>['draft']>['tests']['records'];
+}) {
+  const headingRef = useScreenSetup('모든 테스트 결과 (검토용)', false);
+  return (
+    <main className="page" id="main">
+      <SandboxBanner />
+      <h1 className="page__title" ref={headingRef} tabIndex={-1}>
+        모든 테스트 결과
+      </h1>
+      {TEST_DEFINITIONS.map((test) => {
+        const record = records[test.id];
+        return (
+          <section className="section" key={test.id} aria-labelledby={`all-result-${test.id}`}>
+            <h2 className="section__heading" id={`all-result-${test.id}`}>
+              {test.shortTitle} <code>{test.id}</code>
+            </h2>
+            {record === undefined ? (
+              <p>기록 없음</p>
+            ) : record.status === 'skipped' ? (
+              <p className="notice">
+                {record.skipReason === undefined
+                  ? '검토 중 건너뜀 (다음 테스트로 건너뛰기 버튼)'
+                  : `건너뜀 — 이유: ${SKIP_REASON_OPTIONS.find((o) => o.value === record.skipReason)?.label}`}
+              </p>
+            ) : (
+              <CompletedResult testId={test.id} data={record.data} runCount={record.runCount} />
+            )}
+          </section>
+        );
+      })}
+      <div className="actions">
+        <a className="btn btn--secondary sandbox-link-button" href={sandboxUrl('')}>
+          테스트 목록으로
+        </a>
+      </div>
+    </main>
+  );
+}
 
 /**
  * 화면 맞추기 단독 화면. 참여자 흐름에서는 시각 테스트 앞에 저절로 나온다 (TestsScreen).

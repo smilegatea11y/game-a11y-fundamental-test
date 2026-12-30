@@ -29,7 +29,7 @@ import './styles/base.css';
 import './styles/a11y.css';
 
 import { App } from './App';
-import { readSandboxParam, SANDBOX_ENABLED } from './sandbox/sandbox';
+import { readSandboxParam, REVIEW_BUILD, SANDBOX_ENABLED } from './sandbox/sandbox';
 
 const container = document.getElementById('root');
 if (!container) {
@@ -40,8 +40,9 @@ if (!container) {
  * 개발용 단독 테스트 화면 (src/sandbox). 개발 서버에서 주소에 ?sandbox 를 붙이면
  * 동의·기본정보 등을 거치지 않고 테스트 하나만 연다. 배포 빌드에서는
  * SANDBOX_ENABLED 가 상수 false 라 이 분기와 동적 import 가 통째로 빠진다.
+ * 검토용 빌드는 참여자 흐름 없이 테스트 목록부터 연다.
  */
-const sandboxParam = SANDBOX_ENABLED ? readSandboxParam() : null;
+const sandboxParam = SANDBOX_ENABLED ? (readSandboxParam() ?? (REVIEW_BUILD ? '' : null)) : null;
 
 if (sandboxParam !== null) {
   void import('./sandbox/TestSandbox').then(({ TestSandbox, SandboxHeader }) => {

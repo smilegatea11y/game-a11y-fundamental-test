@@ -23,3 +23,7 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+
+# 검토용 빌드 (npm run build:review). 결과 수치를 보여 주는 개발용 화면이 들어 있다 —
+# 공개 호스팅에 올리지 않는다
+dist-review/

@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "build:review": "tsc -b && vite build --mode review --outDir dist-review",
+    "preview:review": "vite preview --outDir dist-review --port 4174",
     "typecheck": "tsc -b --noEmit",
     "deploy": "node scripts/deploy-pages.mjs"
   },

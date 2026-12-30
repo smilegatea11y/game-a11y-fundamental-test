@@ -311,3 +311,136 @@ export function TestIntro({
     </form>
   );
 }
+
+/* ── 부분 화면 (공용 틀) ─────────────────────────────────────────────────── */
+
+/**
+ * 여러 부분으로 된 테스트(정밀 조작·청각·보기·글자 보기·색 구분)에서 부분마다 시작 전에 보이는 화면.
+ * 안내 화면(TestIntro)과 같은 모양을 쓴다 — 이렇게 하세요 면, 고정 영역, 큰 시작 버튼 하나.
+ *
+ *   위     부분 진행 칸(끝낸 부분 ✓, 지금 부분 굵은 테두리) + 제목("1 / 3 · 작은 표적 클릭") + 횟수 알약
+ *   가운데 "이렇게 하세요" 면
+ *   아래   고정 영역: Esc 안내 · (시각) 자세 유지 · 연습 안내 · 시작 버튼 · 이 테스트는 할 수 없어요
+ */
+export interface PartCardProps {
+  idPrefix: string;
+  /** 지금 부분 (1부터) */
+  index: number;
+  total: number;
+  /** 제목. 테스트마다 "1 / 3 · 이름" 꼴 */
+  heading: string;
+  /** 부분 이름 — 시작 버튼 "1 / 3 이름 테스트 시작하기" 에 쓴다 */
+  name: string;
+  headingRef: RefObject<HTMLHeadingElement>;
+  how: string;
+  facts?: readonly string[];
+  /** 이 부분이 연습부터 하는지 */
+  practiceFirst: boolean;
+  /** Esc 가 지금 부분만 그만두는지 (false 면 테스트 처음으로 돌아간다) */
+  partwise: boolean;
+  /** 화면 맞추기를 한 시각 테스트 — 자세 유지 안내 */
+  posture?: boolean;
+  /** 이 부분을 하다 그만두고 돌아왔을 때 */
+  stopped?: 'user' | 'focusLost' | null;
+  stoppedMessage?: string;
+  stopNoticeRef?: RefObject<HTMLDivElement>;
+  /** 시작 버튼 바로 위 (시작을 막는 알림 등) */
+  dockAlert?: ReactNode;
+  onStart: () => void;
+  onSkip: () => void;
+}
+
+export function PartCard({
+  idPrefix,
+  index,
+  total,
+  heading,
+  name,
+  headingRef,
+  how,
+  facts,
+  practiceFirst,
+  partwise,
+  posture = false,
+  stopped = null,
+  stoppedMessage,
+  stopNoticeRef,
+  dockAlert,
+  onStart,
+  onSkip,
+}: PartCardProps) {
+  const keyHeadingId = `${idPrefix}-part-key-heading`;
+  return (
+    <section className="test-run part-card" aria-labelledby={`${idPrefix}-card-heading`}>
+      {stopped !== null && (
+        <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
+          <p className="notice__body">
+            <span aria-hidden="true">■ </span>
+            {stoppedMessage}
+          </p>
+        </div>
+      )}
+
+      {/* 제목이 "1 / 3"을 글로 말하므로 칸은 스크린리더에서 숨긴다 */}
+      <ol className="tests-plan-bar part-steps" aria-hidden="true">
+        {Array.from({ length: total }, (_, i) => {
+          const n = i + 1;
+          const done = n < index;
+          const current = n === index;
+          return (
+            <li
+              key={n}
+              className={`tests-plan-bar__cell${done ? ' is-done' : ''}${current ? ' is-current' : ''}`}
+            >
+              {done ? '✓' : n}
+            </li>
+          );
+        })}
+      </ol>
+
+      <h2 className="part-card__title" id={`${idPrefix}-card-heading`} ref={headingRef} tabIndex={-1}>
+        {heading}
+      </h2>
+      {facts && facts.length > 0 && (
+        <ul className="test-facts">
+          {facts.map((fact) => (
+            <li key={fact}>{fact}</li>
+          ))}
+        </ul>
+      )}
+
+      <section className="test-key" aria-labelledby={keyHeadingId}>
+        <h3 className="test-key__label" id={keyHeadingId}>
+          {C.intro.keyLabel}
+        </h3>
+        <p className="test-key__body">{how}</p>
+      </section>
+
+      <div className="test-dock">
+        <ul className="test-dock__notes">
+          <li>
+            <kbd className="keycap">Esc</kbd> {partwise ? C.stop.partNotice : C.stop.notice}
+          </li>
+          {posture && (
+            <li>
+              <span className="test-dock__icon" aria-hidden="true">
+                ◎
+              </span>{' '}
+              {C.keepPosture}
+            </li>
+          )}
+        </ul>
+        {dockAlert}
+        {practiceFirst && <p className="test-dock__practice">{C.part.practiceFirst}</p>}
+        <button type="button" className="btn btn--primary test-dock__start" onClick={onStart}>
+          {C.part.start(index, total, name)}
+        </button>
+        <div className="test-dock__skip">
+          <button type="button" className="btn btn--secondary btn--compact" onClick={onSkip}>
+            {C.part.skip}
+          </button>
+        </div>
+      </div>
+    </section>
+  );
+}

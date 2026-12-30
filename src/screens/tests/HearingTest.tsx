@@ -69,7 +69,7 @@ import type {
 } from '../../types/tests';
 import { AudioPreviewToggle, AudioSetupPanel, validateAudioSetup } from './AudioSetupPanel';
 import type { AudioSetupDraft } from './AudioSetupPanel';
-import { SkipPanel, TestIntro } from './common';
+import { PartCard, SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -605,30 +605,24 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
       )}
 
       {phase === 'card' && currentPart !== null && (
-        <section className="test-run hearing-card" aria-labelledby={`${ID}-card-heading`}>
-          {stopped !== null && (
-            <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
-              <p className="notice__body">
-                <span aria-hidden="true">■ </span>
-                {stopped === 'user' ? C.part.stoppedByUser : C.part.stoppedByFocusLost}
-              </p>
-            </div>
-          )}
-          <h2 className="section__heading" id={`${ID}-card-heading`} ref={cardHeadingRef} tabIndex={-1}>
-            {C.part.heading(partIndex, PLAN.length, C.parts[currentPart].name)}
-          </h2>
-          <p className="test-lead">{C.parts[currentPart].how}</p>
-          <p className="test-counts">{PART_COUNTS[currentPart]}</p>
-          {noAudioNotice}
-          <div className="actions">
-            <button type="button" className="btn btn--primary" onClick={handleStartPart}>
-              {C.part.start}
-            </button>
-            <button type="button" className="btn btn--secondary" onClick={handleSkipPart}>
-              {C.part.skip}
-            </button>
-          </div>
-        </section>
+        <PartCard
+          idPrefix={ID}
+          index={partIndex}
+          total={PLAN.length}
+          name={C.parts[currentPart].name}
+          heading={C.part.heading(partIndex, PLAN.length, C.parts[currentPart].name)}
+          headingRef={cardHeadingRef}
+          how={C.parts[currentPart].how}
+          facts={[PART_COUNTS[currentPart]]}
+          practiceFirst={currentPart !== 'quietTone'}
+          partwise
+          stopped={stopped}
+          stoppedMessage={stopped === 'user' ? C.part.stoppedByUser : C.part.stoppedByFocusLost}
+          stopNoticeRef={stopNoticeRef}
+          dockAlert={noAudioNotice}
+          onStart={handleStartPart}
+          onSkip={handleSkipPart}
+        />
       )}
 
       {running && currentPart !== null && (

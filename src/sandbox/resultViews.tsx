@@ -1408,13 +1408,13 @@ function PrecisionView({ data, runCount }: { data: PrecisionResult; runCount: nu
 
   const trialRows: ReactNode[][] = [
     ...(click.status === 'completed'
-      ? click.trials.map((t) => ['1부', t.index, `${t.sizePx}px`, t.outcome === 'success' ? '성공' : '시간 초과', ms(t.timeMs), t.presses, `${t.misses} · ${t.slips}`, '-'])
+      ? click.trials.map((t) => ['1부', t.index, `${t.sizePx}px · 거리 ${t.distancePx}px`, t.outcome === 'success' ? '성공' : '시간 초과', ms(t.timeMs), t.presses, `${t.misses} · ${t.slips}`, '-'])
       : []),
     ...(double.status === 'completed'
       ? double.trials.map((t) => [
           '2부',
           t.index,
-          `${t.sizePx}px`,
+          `${t.sizePx}px · 거리 ${t.distancePx}px`,
           t.outcome === 'success' ? '성공' : '시간 초과',
           ms(t.timeMs),
           t.presses,

@@ -11,7 +11,7 @@ import type { ComboInput, ComboKind } from '../../types/tests';
  * Ctrl·Alt 는 쓰지 않는다. Ctrl+W(탭 닫기)·Ctrl+숫자(탭 이동)·Alt(메뉴) 같은 브라우저
  * 단축키는 웹페이지가 막을 수 없어, 측정 중 탭이 닫히거나 넘어갈 수 있다.
  */
-export const KEY_COMBO_PROTOCOL = 'kc-v1';
+export const KEY_COMBO_PROTOCOL = 'kc-v2';
 
 export type ComboPart = 'hold' | 'sequence';
 
@@ -26,36 +26,40 @@ export interface ComboItem {
 }
 
 /**
- * 1부 조합 12종. 본측정에서 각 1회 — 같은 조합을 되풀이하지 않고, PC 게임에서 실제로
- * 많이 쓰는 조합으로 고른다. 종류(kind)마다 3개씩이라 종류별 비교는 그대로 된다.
- * 이동(W·A)을 누른 채 다른 행동을 하는 것이 게임 조합의 대부분이라 W 가 자주 들어간다.
+ * 1부 조합 12종. 본측정에서 각 1회 — 같은 조합을 되풀이하지 않는다. 종류(kind)마다 3개씩.
+ *
+ * 무엇을 보나 (kc-v2, 2026-12-30): 게임은 키를 바꿔 쓸(리매핑) 수 있으므로 "어느 게임의
+ * 어느 조합"이 아니라 **키보드의 여러 위치를 한 손으로 함께 누를 수 있는지**(가까운 2키·3키)와
+ * **크게 벌리거나 두 손을 함께 쓸 수 있는지**(먼 2키·키+클릭)를 본다.
+ * 그래서 한 종류 안의 세 조합은 서로 다른 줄·손가락을 쓰게 고르고, 특정 키(예: W)에
+ * 몰리지 않게 한다. (kc-v1 은 이동 키 W 를 누른 채 하는 게임 조합 위주라 12개 중 9개에 W 가 있었다)
  */
 const HOLD_ITEMS: readonly ComboItem[] = [
-  // 가까운 2키 — 왼손이 이동 자세 그대로 누른다
-  { kind: 'near2', target: ['Shift', 'KeyW'] }, // 달리기
-  { kind: 'near2', target: ['KeyW', 'Space'] }, // 앞으로 점프
-  { kind: 'near2', target: ['KeyW', 'KeyR'] }, // 이동하며 재장전
-  // 먼 2키 — 이동을 유지한 채 손을 벌려야 한다
-  { kind: 'far2', target: ['KeyW', 'KeyM'] }, // 이동하며 지도 열기
-  { kind: 'far2', target: ['KeyW', 'Digit9'] }, // 이동하며 9번 단축 칸
-  { kind: 'far2', target: ['KeyA', 'KeyK'] }, // 옆으로 이동하며 스킬 창
-  // 3키
-  { kind: 'three', target: ['Shift', 'KeyW', 'Space'] }, // 달리며 점프
-  { kind: 'three', target: ['KeyW', 'KeyA', 'Space'] }, // 대각선 점프
-  { kind: 'three', target: ['Shift', 'KeyW', 'KeyC'] }, // 달리다 미끄러지기(슬라이딩)
-  // 키 + 마우스 왼쪽 버튼
-  { kind: 'keyMouse', target: ['KeyW', 'Mouse0'] }, // 이동하며 사격
-  { kind: 'keyMouse', target: ['Space', 'Mouse0'] }, // 점프하며 사격
-  { kind: 'keyMouse', target: ['Shift', 'Mouse0'] }, // 여러 개 선택·아이템 빠르게 옮기기
+  // 가까운 2키 — 한 손, 줄이 다른 두 손가락
+  { kind: 'near2', target: ['Shift', 'KeyW'] }, // 왼쪽 끝 새끼 + 윗줄
+  { kind: 'near2', target: ['KeyD', 'KeyF'] }, // 가운데 줄 나란한 두 손가락
+  { kind: 'near2', target: ['Space', 'KeyX'] }, // 엄지 + 아랫줄
+  // 먼 2키 — 한 손이면 크게 벌리고, 아니면 두 손으로
+  { kind: 'far2', target: ['KeyZ', 'Digit5'] }, // 아랫줄 끝 ↔ 숫자 줄 가운데 (세로로 벌리기)
+  { kind: 'far2', target: ['KeyS', 'KeyL'] }, // 가운데 줄 왼쪽 ↔ 오른쪽 (가로로 벌리기)
+  { kind: 'far2', target: ['KeyQ', 'KeyM'] }, // 왼쪽 위 ↔ 오른쪽 아래 (대각선)
+  // 3키 — 한 손 세 손가락, 줄마다 하나씩
+  { kind: 'three', target: ['Shift', 'KeyF', 'Space'] }, // 새끼 · 검지 · 엄지
+  { kind: 'three', target: ['KeyQ', 'KeyE', 'KeyR'] }, // 윗줄 세 손가락
+  { kind: 'three', target: ['KeyZ', 'KeyX', 'KeyC'] }, // 아랫줄 세 손가락
+  // 키 + 마우스 왼쪽 버튼 — 두 손 협응, 키 위치를 달리한다
+  { kind: 'keyMouse', target: ['KeyR', 'Mouse0'] }, // 윗줄
+  { kind: 'keyMouse', target: ['Space', 'Mouse0'] }, // 엄지
+  { kind: 'keyMouse', target: ['Shift', 'Mouse0'] }, // 왼쪽 끝 새끼
 ];
 
 /**
  * 2부 순서 4종. 본측정에서 각 1회. 가까운 것과 먼 것의 차이가 "거리 비용"이다.
- * 가까운 것은 스킬 연속 사용, 먼 것은 왼손이 줄을 넘나들며 뻗는 순서다.
+ * 가까운 것은 붙은 세 키를 차례로, 먼 것은 줄을 넘나들며 뻗는 순서다.
  */
 const SEQUENCE_ITEMS: readonly ComboItem[] = [
-  { kind: 'seqNear', target: ['KeyQ', 'KeyW', 'KeyE'] }, // 스킬 Q·W·E 연속
-  { kind: 'seqNear', target: ['Digit1', 'Digit2', 'Digit3'] }, // 단축 칸 1·2·3 연속
+  { kind: 'seqNear', target: ['Digit1', 'Digit2', 'Digit3'] }, // 숫자 줄 붙은 세 키
+  { kind: 'seqNear', target: ['KeyX', 'KeyC', 'KeyV'] }, // 아랫줄 붙은 세 키
   { kind: 'seqFar', target: ['Digit1', 'Digit5', 'Digit9'] }, // 단축 칸을 건너뛰며
   { kind: 'seqFar', target: ['KeyZ', 'KeyT', 'Digit5'] }, // 아랫줄 → 윗줄 → 숫자 줄
 ];

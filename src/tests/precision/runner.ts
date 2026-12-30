@@ -191,11 +191,12 @@ export function createPrecisionRunner(
       slips,
     };
     if (s.kind === 'click') {
-      trials.push({ ...base, sizePx: s.sizePx });
+      trials.push({ ...base, sizePx: s.sizePx, distancePx: s.distancePx });
     } else if (s.kind === 'double') {
       trials.push({
         ...base,
         sizePx: s.sizePx,
+        distancePx: s.distancePx,
         slow,
         moved,
         intervalMs: extra.intervalMs === undefined ? null : round1(extra.intervalMs),

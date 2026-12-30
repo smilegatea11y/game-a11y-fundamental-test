@@ -9,7 +9,7 @@ import { createPrecisionRunner } from '../../tests/precision/runner';
 import type { AbortCause, PrecisionRunner } from '../../tests/precision/runner';
 import { buildPrecisionResult, setPart } from '../../tests/precision/summary';
 import type { PrecisionCollected } from '../../tests/precision/summary';
-import { isLightSensitive, SkipPanel, TestIntro } from './common';
+import { isLightSensitive, PartCard, SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -17,7 +17,7 @@ import './tests.css';
 /**
  * intro — 안내 + 테스트 전체 건너뛰기
  * skip  — 건너뛰기 이유
- * card  — 부분 시작 전 화면 (연습 시작 / 이 부분은 할 수 없어요)
+ * card  — 부분 시작 전 화면 (시작 버튼 / 이 테스트는 할 수 없어요)
  * run   — 그 부분의 연습 2회 → 본측정. 블록마다 반응 영역 가운데 "시작" 버튼으로 시작
  */
 type Phase = 'intro' | 'skip' | 'card' | 'run';
@@ -36,7 +36,7 @@ const emptyCollected = (): PrecisionCollected => ({ click: [], double: [], drag:
  * 정밀 조작 테스트 (M5, SYSTEM_SPEC 4-17). 조준 클릭(PointingTest)을 틀로 했다.
  *
  * 화면 흐름: 안내 → [부분 화면 → 연습 → 본측정] × 3 → 다음 테스트
- *            부분 화면에서 "이 부분은 할 수 없어요" → 그 부분만 건너뜀으로 남기고 다음 부분
+ *            부분 화면에서 "이 테스트는 할 수 없어요" → 그 부분만 건너뜀으로 남기고 다음 부분
  *            측정 중 Esc·그만두기·창 전환 → 안내로 돌아가 1부부터 다시
  *
  * 부분 결과는 이 화면의 메모리에만 모았다가 마지막에 한 번 저장한다. 3분 남짓이라 중간에서
@@ -218,20 +218,20 @@ export function PrecisionTest({
       )}
 
       {phase === 'card' && (
-        <section className="test-run hearing-card" aria-labelledby={`${ID}-part-heading`}>
-          <h2 className="section__heading" id={`${ID}-part-heading`} ref={cardHeadingRef} tabIndex={-1}>
-            {C.part.heading(partIndex + 1, PART_ORDER.length, C.parts[part].name)}
-          </h2>
-          <p className="test-lead">{C.parts[part].how}</p>
-          <div className="actions">
-            <button type="button" className="btn btn--primary" onClick={() => setPhase('run')}>
-              {C.part.start}
-            </button>
-            <button type="button" className="btn btn--secondary" onClick={handleSkipPart}>
-              {C.part.skip}
-            </button>
-          </div>
-        </section>
+        <PartCard
+          idPrefix={ID}
+          index={partIndex + 1}
+          total={PART_ORDER.length}
+          name={C.parts[part].name}
+          heading={C.part.heading(partIndex + 1, PART_ORDER.length, C.parts[part].name)}
+          headingRef={cardHeadingRef}
+          how={C.parts[part].how}
+          facts={C.part.facts(COUNTS[part].practice, COUNTS[part].main)}
+          practiceFirst
+          partwise={false}
+          onStart={() => setPhase('run')}
+          onSkip={handleSkipPart}
+        />
       )}
 
       {running && (

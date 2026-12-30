@@ -37,7 +37,7 @@ import type {
   ReactionTrial,
   SkipReason,
 } from '../../types/tests';
-import { isLightSensitive, SkipPanel, TestIntro } from './common';
+import { isLightSensitive, PartCard, SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -415,29 +415,24 @@ export function ColorTest({ session, position, onComplete, onSkip, showStepBack 
       )}
 
       {phase === 'card' && currentPart !== null && (
-        <section className="test-run hearing-card" aria-labelledby={`${ID}-card-heading`}>
-          {stopped !== null && (
-            <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
-              <p className="notice__body">
-                <span aria-hidden="true">■ </span>
-                {stopped === 'user' ? C.part.stoppedByUser : C.part.stoppedByFocusLost}
-              </p>
-            </div>
-          )}
-          <h2 className="section__heading" id={`${ID}-card-heading`} ref={cardHeadingRef} tabIndex={-1}>
-            {C.part.heading(partIndex, plan.length, C.parts[currentPart].name)}
-          </h2>
-          <p className="test-lead">{C.parts[currentPart].how}</p>
-          <p className="test-counts">{C.counts(PLANS[currentPart].practice.length, PLANS[currentPart].main.length)}</p>
-          <div className="actions">
-            <button type="button" className="btn btn--primary" onClick={handleStartPart}>
-              {hasPractice ? C.part.start.practice : C.part.start.main}
-            </button>
-            <button type="button" className="btn btn--secondary" onClick={handleSkipPart}>
-              {C.part.skip}
-            </button>
-          </div>
-        </section>
+        <PartCard
+          idPrefix={ID}
+          index={partIndex}
+          total={plan.length}
+          name={C.parts[currentPart].name}
+          heading={C.part.heading(partIndex, plan.length, C.parts[currentPart].name)}
+          headingRef={cardHeadingRef}
+          how={C.parts[currentPart].how}
+          facts={[C.counts(PLANS[currentPart].practice.length, PLANS[currentPart].main.length)]}
+          practiceFirst={hasPractice}
+          partwise={plan.length > 1}
+          posture
+          stopped={stopped}
+          stoppedMessage={stopped === 'user' ? C.part.stoppedByUser : C.part.stoppedByFocusLost}
+          stopNoticeRef={stopNoticeRef}
+          onStart={handleStartPart}
+          onSkip={handleSkipPart}
+        />
       )}
 
       {running && currentPart !== null && (

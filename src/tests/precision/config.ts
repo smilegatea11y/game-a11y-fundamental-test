@@ -22,10 +22,15 @@ import type { PrecisionDirection, PrecisionPartId } from '../../types/tests';
  *  - 끌기를 할 수 없는 참여자(아이트래커)는 끌기 과제를 건너뛰었다
  *
  *  원문과 다른 점 — 우리가 정한 값 ⚠️ 문헌에서 가져온 수치가 아니다
- *  - 1부 작은 표적: 원문 크기 중 작은 셋(25·15·10px)만, 거리 하나(약 256px), 9방향.
- *    크기마다 9회 (원 위 9자리를 한 바퀴)
+ *  - 1부 작은 표적: 원문 크기 중 작은 셋(25·15·10px)만, 크기마다 9회.
+ *    표적은 영역 곳곳에 흩어져 나온다 — 원문처럼 거리와 방향을 섞는다. 거리 80~320px
+ *    (30px 간격 9가지, 크기마다 같은 9가지), 16방향. 원문의 거리 25~675px 는 영역(640×420)에
+ *    다 들어가지 않아 줄였다
+ *    prc-v1 은 원 위 9자리를 맞은편으로 건너뛰는 배치였다. 조준 클릭(C3)과 같은 모양이라
+ *    같은 테스트를 다시 하는 것처럼 보였고, 다음 자리를 예측할 수 있었다 (2026-12-30 바꿈)
  *  - 2부: 원문은 여러 번 클릭의 "속도"를 쟀지만, 게임에서 흔한 더블클릭의 성공 여부로 바꿨다.
- *    크기 60·25·10px (원문 범위의 양 끝과 가운데), 크기마다 4회.
+ *    크기 60·25·10px (원문 범위의 양 끝과 가운데), 크기마다 4회. 위치는 1부처럼 흩어진다
+ *    (거리 100·170·240·310px, 크기마다 같은 네 가지).
  *    두 누름 사이 0.5초 안이면 더블클릭으로 친다 (윈도우 기본값. 참여자 기기 설정은 읽을 수
  *    없어 고정한다 — 간격 자체를 함께 남긴다)
  *  - 3부: 원문은 한 줄로만 움직였지만 게임 인벤토리처럼 자유롭게 끌어 칸에 놓는다 (2026-12-29
@@ -35,16 +40,21 @@ import type { PrecisionDirection, PrecisionPartId } from '../../types/tests';
  *    거리는 100·300 이 2회씩)
  *  - 회차마다 성공할 때까지 다시 한다 (원문과 같다). 단 10초 안에 성공하지 못하면 넘어간다
  *    (조준 클릭과 같은 값 — 헤드 마우스·아이트래커 사용자가 멈춰 버리지 않게)
- *  - 부분마다 연습 2회. 부분마다 "이 부분은 할 수 없어요"로 건너뛸 수 있다 (원문처럼)
+ *  - 부분마다 연습 2회. 부분마다 "이 테스트는 할 수 없어요"로 건너뛸 수 있다 (원문처럼)
+ *  - 흩어진 배치는 **모든 참여자에게 같다** (아래 표). 참여자에게는 무작위로 보이지만 사람마다
+ *    따로 뽑으면 누구는 가까운 표적만, 누구는 먼 표적만 받아 결과를 견줄 수 없다. 표는 고정
+ *    씨앗 난수로 한 번 만들어 옮겨 적었다 — 같은 방향·바로 되돌아가는 방향은 잇달아 쓰지 않고,
+ *    16방향을 고루 쓰고, 영역 가장자리에서 40px 안쪽에만 둔다. 회차마다 앞 표적에서 온
+ *    거리(distancePx)를 함께 남긴다
  *  - 블록 시작은 표적과 다른 동작: 반응 영역 가운데 "시작" 버튼 (Enter·Space 도 된다).
- *    첫 회차는 버튼을 누른 때부터 잰다. 1부 첫 회차만 이동 거리가 다르다 (가운데 → 원 위)
+ *    첫 회차는 버튼을 누른 때부터 재고, 거리는 버튼 가운데에서 잰다
  *  - 크기는 큰 것 → 작은 것 순서로 고정 (조준 클릭과 같은 이유)
  *  - 연습에서만 더블클릭·끌어 놓기 실패 이유를 알려 준다
  *
  *  바꾸면 PRECISION_PROTOCOL 을 올린다.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-export const PRECISION_PROTOCOL = 'prc-v1';
+export const PRECISION_PROTOCOL = 'prc-v2';
 
 export const PART_ORDER: readonly PrecisionPartId[] = ['click', 'double', 'drag'];
 
@@ -64,36 +74,90 @@ export interface Point {
 }
 
 const CENTER: Point = { x: FIELD_W / 2, y: FIELD_H / 2 };
+/**
+ * 시작 버튼 가운데 (영역 좌표). 버튼은 반응 영역(높이 500) 가운데이고 영역은 위에서 68px
+ * 내려와 있다 (stimulus.css .pr-arena · .pr-field). 블록 첫 회차 거리의 출발점
+ */
+const START: Point = { x: FIELD_W / 2, y: 250 - 68 };
 
 /* ── 1부 작은 표적 ─────────────────────────────────────────────────────────── */
 
 export const CLICK_SIZES = [25, 15, 10] as const;
-/** 원 위 자리 수. 홀수여야 맞은편으로 건너뛰며 모든 자리를 한 번씩 거친다 */
-const RING_COUNT = 9;
-/** 다음 자리까지 건너뛰는 칸 수 → 0, 4, 8, 3, 7 … 원을 가로지른다 */
-const RING_STEP = 4;
-/** 원 지름 (px). 이동 거리 = 지름 × sin(4/9 × 180°) ≈ 256px */
-const RING_DIAMETER = 260;
 const CLICK_PRACTICE = 2;
 
-const ringPoint = (k: number): Point => {
-  const angle = -Math.PI / 2 + (k * 2 * Math.PI) / RING_COUNT;
-  return { x: CENTER.x + (RING_DIAMETER / 2) * Math.cos(angle), y: CENTER.y + (RING_DIAMETER / 2) * Math.sin(angle) };
-};
-/** j 번째 표적 자리. 0 은 맨 위 */
-const ringAt = (j: number) => ringPoint((j * RING_STEP) % RING_COUNT);
+/*
+ * 표적 자리. 크기 하나(9회)마다 한 줄이고, 줄마다 거리 80·110·…·320px 가 한 번씩 섞여 있다.
+ * 주석은 앞 표적에서 온 거리와 방향 (0° 오른쪽, 90° 아래). 본측정은 한 블록이라 둘째·셋째 줄
+ * 첫 칸은 앞 줄 마지막 표적에서, 첫 줄 첫 칸은 시작 버튼에서 온다.
+ */
+const CLICK_POSITIONS: readonly (readonly Point[])[] = [
+  [
+    { x: 520, y: 182 }, // 200px 0°
+    { x: 463, y: 239 }, // 80px 135°
+    { x: 398, y: 82 }, // 170px 247.5°
+    { x: 108, y: 82 }, // 290px 180°
+    { x: 186, y: 160 }, // 110px 45°
+    { x: 482, y: 282 }, // 320px 22.5°
+    { x: 482, y: 52 }, // 230px 270°
+    { x: 536, y: 181 }, // 140px 67.5°
+    { x: 296, y: 280 }, // 260px 157.5°
+  ],
+  [
+    { x: 91, y: 75 }, // 290px 225°
+    { x: 91, y: 245 }, // 170px 90°
+    { x: 193, y: 203 }, // 110px 337.5°
+    { x: 453, y: 203 }, // 260px 0°
+    { x: 422, y: 277 }, // 80px 112.5°
+    { x: 293, y: 223 }, // 140px 202.5°
+    { x: 456, y: 60 }, // 230px 315°
+    { x: 256, y: 60 }, // 200px 180°
+    { x: 552, y: 182 }, // 320px 22.5°
+  ],
+  [
+    { x: 583, y: 108 }, // 80px 292.5°
+    { x: 481, y: 66 }, // 110px 202.5°
+    { x: 255, y: 292 }, // 320px 135°
+    { x: 495, y: 193 }, // 260px 337.5°
+    { x: 205, y: 193 }, // 290px 180°
+    { x: 128, y: 378 }, // 200px 112.5°
+    { x: 128, y: 148 }, // 230px 270°
+    { x: 227, y: 247 }, // 140px 45°
+    { x: 70, y: 312 }, // 170px 157.5°
+  ],
+];
+const CLICK_PRACTICE_POSITIONS: readonly Point[] = [
+  { x: 70, y: 182 }, // 250px 180°
+  { x: 127, y: 43 }, // 150px 292.5°
+];
 
 /* ── 2부 더블클릭 ──────────────────────────────────────────────────────────── */
 
 export const DOUBLE_SIZES = [60, 25, 10] as const;
-const DOUBLE_PER_SIZE = 4;
 const DOUBLE_PRACTICE = 2;
-/** 네 귀퉁이를 왼쪽 위 → 오른쪽 아래 → 오른쪽 위 → 왼쪽 아래 순서로 돈다 */
-const DOUBLE_POSITIONS: readonly Point[] = [
-  { x: 120, y: 90 },
-  { x: 520, y: 330 },
-  { x: 520, y: 90 },
-  { x: 120, y: 330 },
+/** 1부와 같은 방식. 줄마다 거리 100·170·240·310px 가 한 번씩 */
+const DOUBLE_POSITIONS: readonly (readonly Point[])[] = [
+  [
+    { x: 542, y: 274 }, // 240px 22.5°
+    { x: 542, y: 174 }, // 100px 270°
+    { x: 232, y: 174 }, // 310px 180°
+    { x: 75, y: 109 }, // 170px 202.5°
+  ],
+  [
+    { x: 315, y: 109 }, // 240px 0°
+    { x: 250, y: 266 }, // 170px 112.5°
+    { x: 536, y: 147 }, // 310px 337.5°
+    { x: 574, y: 239 }, // 100px 67.5°
+  ],
+  [
+    { x: 454, y: 119 }, // 170px 225°
+    { x: 284, y: 289 }, // 240px 135°
+    { x: 192, y: 327 }, // 100px 157.5°
+    { x: 411, y: 108 }, // 310px 315°
+  ],
+];
+const DOUBLE_PRACTICE_POSITIONS: readonly Point[] = [
+  { x: 459, y: 239 }, // 150px 22.5°
+  { x: 282, y: 62 }, // 250px 225°
 ];
 
 /* ── 3부 끌어 놓기 ─────────────────────────────────────────────────────────── */
@@ -121,8 +185,8 @@ const DRAG_PRACTICE: readonly (readonly [PrecisionDirection, number])[] = [
 /* ── 블록 ───────────────────────────────────────────────────────────────────── */
 
 export type TrialSpec =
-  | { kind: 'click'; sizePx: number; center: Point }
-  | { kind: 'double'; sizePx: number; center: Point }
+  | { kind: 'click'; sizePx: number; center: Point; distancePx: number }
+  | { kind: 'double'; sizePx: number; center: Point; distancePx: number }
   | {
       kind: 'drag';
       tolerancePx: number;
@@ -150,35 +214,34 @@ const dragSpec = (tolerancePx: number, direction: PrecisionDirection, distancePx
   };
 };
 
+/**
+ * 자리 목록을 회차로. 거리는 앞 자리(첫 회차는 시작 버튼)에서 잰다 — 블록마다 시작 버튼을
+ * 누르고 시작하므로 크기가 바뀌는 줄 사이에서도 앞 표적에서 이어진다 (본측정은 한 블록)
+ */
+const pointTrials = <K extends 'click' | 'double'>(kind: K, rows: readonly { sizePx: number; at: Point }[]) => {
+  let prev = START;
+  return rows.map(({ sizePx, at }) => {
+    const distancePx = Math.round(Math.hypot(at.x - prev.x, at.y - prev.y));
+    prev = at;
+    return { kind, sizePx, center: at, distancePx };
+  });
+};
+
 /** 부분 하나의 블록: 연습 → 본측정 */
 export function blocksOf(part: PrecisionPartId): [PrecisionBlock, PrecisionBlock] {
-  if (part === 'click') {
-    const main = CLICK_SIZES.flatMap((sizePx, s) =>
-      Array.from({ length: RING_COUNT }, (_, i) => ({
-        kind: 'click' as const,
-        sizePx,
-        center: ringAt(s * RING_COUNT + i + 1),
-      })),
+  if (part === 'click' || part === 'double') {
+    const sizes = part === 'click' ? CLICK_SIZES : DOUBLE_SIZES;
+    const rows = part === 'click' ? CLICK_POSITIONS : DOUBLE_POSITIONS;
+    const practiceAt = part === 'click' ? CLICK_PRACTICE_POSITIONS : DOUBLE_PRACTICE_POSITIONS;
+    const count = part === 'click' ? CLICK_PRACTICE : DOUBLE_PRACTICE;
+    const main = pointTrials(
+      part,
+      sizes.flatMap((sizePx, s) => rows[s].map((at) => ({ sizePx, at }))),
     );
-    const practice = Array.from({ length: CLICK_PRACTICE }, (_, i) => ({
-      kind: 'click' as const,
-      sizePx: CLICK_SIZES[0],
-      center: ringAt(i + 1),
-    }));
-    return [
-      { part, practice: true, trials: practice },
-      { part, practice: false, trials: main },
-    ];
-  }
-  if (part === 'double') {
-    const main = DOUBLE_SIZES.flatMap((sizePx) =>
-      DOUBLE_POSITIONS.slice(0, DOUBLE_PER_SIZE).map((center) => ({ kind: 'double' as const, sizePx, center })),
+    const practice = pointTrials(
+      part,
+      practiceAt.slice(0, count).map((at) => ({ sizePx: sizes[0], at })),
     );
-    const practice = DOUBLE_POSITIONS.slice(0, DOUBLE_PRACTICE).map((center) => ({
-      kind: 'double' as const,
-      sizePx: DOUBLE_SIZES[0],
-      center,
-    }));
     return [
       { part, practice: true, trials: practice },
       { part, practice: false, trials: main },

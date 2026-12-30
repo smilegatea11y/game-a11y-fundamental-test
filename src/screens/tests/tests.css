@@ -561,3 +561,38 @@
     color: Canvas;
   }
 }
+
+/* --- 부분 화면 (PartCard) ------------------------------------------------- */
+
+/* 지금 부분: 굵은 테두리 + 굵은 숫자. 끝낸 부분은 채움 + ✓ (tests-plan-bar 와 같다) */
+.part-steps {
+  margin-top: 0;
+}
+
+.part-steps .tests-plan-bar__cell {
+  max-width: 3.5rem;
+  color: var(--color-text-muted);
+}
+
+.part-steps .tests-plan-bar__cell.is-current {
+  border-width: var(--border-width-strong);
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.part-steps .tests-plan-bar__cell.is-done {
+  color: var(--color-bg);
+}
+
+.part-card__title {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.4;
+}
+
+@media (forced-colors: active) {
+  .part-steps .tests-plan-bar__cell.is-current {
+    border-color: Highlight;
+  }
+}

@@ -1233,7 +1233,7 @@
   line-height: 1;
 }
 
-/* ── 정밀 조작 (prc-v1) ───────────────────────────────────────────────────── */
+/* ── 정밀 조작 (prc-v2) ───────────────────────────────────────────────────── */
 
 /*
  * 반응 영역: 조준 클릭과 같은 근검정. 위쪽에 문구 한 줄, 그 아래 표적 영역(640×420).
@@ -1278,12 +1278,18 @@
  * 블록 시작 버튼: 자극이 아니라 셸 버튼(.btn)이다 — 노란 원(표적)과 모양이 달라 시작 클릭을
  * 측정으로 헷갈리지 않는다. 표적 영역 위에 떠 있고 시작하면 hidden 으로 숨긴다.
  */
+/*
+ * 가운데 놓기를 transform 으로 하지 않는다. 버튼은 누르는 동안 .btn:active 가 transform 으로
+ * 살짝 내려앉는데, 그때 가운데 놓기 값이 덮여 버튼이 오른쪽 아래로 튄다 (2026-12-30 실제로 발생).
+ * inset 0 + margin auto + 내용 크기로 가운데에 둔다.
+ */
 .pr-start {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  inset: 0;
   z-index: 1;
-  transform: translate(-50%, -50%);
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
 }
 
 .pr-start[hidden] {
@@ -1375,12 +1381,18 @@
   forced-color-adjust: none;
 }
 
+/*
+ * 가운데 놓기를 transform 으로 하지 않는다. 버튼은 누르는 동안 .btn:active 가 transform 으로
+ * 살짝 내려앉는데, 그때 가운데 놓기 값이 덮여 버튼이 오른쪽 아래로 튄다 (2026-12-30 실제로 발생).
+ * inset 0 + margin auto + 내용 크기로 가운데에 둔다.
+ */
 .trk-start {
   position: absolute;
-  left: 50%;
-  top: 50%;
+  inset: 0;
   z-index: 1;
-  transform: translate(-50%, -50%);
+  width: fit-content;
+  height: fit-content;
+  margin: auto;
 }
 
 .trk-start[hidden] {

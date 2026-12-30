@@ -269,13 +269,13 @@ export interface PointingResult {
 export type ComboInput = string;
 
 /**
- * 1부 (누른 채로 누르기, C4·M3) — 종류마다 게임에서 많이 쓰는 조합 3개 (tests/keyCombo/config.ts)
- *   near2    — 가까운 두 키 (예: Shift+W 달리기)
- *   far2     — 이동을 유지한 채 손을 벌려야 하는 두 키 (예: W+M 이동하며 지도)
- *   three    — 세 키 (예: Shift+W+Space 달리며 점프)
- *   keyMouse — 키 + 마우스 클릭 (예: W+클릭 이동하며 사격)
+ * 1부 (누른 채로 누르기, C4·M3) — 종류마다 위치가 다른 조합 3개 (tests/keyCombo/config.ts)
+ *   near2    — 한 손으로 누르는 가까운 두 키 (예: Shift+W, D+F)
+ *   far2     — 크게 벌리거나 두 손으로 누르는 먼 두 키 (예: S+L, Z+5)
+ *   three    — 한 손 세 키 (예: Q+E+R)
+ *   keyMouse — 키 + 마우스 클릭, 두 손 협응 (예: Space+클릭)
  * 2부 (순서대로 누르기, M6)
- *   seqNear  — 붙어 있는 세 키 (Q→W→E, 1→2→3)
+ *   seqNear  — 붙어 있는 세 키 (1→2→3, X→C→V)
  *   seqFar   — 떨어진 세 키 (1→5→9, Z→T→5)
  */
 export type ComboKind = 'near2' | 'far2' | 'three' | 'keyMouse' | 'seqNear' | 'seqFar';
@@ -1653,11 +1653,15 @@ interface PrecisionTrialBase {
 export interface PrecisionClickTrial extends PrecisionTrialBase {
   /** 표적 지름 (px) */
   sizePx: number;
+  /** 앞 표적(블록 첫 회차는 시작 버튼) 가운데에서 이 표적 가운데까지 거리 (px). prc-v2 부터 */
+  distancePx: number;
 }
 
 export interface PrecisionDoubleTrial extends PrecisionTrialBase {
   /** 표적 지름 (px) */
   sizePx: number;
+  /** 앞 표적(블록 첫 회차는 시작 버튼) 가운데에서 이 표적 가운데까지 거리 (px). prc-v2 부터 */
+  distancePx: number;
   /** 두 번째 누름이 0.5초 안에 오지 않은 횟수 */
   slow: number;
   /** 두 번째 누름이 표적 밖이었던 횟수 — 두 번 누르는 사이 커서가 움직였다 */
@@ -1713,7 +1717,7 @@ export interface PrecisionDragSizeSummary extends PrecisionSizeSummary {
   medianDragMs: number | null;
 }
 
-/** 부분마다 했는지(completed) 참여자가 "이 부분은 할 수 없어요"로 건너뛰었는지(skipped) */
+/** 부분마다 했는지(completed) 참여자가 "이 테스트는 할 수 없어요"로 건너뛰었는지(skipped) */
 export type PrecisionPartRecord<T, S> = { status: 'completed'; trials: T[]; bySize: S[] } | { status: 'skipped' };
 
 export interface PrecisionResult {

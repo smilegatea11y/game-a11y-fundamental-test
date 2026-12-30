@@ -8,8 +8,16 @@
  *
  * 주소: http://localhost:5173/?sandbox            — 테스트 목록
  *       http://localhost:5173/?sandbox=reactionTime — 반응속도만
+ *       http://localhost:5173/?sandbox=all          — 모든 테스트를 실제 흐름대로 이어서
+ *
+ * ── 검토용 빌드 (npm run build:review → dist-review/) ──────────────────────────
+ * 배포 전에 정보 입력 없이 모든 테스트를 해 보기 위한 빌드다. `--mode review` 로 만들면
+ * MODE 가 'review' 라 이 화면이 열리고, 주소에 ?sandbox 가 없어도 목록부터 보인다.
+ * 배포 빌드(npm run build · npm run deploy)는 MODE 가 'production' 이라 상수 false 가 되어
+ * 여전히 통째로 빠진다. dist-review/ 는 .gitignore 에 있다 — 공개 호스팅에 올리지 않는다.
  */
-export const SANDBOX_ENABLED = import.meta.env.DEV;
+export const REVIEW_BUILD = import.meta.env.MODE === 'review';
+export const SANDBOX_ENABLED = import.meta.env.DEV || REVIEW_BUILD;
 
 const PARAM = 'sandbox';
 

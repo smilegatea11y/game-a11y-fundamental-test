@@ -27,6 +27,17 @@ export const TEST_COMMON_COPY = {
   /** 시작 버튼 바로 위 한 줄 */
   practiceFirst: '시작하면 짧은 연습부터 하고, 이어서 바로 본 테스트로 넘어갑니다.',
 
+  /** 여러 부분으로 된 테스트의 부분 화면 (PartCard) */
+  part: {
+    /**
+     * 몇 번째 무엇을 시작하는지 버튼에 바로 쓴다 ("이 부분 시작하기"는 덜 직관적이었다, 2026-12-30).
+     * 빗금 앞뒤를 띄운다 — 붙여 쓴 "3/3" 은 화면 낭독기가 날짜(3월 3일)로 읽을 수 있다
+     */
+    start: (index: number, total: number, name: string) => `${index} / ${total} ${name} 테스트 시작하기`,
+    skip: '이 테스트는 할 수 없어요',
+    practiceFirst: '시작하면 짧은 연습부터 하고, 이어서 바로 측정합니다.',
+  },
+
   /** 시각 테스트 안내 화면의 고정 영역 (화면 맞추기를 한 뒤) */
   keepPosture: '화면 맞추기 때의 자세와 거리를 유지해 주세요.',
   skipOpen: '이 테스트를 할 수 없어요',
@@ -439,19 +450,18 @@ export const PRECISION_COPY = {
   /** 부분마다 시작 전 화면 */
   part: {
     heading: (index: number, total: number, name: string) => `${index} / ${total} · ${name}`,
-    start: '연습 시작',
-    skip: '이 부분은 할 수 없어요',
+    facts: (practice: number, main: number) => [`연습 ${practice}번`, `${main}번`],
   },
 
   parts: {
     click: {
       name: '작은 표적 클릭',
-      how: '노란 원을 클릭하세요. 원이 점점 작아집니다. 버튼을 누르고 떼는 동안 커서가 원 안에 있어야 합니다.',
+      how: '노란 원을 클릭하세요. 원은 매번 다른 자리에 나오고 점점 작아집니다. 버튼을 누르고 떼는 동안 커서가 원 안에 있어야 합니다.',
       method: '노란 원을 클릭',
     },
     double: {
       name: '더블클릭',
-      how: '노란 원을 더블클릭하세요. 두 번을 0.5초 안에, 커서를 원 안에 둔 채 누르세요. 원이 점점 작아집니다.',
+      how: '노란 원을 더블클릭하세요. 두 번을 0.5초 안에, 커서를 원 안에 둔 채 누르세요. 원은 매번 다른 자리에 나오고 점점 작아집니다.',
       method: '노란 원을 더블클릭',
     },
     drag: {
@@ -707,8 +717,6 @@ export const SEEING_COPY = {
 
   part: {
     heading: (index: number, total: number, name: string) => `${index} / ${total} · ${name}`,
-    start: '연습 시작',
-    skip: '이 부분 건너뛰기',
     stoppedByUser: '이 부분을 그만두었습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 연습부터 다시 시작해 주세요.',
     stoppedByFocusLost:
       '다른 창이나 탭으로 이동해서 멈췄습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 연습부터 다시 시작해 주세요.',
@@ -765,8 +773,6 @@ export const TEXT_COPY = {
 
   part: {
     heading: (index: number, total: number, name: string) => `${index} / ${total} · ${name}`,
-    start: '시작',
-    skip: '이 부분 건너뛰기',
     stoppedByUser: '이 부분을 그만두었습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 처음부터 다시 시작해 주세요.',
     stoppedByFocusLost:
       '다른 창이나 탭으로 이동해서 멈췄습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 처음부터 다시 시작해 주세요.',
@@ -783,7 +789,7 @@ export const TEXT_COPY = {
     },
     style: {
       name: '표시 방식 고르기',
-      how: '게임 장면 위에 같은 문장을 두 가지 방식으로 나란히 보여 드립니다. 더 잘 읽히는 쪽을 고르세요. 차이가 없으면 "비슷해요"를 고르세요. 글자 크기는 회차마다 바뀝니다.',
+      how: '여러 색이 섞인 바탕 위에 같은 문장을 두 가지 방식으로 나란히 보여 드립니다. 더 잘 읽히는 쪽을 고르세요. 차이가 없으면 "비슷해요"를 고르세요. 글자 크기는 회차마다 바뀝니다.',
     },
   },
   counts: (rounds: number) => `${rounds}번 맞춥니다`,
@@ -800,7 +806,7 @@ export const TEXT_COPY = {
       comfortable: '이번엔 한눈에 편하게 읽히는 가장 작은 크기입니다',
       dark: '어두운 바탕입니다',
       light: '바탕이 밝아집니다',
-      scene: '게임 장면 같은 바탕입니다',
+      scene: '이번엔 여러 색이 섞인 바탕 위 글자입니다',
     },
     progress: (done: number, total: number) => `${done} / ${total}`,
     slider: { size: '글자 크기', contrast: '글자 진하기' },
@@ -844,8 +850,6 @@ export const COLOR_COPY = {
 
   part: {
     heading: (index: number, total: number, name: string) => `${index} / ${total} · ${name}`,
-    start: { practice: '연습 시작', main: '시작' },
-    skip: '이 부분 건너뛰기',
     stoppedByUser: '이 부분을 그만두었습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 처음부터 다시 시작해 주세요.',
     stoppedByFocusLost:
       '다른 창이나 탭으로 이동해서 멈췄습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 처음부터 다시 시작해 주세요.',
@@ -909,7 +913,7 @@ export const KEY_COMBO_COPY = {
     /** 부마다 누르는 방법. "이렇게 하세요"에 순서대로 보인다 */
     steps: [
       '1부: "Shift + W"처럼 나오면 두 키를 함께 누르세요. "클릭"은 마우스 왼쪽 버튼입니다.',
-      '2부: "Q → W → E"처럼 나오면 왼쪽부터 차례로 누르세요.',
+      '2부: "1 → 2 → 3"처럼 나오면 왼쪽부터 차례로 누르세요.',
     ],
     /** 한 손 사용·고정 키 사용자를 위한 안내 */
     notes: ['Shift 는 왼쪽·오른쪽 어느 쪽이든 됩니다. 고정 키(Sticky Keys)를 켜 둔 채로 해도 됩니다.'],
@@ -1067,8 +1071,6 @@ export const HEARING_COPY = {
   /** 부분 사이 안내 카드. 측정 영역 자리에 뜬다 */
   part: {
     heading: (index: number, total: number, name: string) => `${index} / ${total} · ${name}`,
-    start: '연습 시작',
-    skip: '이 부분 건너뛰기',
     stoppedByUser: '이 부분을 그만두었습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 연습부터 다시 시작해 주세요.',
     stoppedByFocusLost:
       '다른 창이나 탭으로 이동해서 멈췄습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 준비되면 연습부터 다시 시작해 주세요.',

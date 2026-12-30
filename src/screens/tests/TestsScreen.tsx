@@ -16,6 +16,13 @@ import './tests.css';
 interface TestsScreenProps {
   session: ReturnType<typeof useSession>;
   onComplete: () => void;
+  /**
+   * 개발·검토용(src/sandbox "모든 테스트 이어서")에서만 넘긴다. 참여자 흐름에서는
+   * 넘기지 않으며 장애 정보로 고른 목록(testPlanFor)을 쓴다.
+   */
+  planOverride?: readonly TestDefinition[];
+  /** "이전 단계로" 버튼. 개발·검토용에서는 되돌아갈 단계가 없어 끈다 */
+  showStepBack?: boolean;
 }
 
 /**
@@ -27,15 +34,23 @@ interface TestsScreenProps {
  * 테스트부터 이어진다. 하던 테스트는 처음부터 다시 한다 — 시간 측정을 중간에서
  * 이어 붙이면 값을 믿을 수 없다.
  */
-export function TestsScreen({ session, onComplete }: TestsScreenProps) {
+export function TestsScreen({
+  session,
+  onComplete,
+  planOverride,
+  showStepBack = true,
+}: TestsScreenProps) {
   const draft = session.draft;
   if (draft === null) return null;
 
-  const plan = testPlanFor(draft);
-  const next = nextPendingTest(draft);
+  const plan = planOverride ?? testPlanFor(draft);
+  const next =
+    planOverride === undefined
+      ? nextPendingTest(draft)
+      : (plan.find((test) => draft.tests.records[test.id] === undefined) ?? null);
 
   if (next === null) {
-    return <AllTestsDone session={session} onComplete={onComplete} />;
+    return <AllTestsDone session={session} onComplete={onComplete} showStepBack={showStepBack} />;
   }
 
   const tests = draft.tests;
@@ -49,6 +64,7 @@ export function TestsScreen({ session, onComplete }: TestsScreenProps) {
       <TestsWelcome
         session={session}
         plan={plan}
+        showStepBack={showStepBack}
         onStart={() =>
           session.save(
             { tests: { ...tests, welcomed: true } },
@@ -136,6 +152,7 @@ export function TestsScreen({ session, onComplete }: TestsScreenProps) {
           key={`viewing-setup-${tests.viewingSetups.length}`}
           session={session}
           reason={last === undefined ? 'first' : 'zoomChanged'}
+          showStepBack={showStepBack}
         />
       );
     }
@@ -151,6 +168,7 @@ export function TestsScreen({ session, onComplete }: TestsScreenProps) {
       onRunStart={handleRunStart(next)}
       onComplete={handleComplete(next)}
       onSkip={handleSkip(next)}
+      showStepBack={showStepBack}
     />
   );
 }
@@ -174,10 +192,11 @@ function PlanBar({ plan, records }: { plan: readonly TestDefinition[]; records: 
 interface TestsWelcomeProps {
   session: ReturnType<typeof useSession>;
   plan: readonly TestDefinition[];
+  showStepBack: boolean;
   onStart: () => void;
 }
 
-function TestsWelcome({ session, plan, onStart }: TestsWelcomeProps) {
+function TestsWelcome({ session, plan, showStepBack, onStart }: TestsWelcomeProps) {
   const headingRef = useScreenSetup(C.welcome.title, true);
   const { current } = stepProgress('tests');
   const tests = session.draft?.tests;
@@ -214,7 +233,7 @@ function TestsWelcome({ session, plan, onStart }: TestsWelcomeProps) {
           {C.welcome.start}
         </button>
       </div>
-      <StepBackButton session={session} to="device" />
+      {showStepBack && <StepBackButton session={session} to="device" />}
     </main>
   );
 }
@@ -263,7 +282,15 @@ function TestsBreak({ session, plan, remaining, next, onContinue }: TestsBreakPr
   );
 }
 
-function AllTestsDone({ session, onComplete }: TestsScreenProps) {
+function AllTestsDone({
+  session,
+  onComplete,
+  showStepBack,
+}: {
+  session: ReturnType<typeof useSession>;
+  onComplete: () => void;
+  showStepBack: boolean;
+}) {
   const headingRef = useScreenSetup(C.allDone.title, true);
   const { current } = stepProgress('tests');
 
@@ -281,7 +308,7 @@ function AllTestsDone({ session, onComplete }: TestsScreenProps) {
           {nextStepLabel('tests')}
         </button>
       </div>
-      <StepBackButton session={session} to="device" />
+      {showStepBack && <StepBackButton session={session} to="device" />}
     </main>
   );
 }
