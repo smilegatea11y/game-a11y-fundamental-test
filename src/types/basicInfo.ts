@@ -10,10 +10,10 @@ export type Gender = 'male' | 'female' | 'undisclosed';
 export type AgeBracket = 'age20s' | 'age30s' | 'age40s' | 'age50s' | 'age60plus';
 
 /** ID 의 경로코드 P/A/G/O 와 대응한다. (SYSTEM_SPEC 3-1) */
-export type EnrollmentPath = 'panel' | 'ally' | 'globalAdvisory' | 'other';
+export type EnrollmentPath = 'panel' | 'ally' | 'globalAdvisory' | 'tester' | 'other';
 
 /** 게임을 즐겨온 기간. 숙련도와 분리한다 — 오래 했다고 잘하는 것이 아니다. */
-export type GamePlayYears = 'under1' | 'from1to3' | 'from3to5' | 'from5to10' | 'over10';
+export type GamePlayYears = 'under5' | 'from5to10' | 'from10to15' | 'from15to20' | 'over20';
 
 /** 플레이 성향 (자기분류). 각 선택지의 뜻은 캡션으로 항상 보여준다. */
 export type GameStyle = 'casual' | 'core' | 'hardcore';

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { StepBackButton } from '../../components/ui/StepBackButton';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { COLOR_COPY as C, TEST_COMMON_COPY as COMMON } from '../../data/testCopy';
 import type { SessionLogType } from '../../lib/sessionStore';
 import { stepProgress } from '../../lib/sessionStore';
@@ -39,7 +37,7 @@ import type {
   ReactionTrial,
   SkipReason,
 } from '../../types/tests';
-import { isLightSensitive, SkipPanel, VisionPostureNote } from './common';
+import { isLightSensitive, SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -331,8 +329,7 @@ export function ColorTest({ session, position, onComplete, onSkip, showStepBack 
 
   /* ── 조작 ──────────────────────────────────────────────────────────────── */
 
-  const handleStart = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleStart = () => {
     if (progress === null) saveProgress({ parts: {}, runCounts: {} }, 'section-saved', '색 구분 · 시작');
     setPhase('card');
   };
@@ -382,53 +379,27 @@ export function ColorTest({ session, position, onComplete, onSkip, showStepBack 
         {C.title}
       </h1>
 
-      {!running && <ThemeToggle />}
-
       <SaveStatus state={session.saveState} error={session.saveError} />
 
       {phase === 'intro' && (
-        <form onSubmit={handleStart} noValidate>
-          {progress === null ? (
-            <>
-              <p className="test-lead">{C.intro.lead}</p>
-              <p className="test-counts">{C.intro.counts(plan.length, totalMinutes)}</p>
-              <p className="test-how">{C.intro.how}</p>
-              <p className="notice">
-                <span aria-hidden="true">ⓘ </span>
-                {C.intro.filterNote}
-              </p>
-            </>
-          ) : (
-            <>
-              <p className="test-lead">{C.intro.resumeLead}</p>
-              <p className="test-counts">
-                {C.part.heading(partIndex, plan.length, currentPart ? C.parts[currentPart].name : '')}
-              </p>
-            </>
-          )}
-          {sensitive && (
-            <p className="test-note--caution">
-              <span aria-hidden="true">⚠ </span>
-              {C.intro.sensitiveNote}
-            </p>
-          )}
-          <VisionPostureNote />
-          {plan.length > 1 && (
-            <p className="notice test-esc">
-              <span aria-hidden="true">ⓘ </span>
-              {C.intro.escNotice}
-            </p>
-          )}
-          <div className="actions">
-            <button type="submit" className="btn btn--primary">
-              {progress === null ? C.intro.start : C.intro.resume}
-            </button>
-            <button type="button" className="btn btn--secondary" ref={skipOpenRef} onClick={() => setPhase('skip')}>
-              {COMMON.skipOpen}
-            </button>
-          </div>
-          {showStepBack && <StepBackButton session={session} to="device" />}
-        </form>
+        <TestIntro
+          lead={progress === null ? C.intro.lead : C.intro.resumeLead}
+          facts={
+            progress === null
+              ? C.intro.facts(plan.length, totalMinutes)
+              : [C.part.heading(partIndex, plan.length, currentPart ? C.parts[currentPart].name : '')]
+          }
+          caution={sensitive ? C.intro.sensitiveNote : null}
+          how={progress === null ? C.intro.steps : undefined}
+          notes={progress === null ? C.intro.notes : []}
+          posture
+          partwise={plan.length > 1}
+          startLabel={progress === null ? C.intro.start : C.intro.resume}
+          onStart={handleStart}
+          onSkipOpen={() => setPhase('skip')}
+          skipRef={skipOpenRef}
+          footer={showStepBack && <StepBackButton session={session} to="device" />}
+        />
       )}
 
       {phase === 'skip' && (

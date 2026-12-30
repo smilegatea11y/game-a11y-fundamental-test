@@ -1,9 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { ErrorSummary } from '../../components/a11y/ErrorSummary';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { StepBackButton } from '../../components/ui/StepBackButton';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   AUDIO_SETUP_COPY,
   EFFECT_LABELS,
@@ -71,7 +69,7 @@ import type {
 } from '../../types/tests';
 import { AudioPreviewToggle, AudioSetupPanel, validateAudioSetup } from './AudioSetupPanel';
 import type { AudioSetupDraft } from './AudioSetupPanel';
-import { SkipPanel } from './common';
+import { SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -485,8 +483,7 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
     return true;
   };
 
-  const handleFirstStart = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleFirstStart = () => {
     setAttempted(true);
     if (validateAudioSetup(ID, setup).length > 0 || setup.method === null) {
       setFailedCount((n) => n + 1);
@@ -501,8 +498,7 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
     setPhase('card');
   };
 
-  const handleResume = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleResume = () => {
     if (!wakeAudio()) return;
     setPhase('card');
   };
@@ -548,25 +544,6 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
     </p>
   );
 
-  const introActions = (submitLabel: string) => (
-    <>
-      <p className="notice test-esc">
-        <span aria-hidden="true">ⓘ </span>
-        {C.intro.escNotice}
-      </p>
-      {noAudioNotice}
-      <div className="actions">
-        <button type="submit" className="btn btn--primary">
-          {submitLabel}
-        </button>
-        <button type="button" className="btn btn--secondary" ref={skipOpenRef} onClick={() => setPhase('skip')}>
-          {COMMON.skipOpen}
-        </button>
-      </div>
-      {showStepBack && <StepBackButton session={session} to="device" />}
-    </>
-  );
-
   return (
     <main className="page" id="main">
       <p className="page__step">{COMMON.stepLine(stepNo, position.index, position.total)}</p>
@@ -575,32 +552,44 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
         {C.title}
       </h1>
 
-      {!running && <ThemeToggle />}
-
       <SaveStatus state={session.saveState} error={session.saveError} />
 
       {phase === 'intro' && progress === null && (
-        <form onSubmit={handleFirstStart} noValidate>
-          <ErrorSummary
-            ref={summaryRef}
-            errors={errors}
-            title={AUDIO_SETUP_COPY.errorTitle}
-            headingId={`${ID}-error-heading`}
-          />
-          <p className="test-lead">{C.intro.lead}</p>
-          <p className="test-counts">{C.intro.counts(PLAN.length, TOTAL_MINUTES)}</p>
-          <AudioSetupPanel idPrefix={ID} draft={setup} onChange={setSetup} errors={errors} />
-          {introActions(C.intro.start)}
-        </form>
+        <TestIntro
+          top={
+            <ErrorSummary
+              ref={summaryRef}
+              errors={errors}
+              title={AUDIO_SETUP_COPY.errorTitle}
+              headingId={`${ID}-error-heading`}
+            />
+          }
+          lead={C.intro.lead}
+          facts={C.intro.facts(PLAN.length, TOTAL_MINUTES)}
+          extra={<AudioSetupPanel idPrefix={ID} draft={setup} onChange={setSetup} errors={errors} />}
+          partwise
+          dockAlert={noAudioNotice}
+          startLabel={C.intro.start}
+          onStart={handleFirstStart}
+          onSkipOpen={() => setPhase('skip')}
+          skipRef={skipOpenRef}
+          footer={showStepBack && <StepBackButton session={session} to="device" />}
+        />
       )}
 
       {phase === 'intro' && progress !== null && (
-        <form onSubmit={handleResume} noValidate>
-          <p className="test-lead">{C.intro.resumeLead}</p>
-          <p className="test-counts">{C.part.heading(partIndex, PLAN.length, currentPart ? C.parts[currentPart].name : '')}</p>
-          <AudioPreviewToggle />
-          {introActions(C.intro.resume)}
-        </form>
+        <TestIntro
+          lead={C.intro.resumeLead}
+          facts={[C.part.heading(partIndex, PLAN.length, currentPart ? C.parts[currentPart].name : '')]}
+          extra={<AudioPreviewToggle />}
+          partwise
+          dockAlert={noAudioNotice}
+          startLabel={C.intro.resume}
+          onStart={handleResume}
+          onSkipOpen={() => setPhase('skip')}
+          skipRef={skipOpenRef}
+          footer={showStepBack && <StepBackButton session={session} to="device" />}
+        />
       )}
 
       {phase === 'skip' && (

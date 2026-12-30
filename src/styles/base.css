@@ -28,6 +28,8 @@ body {
   letter-spacing: var(--tracking-normal);
   /* 400% 확대 시에도 가로 스크롤이 생기지 않게 (WCAG 1.4.10 Reflow) */
   overflow-wrap: break-word;
+  /* 한국어 낱말을 중간에서 끊지 않는다 ("누르/지"). 너무 긴 낱말은 위 규칙이 끊어 준다 */
+  word-break: keep-all;
 }
 
 h1,
@@ -141,7 +143,7 @@ textarea {
   padding: var(--space-3);
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-sm);
-  background: var(--color-bg);
+  background: var(--color-field);
   color: var(--color-text);
   font-family: inherit;
   font-size: var(--text-base);
@@ -236,8 +238,9 @@ button {
     outline-color: Highlight;
   }
 
-  .btn--primary {
-    border: var(--border-width) solid ButtonText;
+  /* 고대비 모드는 box-shadow 를 지운다 — 버튼 입체감 대신 테두리로 경계를 잡는다 */
+  .btn {
+    border-color: ButtonText;
   }
 
   /* 색만으로 구분했던 테두리를 시스템 텍스트 색으로 되살린다. */
@@ -245,7 +248,12 @@ button {
   .notice,
   .save-status:not(:empty),
   .error-summary,
-  .theme-toggle {
+  .theme-toggle__option,
+  .test-key,
+  .test-caution,
+  .test-dock,
+  .issued-id,
+  .badge {
     border-color: CanvasText;
   }
 }

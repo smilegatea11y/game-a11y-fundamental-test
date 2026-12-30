@@ -172,7 +172,7 @@ export function useBasicInfoForm(initial: BasicInfo | null) {
     if (value.gamePlayYears === null) {
       list.push({
         key: 'gamePlayYears',
-        targetId: firstOptionId(basicInfoDomId.gamePlayYears, 'under1'),
+        targetId: firstOptionId(basicInfoDomId.gamePlayYears, 'under5'),
         message: C.gamePlayYears.missing,
       });
     }

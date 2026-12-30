@@ -22,11 +22,11 @@ import type {
  * ─────────────────────────────────────────────────────────────────────────────
  */
 
+/** Linux 등 그 밖의 운영체제는 "기타"에 적는다. 측정 대상 기기는 대부분 Windows·macOS 다. */
 export const OS_OPTIONS: readonly FieldOption<OperatingSystem>[] = [
   { value: 'win10', label: 'Windows 10' },
   { value: 'win11', label: 'Windows 11' },
   { value: 'macos', label: 'macOS' },
-  { value: 'linux', label: 'Linux' },
   { value: 'other', label: '기타', revealsDetail: true },
   { value: 'unknown', label: '모르겠음' },
 ];

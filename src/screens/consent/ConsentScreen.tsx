@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import { ErrorSummary } from '../../components/a11y/ErrorSummary';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   CONSENT_NOTICE,
   CONSENT_VERSION,
@@ -116,7 +115,6 @@ export function ConsentScreen({
       ) : null}
 
       {/* 읽기 시작 전에 바꿀 수 있어야 하므로 본문 맨 앞에 둔다. */}
-      <ThemeToggle />
 
       {/*
         휴대폰·태블릿에서 열면 동의 양식을 띄우지 않는다. 개인정보를 다 입력한

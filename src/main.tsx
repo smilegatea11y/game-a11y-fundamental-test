@@ -44,9 +44,10 @@ if (!container) {
 const sandboxParam = SANDBOX_ENABLED ? readSandboxParam() : null;
 
 if (sandboxParam !== null) {
-  void import('./sandbox/TestSandbox').then(({ TestSandbox }) => {
+  void import('./sandbox/TestSandbox').then(({ TestSandbox, SandboxHeader }) => {
     createRoot(container).render(
       <StrictMode>
+        <SandboxHeader />
         <TestSandbox testId={sandboxParam} />
       </StrictMode>,
     );

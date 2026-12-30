@@ -6,7 +6,6 @@ import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { OptionGroup } from '../../components/ui/OptionGroup';
 import { StepBackButton } from '../../components/ui/StepBackButton';
 import { TextField } from '../../components/ui/TextField';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   ACCESSIBILITY_FEATURE_OPTIONS,
   AGE_BRACKET_OPTIONS,
@@ -155,8 +154,6 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
       <h1 className="page__title" ref={headingRef} tabIndex={-1}>
         참여자 기본정보
       </h1>
-
-      <ThemeToggle />
 
       <SaveStatus state={session.saveState} error={session.saveError} />
 
@@ -341,17 +338,10 @@ export function BasicInfoScreen({ session, onComplete }: BasicInfoScreenProps) {
                 id={domId.idGenerate}
                 className="btn btn--secondary"
                 onClick={handleGenerate}
-                aria-describedby={
-                  form.errorFor('participantId')
-                    ? 'basic-id-error basic-id-generate-hint'
-                    : 'basic-id-generate-hint'
-                }
+                aria-describedby={form.errorFor('participantId') ? 'basic-id-error' : undefined}
               >
                 {C.participantId.generateButton}
               </button>
-              <p className="field__hint" id="basic-id-generate-hint">
-                {C.participantId.generateHint}
-              </p>
             </>
           ) : (
             <div

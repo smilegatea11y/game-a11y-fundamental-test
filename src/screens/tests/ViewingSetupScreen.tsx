@@ -5,7 +5,6 @@ import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { OptionGroup } from '../../components/ui/OptionGroup';
 import { StepBackButton } from '../../components/ui/StepBackButton';
 import { TextField } from '../../components/ui/TextField';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { VIEWING_DISTANCE_OPTIONS, VIEWING_SETUP_COPY as C } from '../../data/viewingSetupCopy';
 import { stepProgress } from '../../lib/sessionStore';
 import { useErrorFocus } from '../../lib/useErrorFocus';
@@ -118,8 +117,6 @@ export function ViewingSetupScreen({ session, reason, onDone, showStepBack = tru
       <h1 className="page__title" ref={headingRef} tabIndex={-1}>
         {C.title}
       </h1>
-
-      <ThemeToggle />
 
       <SaveStatus state={session.saveState} error={session.saveError} />
 

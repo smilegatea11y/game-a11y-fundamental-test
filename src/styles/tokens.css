@@ -18,12 +18,21 @@
  *    그 조합이 번짐이 가장 심하다. 근검정 + 오프화이트를 쓴다.
  *  - 네온은 테두리·포커스·배지처럼 좁은 면적에만 쓴다. 긴 문장이나
  *    넓은 배경에 쓰지 않는다.
- *  - glow(box-shadow / text-shadow)를 쓰지 않는다. 그게 번짐을 만든다.
+ *  - glow(흐린 box-shadow / text-shadow)를 쓰지 않는다. 그게 번짐을 만든다.
+ *    버튼의 입체감은 흐림 0 의 단단한 아래 모서리(0 4px 0)와 1px 윗선으로만 낸다 —
+ *    빛이 퍼지지 않는 실선이라 번짐을 만들지 않는다 (2026-12-29).
  *  - 네온 테두리는 2px 이상으로 한다. 얇은 선은 번짐에 먹힌다.
  *  - 번짐 민감도는 사람마다 반대 방향이므로 밝은 화면으로 뒤집을 수 있게 한다.
  *
+ * ── 모양으로 역할 구분 (2026-12-29) ─────────────────────────────────────────
+ *    평평한 면(테두리 없음)   정보·강조 상자 — 누를 수 없다
+ *    테두리 있는 카드          고를 수 있는 선택지 (체크박스·라디오를 감싼 카드)
+ *    튀어나온 입체(아래 모서리) 버튼
+ *  면 상자에도 투명 테두리를 둔다 — 고대비 모드에서 테두리가 시스템 색으로 되살아난다.
+ *
  * ── 값을 바꿀 때 ───────────────────────────────────────────────────────────
- *  주석의 대비비는 브라우저 실측값이다. 손계산을 믿지 말고 다시 측정해서
+ *  주석의 대비비는 브라우저 실측값이다 (2026-12-29 다시 잼: 글자 쌍 전부 —
+ *  어두운 화면 7.76~17.75:1, 밝은 화면 7.36~19.03:1. 가장 낮은 쌍은 핫핑크 글자 / "이렇게 하세요" 면). 손계산을 믿지 말고 다시 측정해서
  *  갱신할 것. 본문 텍스트는 AAA(7:1) 목표, AA(4.5:1)가 하한이다.
  *
  *  주의: 테스트 자극(Stimulus)은 이 토큰을 쓰지 않는다. 측정 유효성 때문에
@@ -68,9 +77,13 @@
   --leading-heading: 1.4;
 
   /* --- 그 외 ---------------------------------------------------------- */
-  --radius-sm: 4px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  /* 버튼 아래 모서리 두께. 누르면 이만큼 내려앉는다 */
+  --edge-depth: 4px;
 
   /* 네온 테두리는 얇으면 번짐에 먹힌다. */
   --border-width: 2px;
@@ -93,8 +106,10 @@
 :root,
 :root[data-theme='dark'] {
   --color-bg: #0e0f13; /* 근검정. 순수 검정을 쓰지 않는다 */
-  --color-surface: #171922;
-  --color-surface-accent: #1d2030;
+  --color-surface: #171922; /* 면 상자 */
+  --color-surface-2: #20232f; /* 알약·배지 등 한 단계 위 면 */
+  --color-surface-accent: #1d2030; /* 포커스가 들어온 카드 바탕 */
+  --color-divider: #2c3040; /* 구분선 (장식) */
 
   --color-text: #f2f4f8; /* 17.4:1  AAA — 오프화이트 */
   --color-text-muted: #c3c9d6; /* 11.5:1  AAA */
@@ -102,16 +117,27 @@
   --color-border: #6d7589; /*  4.2:1  (비텍스트 UI, 요건 3:1) */
   --color-border-strong: #a8b0c2;
 
+  --color-field: #0b0c10; /* 입력란 바탕 */
+
+  /* 보조 버튼: 면 + 테두리 + 아래 모서리 */
+  --color-raised: #262b3b;
+  --color-raised-hover: #31374b;
+  --color-edge: #04050a;
+  --color-highlight: rgb(255 255 255 / 0.12); /* 버튼 윗선 1px */
+
   --color-accent: #ff8fc2; /* 핫핑크 */
   --color-accent-hover: #ffb8da;
+  --color-accent-edge: #a8406f; /* 주 버튼 아래 모서리 */
+  --color-accent-highlight: rgb(255 255 255 / 0.5);
   --color-accent-contrast: #12040b; /* 핫핑크 배경 위 글자색 */
-  --color-accent-surface: #2b111f;
+  --color-accent-surface: #2b111f; /* 호버 바탕 */
+  --color-key-surface: #33142a; /* 테스트 안내의 "이렇게 하세요" 면 */
 
   --color-success: #5dff9f; /* 14.8:1  AAA — 네온 초록 */
-  --color-success-surface: #0a2417;
+  --color-success-surface: #0e2a1b;
 
   --color-danger: #ff9580; /* 주황빨강 (핑크와 구분) */
-  --color-danger-surface: #2a1410;
+  --color-danger-surface: #33170f;
 
   --color-focus: #ffe83d; /* 15.4:1 — 네온 노랑. 포커스 전용 */
   --color-emphasis: #ffe83d; /* 강조 텍스트. 정적 텍스트에만 */
@@ -120,38 +146,52 @@
 /* OS 가 밝은 화면인데 사용자가 따로 고르지 않았으면 밝은 화면을 쓴다. */
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) {
-    --color-bg: #ffffff;
-    --color-surface: #f1f3f8;
-    --color-surface-accent: #ffeef6;
+    --color-bg: #f4f5f8; /* 순수 흰색을 쓰지 않는다 (번짐) */
+    --color-surface: #e7eaf0;
+    --color-surface-2: #dce0e8;
+    --color-surface-accent: #fdeef5;
+    --color-divider: #cdd2dc;
 
-    --color-text: #0a0b0f; /* 19.7:1  AAA */
-    --color-text-muted: #3d4351; /*  9.7:1  AAA */
+    --color-text: #0a0b0f;
+    --color-text-muted: #3d4351;
 
-    --color-border: #6b7280; /*  4.8:1  (비텍스트 UI) */
+    --color-border: #6b7280;
     --color-border-strong: #2b3040;
+
+    --color-field: #fbfbfd;
+
+    --color-raised: #fbfbfd;
+    --color-raised-hover: #fdeef5;
+    --color-edge: #aab1c0;
+    --color-highlight: rgb(255 255 255 / 0.9);
 
     --color-accent: #8f0042; /* 어두운 핫핑크 */
     --color-accent-hover: #6b0031;
-    --color-accent-contrast: #ffffff;
-    --color-accent-surface: #ffe3ef;
+    --color-accent-edge: #45001f;
+    --color-accent-highlight: rgb(255 255 255 / 0.28);
+    --color-accent-contrast: #fbfbfd;
+    --color-accent-surface: #fde4ef;
+    --color-key-surface: #fbdcea;
 
-    --color-success: #055c33; /*  8.1:1  AAA */
-    --color-success-surface: #e4f7ed;
+    --color-success: #055c33;
+    --color-success-surface: #e9f8ef;
 
     --color-danger: #8c1c0f;
-    --color-danger-surface: #fdeeec;
+    --color-danger-surface: #fbe3de;
 
     /* 밝은 배경에서는 네온 노랑이 보이지 않는다. 근검정 링을 쓴다. */
     --color-focus: #10121a;
-    --color-emphasis: #7a4a00; /*  7.5:1  AAA — 어두운 앰버 */
+    --color-emphasis: #6b4000; /* 어두운 앰버 */
   }
 }
 
 /* 사용자가 밝은 화면을 직접 골랐으면 OS 설정과 무관하게 적용한다. */
 :root[data-theme='light'] {
-  --color-bg: #ffffff;
-  --color-surface: #f1f3f8;
-  --color-surface-accent: #ffeef6;
+  --color-bg: #f4f5f8; /* 순수 흰색을 쓰지 않는다 (번짐) */
+  --color-surface: #e7eaf0;
+  --color-surface-2: #dce0e8;
+  --color-surface-accent: #fdeef5;
+  --color-divider: #cdd2dc;
 
   --color-text: #0a0b0f;
   --color-text-muted: #3d4351;
@@ -159,17 +199,28 @@
   --color-border: #6b7280;
   --color-border-strong: #2b3040;
 
-  --color-accent: #8f0042;
+  --color-field: #fbfbfd;
+
+  --color-raised: #fbfbfd;
+  --color-raised-hover: #fdeef5;
+  --color-edge: #aab1c0;
+  --color-highlight: rgb(255 255 255 / 0.9);
+
+  --color-accent: #8f0042; /* 어두운 핫핑크 */
   --color-accent-hover: #6b0031;
-  --color-accent-contrast: #ffffff;
-  --color-accent-surface: #ffe3ef;
+  --color-accent-edge: #45001f;
+  --color-accent-highlight: rgb(255 255 255 / 0.28);
+  --color-accent-contrast: #fbfbfd;
+  --color-accent-surface: #fde4ef;
+  --color-key-surface: #fbdcea;
 
   --color-success: #055c33;
-  --color-success-surface: #e4f7ed;
+  --color-success-surface: #e9f8ef;
 
   --color-danger: #8c1c0f;
-  --color-danger-surface: #fdeeec;
+  --color-danger-surface: #fbe3de;
 
+  /* 밝은 배경에서는 네온 노랑이 보이지 않는다. 근검정 링을 쓴다. */
   --color-focus: #10121a;
-  --color-emphasis: #7a4a00;
+  --color-emphasis: #6b4000; /* 어두운 앰버 */
 }

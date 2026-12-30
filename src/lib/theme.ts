@@ -40,7 +40,7 @@ export const THEME_OPTIONS: ReadonlyArray<{
   {
     value: 'light',
     label: '밝은 화면',
-    description: '흰 배경과 검정에 가까운 글자입니다. 밝은 글자가 번져 보일 때 선택하세요.',
+    description: '옅은 회색 배경과 검정에 가까운 글자입니다. 밝은 글자가 번져 보일 때 선택하세요.',
   },
 ];
 

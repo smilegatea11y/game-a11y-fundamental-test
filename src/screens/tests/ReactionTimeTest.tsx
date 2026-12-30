@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { StepBackButton } from '../../components/ui/StepBackButton';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { REACTION_TIME_COPY as C, TEST_COMMON_COPY as COMMON } from '../../data/testCopy';
 import { stepProgress } from '../../lib/sessionStore';
 import { useScreenSetup } from '../../lib/useScreenSetup';
@@ -11,7 +9,7 @@ import { createReactionRunner } from '../../tests/reactionTime/runner';
 import type { AbortCause, ReactionRunner, RunnerResult } from '../../tests/reactionTime/runner';
 import { mean, median, roundOrNull, sampleSd } from '../../tests/stats';
 import type { ReactionTimeResult } from '../../types/tests';
-import { isLightSensitive, SkipPanel } from './common';
+import { isLightSensitive, SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -157,8 +155,7 @@ export function ReactionTimeTest({
     returnToIntro.current = false;
   }, [phase, stopped]);
 
-  const handleStartPractice = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleStartPractice = () => {
     setStopped(null);
     setPhase('practice');
   };
@@ -173,56 +170,21 @@ export function ReactionTimeTest({
         {C.title}
       </h1>
 
-      {/* 측정 중에는 화면 설정 버튼을 치운다. 누르면 주변 색이 바뀌어 집중을 깬다. */}
-      {!running && <ThemeToggle />}
-
       <SaveStatus state={session.saveState} error={session.saveError} />
 
       {phase === 'intro' && (
-        <form onSubmit={handleStartPractice} noValidate>
-          {stopped !== null && (
-            <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
-              <p className="notice__body">
-                <span aria-hidden="true">■ </span>
-                {stopped === 'user' ? COMMON.stop.byUser : COMMON.stop.byFocusLost}
-              </p>
-            </div>
-          )}
-
-          {/* 가장 중요한 문장. 가장 크게. */}
-          <p className="test-lead">{C.intro.lead}</p>
-          <p className="test-counts">{C.intro.counts(PRACTICE_CONFIG.trials, MAIN_CONFIG.trials)}</p>
-
-          {sensitive && (
-            <p className="test-note--caution">
-              <span aria-hidden="true">⚠ </span>
-              {C.intro.sensitiveNote}
-            </p>
-          )}
-
-          <p className="test-how">{C.intro.method}</p>
-
-          <p className="notice test-esc">
-            <span aria-hidden="true">ⓘ </span>
-            {COMMON.stop.notice}
-          </p>
-
-          <div className="actions">
-            <button type="submit" className="btn btn--primary">
-              {COMMON.startPractice}
-            </button>
-            <button
-              type="button"
-              className="btn btn--secondary"
-              ref={skipOpenRef}
-              onClick={() => setPhase('skip')}
-            >
-              {COMMON.skipOpen}
-            </button>
-          </div>
-
-          {showStepBack && <StepBackButton session={session} to="device" />}
-        </form>
+        <TestIntro
+          stopped={stopped}
+          stopNoticeRef={stopNoticeRef}
+          lead={C.intro.lead}
+          facts={C.intro.facts(PRACTICE_CONFIG.trials, MAIN_CONFIG.trials)}
+          caution={sensitive ? C.intro.sensitiveNote : null}
+          how={C.intro.method}
+          onStart={handleStartPractice}
+          onSkipOpen={() => setPhase('skip')}
+          skipRef={skipOpenRef}
+          footer={showStepBack && <StepBackButton session={session} to="device" />}
+        />
       )}
 
       {phase === 'skip' && (

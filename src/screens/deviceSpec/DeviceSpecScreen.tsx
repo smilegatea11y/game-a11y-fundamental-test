@@ -6,7 +6,6 @@ import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { OptionGroup } from '../../components/ui/OptionGroup';
 import { StepBackButton } from '../../components/ui/StepBackButton';
 import { TextField } from '../../components/ui/TextField';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   AUDIO_OUTPUT_OPTIONS,
   DEVICE_SPEC_COPY as C,
@@ -113,8 +112,6 @@ export function DeviceSpecScreen({ session, onComplete }: DeviceSpecScreenProps)
       <h1 className="page__title" ref={headingRef} tabIndex={-1}>
         기기 사양
       </h1>
-
-      <ThemeToggle />
 
       <SaveStatus state={session.saveState} error={session.saveError} />
 

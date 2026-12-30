@@ -41,7 +41,7 @@ export const REGISTRATION_OPTIONS: readonly FieldOption<DisabilityRegistration>[
   {
     value: 'registered',
     label: '등록 장애인입니다',
-    caption: '장애인 복지카드(장애인등록증)를 발급받으셨습니다',
+    caption: '장애인 복지카드(장애인등록증)를 발급받았습니다',
   },
   /*
    * "해당 없음"으로 시작하지 않는다. 이 선택지의 요지는 "없음"이 아니라
@@ -52,7 +52,7 @@ export const REGISTRATION_OPTIONS: readonly FieldOption<DisabilityRegistration>[
     value: 'unregistered',
     label: '등록 장애인이 아닙니다 (게임 접근성 문제를 겪고 있음)',
     caption:
-      '색각이상, 공포증처럼 법정 장애 유형이 아니어도 게임 플레이에 영향이 있으면 이쪽입니다. 다음 질문에서 어떤 영역인지 알려주세요',
+      '법정 장애 유형은 아니지만 색각이상, 공포증처럼 게임 플레이에 영향을 받고 있습니다',
   },
 ];
 
@@ -115,10 +115,12 @@ export const AFFECTED_AREA_OPTIONS: readonly FieldOption<AspectGroup>[] = [
  * 중에서는 예외적으로 기본 노출에 넣었다. (스펙 3-3)
  *
  * 지적장애와 자폐성장애는 시행령상 각각 독립된 유형이지만, 시행규칙 별표1의
- * 중분류에서는 둘 다 "정신적 장애 > 발달장애"에 묶인다. 한쪽으로 합치지
- * 않는 이유는 복지카드에 둘 중 하나로 적히기 때문이다 — 합치면 참여자가
- * 자기 카드에 적힌 이름을 화면에서 찾을 수 없다. 대신 캡션으로 관계를 알린다.
- * (2단계 질문은 어차피 같은 cognitiveAspects 그룹 하나로 합쳐진다.)
+ * 중분류에서는 둘 다 "정신적 장애 > 발달장애"에 묶인다. 화면에서는 '발달장애'
+ * 하나로 받고, 고르면 어떤 장애인지 바로 아래에 적게 한다 (필수). 두 선택지로
+ * 나누면 어느 쪽인지 헷갈리는 참여자가 생기고, 2단계 질문은 어차피 같은
+ * cognitiveAspects 그룹 하나라 나눠 받아도 배정이 달라지지 않는다. (2026-12-30 결정)
+ *
+ * 언어장애는 음성 소통·자막 읽기 배정과 직결되므로 기본 노출에 둔다. (2026-12-30 결정)
  *
  * 장애 정도는 여기서 묻지 않는다. 사람당 하나이므로 유형 위에서 따로 받는다.
  */
@@ -127,17 +129,22 @@ export const PRIMARY_TYPE_OPTIONS: readonly FieldOption<DisabilityType>[] = [
   { value: 'hearing', label: '청각장애' },
   { value: 'physical', label: '지체장애' },
   { value: 'brainLesion', label: '뇌병변장애' },
-  { value: 'intellectual', label: '지적장애', caption: '발달장애에 속하는 유형입니다' },
-  { value: 'autism', label: '자폐성장애', caption: '발달장애에 속하는 유형입니다' },
+  {
+    value: 'developmental',
+    label: '발달장애',
+    caption: '지적장애, 자폐성장애가 여기에 속합니다',
+    revealsDetail: true,
+  },
+  { value: 'speech', label: '언어장애' },
   { value: 'epilepsy', label: '뇌전증장애' },
 ];
 
 /**
- * "그 외 유형 보기"로 접어두는 9개. 삭제가 아니라 노출 우선순위 조정이다.
- * 기본 7개와 합쳐 장애인복지법 시행령 별표1의 16개 법정 유형 전부를 담는다.
+ * "그 외 유형 보기"로 접어두는 8개. 삭제가 아니라 노출 우선순위 조정이다.
+ * 기본 7개와 합쳐 장애인복지법 시행령 별표1의 16개 법정 유형 전부를 담는다
+ * (지적·자폐성은 '발달장애' 하나로).
  */
 export const SECONDARY_TYPE_OPTIONS: readonly FieldOption<DisabilityType>[] = [
-  { value: 'speech', label: '언어장애' },
   { value: 'facial', label: '안면장애' },
   { value: 'kidney', label: '신장장애' },
   { value: 'heart', label: '심장장애' },
@@ -221,8 +228,7 @@ export const ASPECT_GROUP_BY_TYPE: Record<DisabilityType, AspectGroup> = {
   hearing: 'hearingAspects',
   physical: 'motorAspects',
   brainLesion: 'motorAspects',
-  intellectual: 'cognitiveAspects',
-  autism: 'cognitiveAspects',
+  developmental: 'cognitiveAspects',
   mental: 'cognitiveAspects',
   epilepsy: 'epilepsyAspects',
   kidney: 'internalAspects',
@@ -493,6 +499,10 @@ export const DISABILITY_COPY = {
     severityHint:
       '복지카드에 적힌 그대로 골라주세요. 2019년 장애등급제(1~6급) 폐지 이후로는 두 가지 중 하나로만 표기됩니다. 유형을 여러 개 고르셔도 정도는 한 번만 입력하시면 됩니다.',
     typeMissing: '장애 유형을 하나 이상 선택해 주세요.',
+    developmentalLabel: '어떤 발달장애인지 적어 주세요',
+    developmentalHint: '예: 지적장애, 자폐성장애. 복지카드에 적힌 이름을 그대로 적으셔도 됩니다.',
+    developmentalMissing: '어떤 발달장애인지 입력해 주세요.',
+    developmentalRevealed: '발달장애 바로 아래에 어떤 발달장애인지 적는 칸이 나타났습니다.',
     severityMissing: '장애 정도를 선택해 주세요.',
   },
 

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { StepBackButton } from '../../components/ui/StepBackButton';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { CORSI_COPY as C, TEST_COMMON_COPY as COMMON } from '../../data/testCopy';
 import { stepProgress } from '../../lib/sessionStore';
 import { useScreenSetup } from '../../lib/useScreenSetup';
@@ -17,7 +15,7 @@ import {
 import { createCorsiRunner } from '../../tests/corsi/runner';
 import type { AbortCause, CorsiRunner } from '../../tests/corsi/runner';
 import { buildCorsiResult } from '../../tests/corsi/summary';
-import { SkipPanel } from './common';
+import { SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -125,8 +123,7 @@ export function CorsiTest({
     returnToIntro.current = false;
   }, [phase, stopped]);
 
-  const handleStartPractice = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleStartPractice = () => {
     setStopped(null);
     setPhase('practice');
   };
@@ -141,56 +138,37 @@ export function CorsiTest({
         {C.title}
       </h1>
 
-      {!running && <ThemeToggle />}
-
       <SaveStatus state={session.saveState} error={session.saveError} />
 
       {phase === 'intro' && (
-        <form onSubmit={handleStartPractice} noValidate>
-          {stopped !== null && (
-            <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
-              <p className="notice__body">
-                <span aria-hidden="true">■ </span>
-                {stopped === 'user' ? COMMON.stop.byUser : COMMON.stop.byFocusLost}
-              </p>
-            </div>
-          )}
-
-          <p className="test-lead">{C.intro.lead}</p>
-
-          <p className="test-counts">{C.intro.counts(PRACTICE_TRIALS, PRACTICE_LENGTH)}</p>
-
-          <p className="test-how">{C.intro.method}</p>
-
-          {/* 키 자리 그림은 보조. 같은 내용을 아래 문장으로 읽는다 */}
-          <div className="corsi-keymap">
-            <p className="corsi-keymap__title">{C.intro.keyMapTitle}</p>
-            <div className="corsi-keymap__grid" aria-hidden="true">
-              {KEY_LABELS.map((k) => (
-                <span className="corsi-keymap__cell" key={k.numpad}>
-                  {k.numpad} · {k.letter}
-                </span>
-              ))}
-            </div>
-            <p className="corsi-keymap__note">{C.intro.keyMapNote}</p>
-          </div>
-
-          <p className="notice test-esc">
-            <span aria-hidden="true">ⓘ </span>
-            {COMMON.stop.notice}
-          </p>
-
-          <div className="actions">
-            <button type="submit" className="btn btn--primary">
-              {COMMON.startPractice}
-            </button>
-            <button type="button" className="btn btn--secondary" ref={skipOpenRef} onClick={() => setPhase('skip')}>
-              {COMMON.skipOpen}
-            </button>
-          </div>
-
-          {showStepBack && <StepBackButton session={session} to="device" />}
-        </form>
+        <TestIntro
+          stopped={stopped}
+          stopNoticeRef={stopNoticeRef}
+          lead={C.intro.lead}
+          facts={C.intro.facts(PRACTICE_TRIALS, PRACTICE_LENGTH)}
+          how={C.intro.method}
+          visual={
+            <>
+              {/* 키 자리 그림은 보조. 같은 내용을 아래 문장으로 읽는다 */}
+              <div className="corsi-keymap">
+                <p className="corsi-keymap__title">{C.intro.keyMapTitle}</p>
+                <div className="corsi-keymap__grid" aria-hidden="true">
+                  {KEY_LABELS.map((k) => (
+                    <span className="corsi-keymap__cell" key={k.numpad}>
+                      {k.numpad} · {k.letter}
+                    </span>
+                  ))}
+                </div>
+                <p className="corsi-keymap__note">{C.intro.keyMapNote}</p>
+              </div>
+            </>
+          }
+          notes={C.intro.notes}
+          onStart={handleStartPractice}
+          onSkipOpen={() => setPhase('skip')}
+          skipRef={skipOpenRef}
+          footer={showStepBack && <StepBackButton session={session} to="device" />}
+        />
       )}
 
       {phase === 'skip' && (

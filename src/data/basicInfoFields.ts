@@ -46,6 +46,7 @@ export const ENROLLMENT_PATH_OPTIONS: readonly FieldOption<EnrollmentPath>[] = [
   { value: 'panel', label: '접근성 패널 프로그램' },
   { value: 'ally', label: '스마일 플레이 앨라이 프로그램' },
   { value: 'globalAdvisory', label: '글로벌 법규 대응 당사자 자문' },
+  { value: 'tester', label: '게임 접근성 테스터' },
   { value: 'other', label: '기타', revealsDetail: true },
 ];
 
@@ -54,15 +55,16 @@ export const PATH_CODE_BY_ENROLLMENT: Record<EnrollmentPath, PathCode> = {
   panel: 'P',
   ally: 'A',
   globalAdvisory: 'G',
+  tester: 'T',
   other: 'O',
 };
 
 export const GAME_PLAY_YEARS_OPTIONS: readonly FieldOption<GamePlayYears>[] = [
-  { value: 'under1', label: '1년 미만' },
-  { value: 'from1to3', label: '1~3년' },
-  { value: 'from3to5', label: '3~5년' },
+  { value: 'under5', label: '5년 미만' },
   { value: 'from5to10', label: '5~10년' },
-  { value: 'over10', label: '10년 이상' },
+  { value: 'from10to15', label: '10~15년' },
+  { value: 'from15to20', label: '15~20년' },
+  { value: 'over20', label: '20년 이상' },
 ];
 
 /**
@@ -139,8 +141,6 @@ export const BASIC_INFO_COPY = {
     heading: '고유 ID',
     lead: '위 항목을 모두 입력하신 뒤 아래 버튼을 누르면 고유 ID가 만들어집니다. 따로 입력하실 필요는 없습니다.',
     generateButton: '고유 ID 생성하기',
-    generateHint:
-      '참여 경로와 올해 연도를 바탕으로 만듭니다. 이름·성별·나이 같은 정보는 ID에 들어가지 않습니다.',
     issuedTitle: '고유 ID가 만들어졌습니다',
     issuedNote:
       '이 ID는 결과 파일 이름에 자동으로 들어가므로 적어 두지 않으셔도 됩니다. 문의하실 때 알려주시면 빠르게 찾아 드릴 수 있습니다.',

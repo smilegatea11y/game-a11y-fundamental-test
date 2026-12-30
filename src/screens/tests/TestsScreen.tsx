@@ -1,17 +1,17 @@
 import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { StepBackButton } from '../../components/ui/StepBackButton';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { TEST_COMMON_COPY as C } from '../../data/testCopy';
 import { nextStepLabel, stepProgress } from '../../lib/sessionStore';
 import { useScreenSetup } from '../../lib/useScreenSetup';
 import type { useSession } from '../../state/useSession';
-import { nextPendingTest, testPlanFor } from '../../tests/registry';
+import { estimatedMinutes, nextPendingTest, testPlanFor } from '../../tests/registry';
 import type { TestDefinition } from '../../tests/registry';
 import type { SkipReason, TestDataMap, TestId, TestRecord, TestsState } from '../../types/tests';
 import { zoomChangedSince } from '../../state/viewingSetup';
 import { TEST_COMPONENTS } from './testComponents';
 import { ViewingSetupScreen } from './ViewingSetupScreen';
 import '../consent/consent.css';
+import './tests.css';
 
 interface TestsScreenProps {
   session: ReturnType<typeof useSession>;
@@ -40,6 +40,40 @@ export function TestsScreen({ session, onComplete }: TestsScreenProps) {
 
   const tests = draft.tests;
 
+  /*
+   * 정보 입력에서 바로 테스트로 들어가면 적응하기 어렵다. 첫 테스트 앞에 몇 개를,
+   * 대략 몇 분 동안 하는지 알리는 화면을 한 번 둔다.
+   */
+  if (!tests.welcomed) {
+    return (
+      <TestsWelcome
+        session={session}
+        plan={plan}
+        onStart={() =>
+          session.save(
+            { tests: { ...tests, welcomed: true } },
+            { type: 'step-entered', step: 'tests', detail: '테스트 시작 전 안내 확인' },
+          )
+        }
+      />
+    );
+  }
+
+  /* 테스트 하나를 끝낼 때마다 진행률을 보여 주고 숨을 돌리게 한다. */
+  if (tests.breakPending) {
+    const remaining = plan.filter((t) => tests.records[t.id] === undefined);
+    return (
+      <TestsBreak
+        key={`break-${plan.length - remaining.length}`}
+        session={session}
+        plan={plan}
+        remaining={remaining}
+        next={next}
+        onContinue={() => session.save({ tests: { ...tests, breakPending: false } })}
+      />
+    );
+  }
+
   const saveRecord = <K extends TestId>(record: TestRecord<K>, detail: string) => {
     // 여러 부분으로 된 테스트(청각)의 중간 저장은 결과로 옮겨졌으니 지운다
     const { [record.testId as keyof TestsState['progress']]: _done, ...progress } = tests.progress;
@@ -47,6 +81,7 @@ export function TestsScreen({ session, onComplete }: TestsScreenProps) {
       ...tests,
       records: { ...tests.records, [record.testId]: record },
       progress,
+      breakPending: true,
     };
     session.save(
       { tests: nextTests },
@@ -120,6 +155,114 @@ export function TestsScreen({ session, onComplete }: TestsScreenProps) {
   );
 }
 
+/** 이 참여자의 테스트 목록을 칸으로 그린다. 끝낸 칸은 채우고(✓), 남은 칸은 비운다 */
+function PlanBar({ plan, records }: { plan: readonly TestDefinition[]; records: TestsState['records'] }) {
+  return (
+    <ol className="tests-plan-bar" aria-hidden="true">
+      {plan.map((t) => {
+        const done = records[t.id] !== undefined;
+        return (
+          <li key={t.id} className={done ? 'tests-plan-bar__cell is-done' : 'tests-plan-bar__cell'}>
+            {done ? '✓' : ''}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+interface TestsWelcomeProps {
+  session: ReturnType<typeof useSession>;
+  plan: readonly TestDefinition[];
+  onStart: () => void;
+}
+
+function TestsWelcome({ session, plan, onStart }: TestsWelcomeProps) {
+  const headingRef = useScreenSetup(C.welcome.title, true);
+  const { current } = stepProgress('tests');
+  const tests = session.draft?.tests;
+  const minutes = estimatedMinutes(plan, (tests?.viewingSetups.length ?? 0) === 0);
+
+  return (
+    <main className="page" id="main">
+      <p className="page__step">{current}단계 / 역량 테스트</p>
+      <h1 className="page__title" ref={headingRef} tabIndex={-1}>
+        {C.welcome.title}
+      </h1>
+      <SaveStatus state={session.saveState} error={session.saveError} />
+
+      <p className="section__lead">{C.welcome.lead}</p>
+      <div className="tests-summary">
+        <p className="tests-summary__big">
+          <span>{C.welcome.count(plan.length)}</span>
+          <span className="tests-summary__sep" aria-hidden="true">
+            ·
+          </span>
+          <span>{C.welcome.time(minutes)}</span>
+        </p>
+        <p className="tests-summary__note">{C.welcome.timeNote}</p>
+      </div>
+
+      <ul className="tests-points">
+        {C.welcome.points.map((point) => (
+          <li key={point}>{point}</li>
+        ))}
+      </ul>
+
+      <div className="tests-go">
+        <button type="button" className="btn btn--primary tests-go__button" onClick={onStart}>
+          {C.welcome.start}
+        </button>
+      </div>
+      <StepBackButton session={session} to="device" />
+    </main>
+  );
+}
+
+interface TestsBreakProps {
+  session: ReturnType<typeof useSession>;
+  plan: readonly TestDefinition[];
+  remaining: readonly TestDefinition[];
+  next: TestDefinition;
+  onContinue: () => void;
+}
+
+function TestsBreak({ session, plan, remaining, next, onContinue }: TestsBreakProps) {
+  const done = plan.length - remaining.length;
+  const title = C.progressBreak.title(done, plan.length);
+  const headingRef = useScreenSetup(title, true);
+  const { current } = stepProgress('tests');
+  const tests = session.draft?.tests;
+  const minutes = estimatedMinutes(remaining, (tests?.viewingSetups.length ?? 0) === 0);
+
+  return (
+    <main className="page" id="main">
+      <p className="page__step">{current}단계 / 역량 테스트</p>
+      <h1 className="page__title" ref={headingRef} tabIndex={-1}>
+        <span aria-hidden="true">✓ </span>
+        {title}
+      </h1>
+      <SaveStatus state={session.saveState} error={session.saveError} />
+
+      <PlanBar plan={plan} records={tests?.records ?? {}} />
+
+      <div className="tests-summary">
+        <p className="tests-summary__big">{C.progressBreak.next(next.shortTitle)}</p>
+        <p className="tests-summary__note">
+          {C.progressBreak.remaining(remaining.length, minutes)}
+        </p>
+      </div>
+      <p className="section__lead">{C.progressBreak.rest}</p>
+
+      <div className="tests-go">
+        <button type="button" className="btn btn--primary tests-go__button" onClick={onContinue}>
+          {C.progressBreak.continue}
+        </button>
+      </div>
+    </main>
+  );
+}
+
 function AllTestsDone({ session, onComplete }: TestsScreenProps) {
   const headingRef = useScreenSetup(C.allDone.title, true);
   const { current } = stepProgress('tests');
@@ -131,7 +274,6 @@ function AllTestsDone({ session, onComplete }: TestsScreenProps) {
         <span aria-hidden="true">✓ </span>
         {C.allDone.title}
       </h1>
-      <ThemeToggle />
       <SaveStatus state={session.saveState} error={session.saveError} />
       <p className="section__lead">{C.allDone.body}</p>
       <div className="actions">

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { StepBackButton } from '../../components/ui/StepBackButton';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { HOLD_RELEASE_COPY as C, TEST_COMMON_COPY as COMMON } from '../../data/testCopy';
 import { stepProgress } from '../../lib/sessionStore';
 import { useScreenSetup } from '../../lib/useScreenSetup';
@@ -18,7 +16,7 @@ import { createHoldReleaseRunner } from '../../tests/holdRelease/runner';
 import type { AbortCause, HoldReleaseRunner } from '../../tests/holdRelease/runner';
 import { median, roundOrNull } from '../../tests/stats';
 import type { HoldReleaseResult, HoldTrial } from '../../types/tests';
-import { isLightSensitive, SkipPanel } from './common';
+import { isLightSensitive, SkipPanel, TestIntro } from './common';
 import type { TestScreenProps } from './common';
 import '../../tests/stimulus.css';
 import './tests.css';
@@ -165,8 +163,7 @@ export function HoldReleaseTest({
     returnToIntro.current = false;
   }, [phase, stopped]);
 
-  const handleStart = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
+  const handleStart = () => {
     collected.current = EMPTY();
     runStarted.current = false;
     setStopped(null);
@@ -184,54 +181,22 @@ export function HoldReleaseTest({
         {C.title}
       </h1>
 
-      {!running && <ThemeToggle />}
-
       <SaveStatus state={session.saveState} error={session.saveError} />
 
       {phase === 'intro' && (
-        <form onSubmit={handleStart} noValidate>
-          {stopped !== null && (
-            <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
-              <p className="notice__body">
-                <span aria-hidden="true">■ </span>
-                {stopped === 'user' ? COMMON.stop.byUser : COMMON.stop.byFocusLost}
-              </p>
-            </div>
-          )}
-
-          <p className="test-lead">{C.intro.lead}</p>
-          <p className="test-counts">{C.intro.counts(countOf('practice'), countOf('main'))}</p>
-
-          {sensitive && (
-            <p className="test-note--caution">
-              <span aria-hidden="true">⚠ </span>
-              {C.intro.sensitiveNote}
-            </p>
-          )}
-
-          <p className="test-subnote">{C.intro.detail}</p>
-
-          <p className="notice test-esc">
-            <span aria-hidden="true">ⓘ </span>
-            {COMMON.stop.notice}
-          </p>
-
-          <div className="actions">
-            <button type="submit" className="btn btn--primary">
-              {COMMON.startPractice}
-            </button>
-            <button
-              type="button"
-              className="btn btn--secondary"
-              ref={skipOpenRef}
-              onClick={() => setPhase('skip')}
-            >
-              {COMMON.skipOpen}
-            </button>
-          </div>
-
-          {showStepBack && <StepBackButton session={session} to="device" />}
-        </form>
+        <TestIntro
+          stopped={stopped}
+          stopNoticeRef={stopNoticeRef}
+          lead={C.intro.lead}
+          facts={C.intro.facts(countOf('practice'), countOf('main'))}
+          caution={sensitive ? C.intro.sensitiveNote : null}
+          how={C.intro.method}
+          notes={C.intro.notes}
+          onStart={handleStart}
+          onSkipOpen={() => setPhase('skip')}
+          skipRef={skipOpenRef}
+          footer={showStepBack && <StepBackButton session={session} to="device" />}
+        />
       )}
 
       {phase === 'skip' && (

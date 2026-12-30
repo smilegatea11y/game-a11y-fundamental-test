@@ -1931,6 +1931,13 @@ export interface TestsState {
    * environment.devicePixelRatio 로 어느 기록이 적용됐는지 맞춰 본다
    */
   viewingSetups: ViewingSetup[];
+  /** 첫 테스트 앞 "이제 테스트를 시작합니다" 화면을 지나갔는지 */
+  welcomed: boolean;
+  /**
+   * 방금 테스트 하나를 끝냈거나 건너뛰어 진행률 화면을 보여 줄 차례인지.
+   * 결과를 저장할 때 켜고, 참여자가 "다음 테스트로"를 누르면 끈다
+   */
+  breakPending: boolean;
 }
 
 export interface TestProgress {
@@ -1942,4 +1949,11 @@ export interface TestProgress {
   viewingSetup?: ViewingSetupDraft;
 }
 
-export const EMPTY_TESTS_STATE: TestsState = { records: {}, runCounts: {}, progress: {}, viewingSetups: [] };
+export const EMPTY_TESTS_STATE: TestsState = {
+  records: {},
+  runCounts: {},
+  progress: {},
+  viewingSetups: [],
+  welcomed: false,
+  breakPending: false,
+};

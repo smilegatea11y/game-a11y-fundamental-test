@@ -24,6 +24,7 @@ export const disabilityDomId = {
   affectedAreas: 'dis-areas',
   primaryTypes: 'dis-types',
   secondaryTypes: 'dis-types-more',
+  developmentalDetail: 'dis-types-developmental-input',
   severity: 'dis-severity',
   aspects: (group: AspectGroup) => `dis-aspects-${group}`,
   aspectOther: (group: AspectGroup) => `dis-aspects-${group}-other-input`,
@@ -114,6 +115,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
         registration,
         severity: registration === 'registered' ? prev.severity : null,
         types: registration === 'registered' ? prev.types : [],
+        developmentalDetail: registration === 'registered' ? prev.developmentalDetail : '',
         affectedAreas: registration === 'unregistered' ? prev.affectedAreas : [],
       };
       const stillNeeded =
@@ -150,8 +152,14 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
     setValue((prev) => {
       const types = checked ? [...prev.types, type] : prev.types.filter((t) => t !== type);
       const stillNeeded = groupsForTypes(types).all;
-      return pruneAspects({ ...prev, types }, stillNeeded);
+      // 발달장애를 끄면 딸린 자유 입력도 버린다. 보이지 않는 값이 CSV 로 나가면 안 된다.
+      const developmentalDetail = types.includes('developmental') ? prev.developmentalDetail : '';
+      return pruneAspects({ ...prev, types, developmentalDetail }, stillNeeded);
     });
+  }, []);
+
+  const setDevelopmentalDetail = useCallback((text: string) => {
+    setValue((prev) => ({ ...prev, developmentalDetail: text }));
   }, []);
 
   const setSeverity = useCallback((severity: DisabilitySeverity) => {
@@ -236,6 +244,13 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
           message: C.step1.typeMissing,
         });
       }
+      if (value.types.includes('developmental') && value.developmentalDetail.trim() === '') {
+        list.push({
+          key: 'developmental-detail',
+          targetId: disabilityDomId.developmentalDetail,
+          message: C.step1.developmentalMissing,
+        });
+      }
     } else if (value.affectedAreas.length === 0) {
       list.push({
         key: 'affectedAreas',
@@ -309,7 +324,12 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
     for (const [group, text] of Object.entries(value.aspectOtherByGroup)) {
       if (text !== undefined) aspectOtherByGroup[group as AspectGroup] = text.trim();
     }
-    return { ...value, aspectOtherByGroup, narrative: value.narrative.trim() };
+    return {
+      ...value,
+      aspectOtherByGroup,
+      developmentalDetail: value.developmentalDetail.trim(),
+      narrative: value.narrative.trim(),
+    };
   }, [value]);
 
   return {
@@ -320,6 +340,7 @@ export function useDisabilityForm(initial: DisabilityInfo | null) {
     setRegistration,
     toggleAffectedArea,
     toggleType,
+    setDevelopmentalDetail,
     setSeverity,
     toggleAspect,
     setAspectOther,

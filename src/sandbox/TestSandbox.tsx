@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ThemeToggle } from '../components/ui/ThemeToggle';
+import { AppHeader } from '../components/ui/AppHeader';
 import { SKIP_REASON_OPTIONS } from '../data/testCopy';
 import { useScreenSetup } from '../lib/useScreenSetup';
 import { TEST_COMPONENTS } from '../screens/tests/testComponents';
@@ -168,7 +168,6 @@ function SandboxResult({
       <h1 className="page__title" ref={headingRef} tabIndex={-1}>
         {test.shortTitle} 결과
       </h1>
-      <ThemeToggle />
 
       {outcome.kind === 'skipped' ? (
         <p className="notice">
@@ -237,7 +236,6 @@ function SandboxViewingSetup() {
       <h1 className="page__title" ref={headingRef} tabIndex={-1}>
         화면 맞추기 결과
       </h1>
-      <ThemeToggle />
       <dl className="detail-list">
         <dt>카드</dt>
         <dd>
@@ -278,3 +276,6 @@ function SandboxViewingSetup() {
     </main>
   );
 }
+
+/** 참여자 화면과 같은 머리 막대 (화면 밝기 포함) */
+export const SandboxHeader = AppHeader;

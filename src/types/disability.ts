@@ -5,18 +5,21 @@
  * 라벨 문구가 바뀌어도 이미 제출된 데이터의 의미가 흔들리지 않아야 한다.
  */
 
-/** 장애인복지법 시행령 기준 15개 유형. */
+/**
+ * 장애인복지법 시행령 기준 16개 유형을 15개 선택지로 받는다.
+ * 지적장애·자폐성장애는 '발달장애' 하나로 받고 어떤 장애인지는 글로 받는다
+ * (developmentalDetail).
+ */
 export type DisabilityType =
   // 기본 노출 (게임 접근성과 직접 연관성이 높은 7개)
   | 'vision'
   | 'hearing'
   | 'physical'
   | 'brainLesion'
-  | 'intellectual'
-  | 'autism'
+  | 'developmental'
+  | 'speech'
   | 'epilepsy'
   // "그 외 유형 보기"로 접어두는 8개
-  | 'speech'
   | 'facial'
   | 'kidney'
   | 'heart'
@@ -123,6 +126,12 @@ export interface DisabilityInfo {
    */
   aspectSideByKey: Record<string, BodySide>;
 
+  /**
+   * 1단계 (등록자) — '발달장애'를 골랐을 때 어떤 장애인지 (필수, 자유 입력).
+   * 고르지 않았으면 빈 문자열이다.
+   */
+  developmentalDetail: string;
+
   /** 2단계 — "색을 구분하기 어려움"을 골랐을 때 어떤 색이 어려운지. 고르지 않았으면 null */
   colorVisionType: ColorVisionType | null;
 
@@ -133,6 +142,7 @@ export interface DisabilityInfo {
 export const EMPTY_DISABILITY_INFO: DisabilityInfo = {
   registration: null,
   types: [],
+  developmentalDetail: '',
   severity: null,
   affectedAreas: [],
   aspectsByGroup: {},

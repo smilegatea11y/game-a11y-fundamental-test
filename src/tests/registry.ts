@@ -44,6 +44,11 @@ export interface TestDefinition {
   id: TestId;
   /** 진행 표시·로그에 쓰는 짧은 이름 */
   shortTitle: string;
+  /**
+   * 안내 읽기·연습을 포함한 대략 시간(초). 시작 전 화면과 테스트 사이 화면에서 "약 N분"으로만 쓴다.
+   * ⚠️ 설계 때 잡은 값이다 (docs/test-candidates.md 출제 표). 시범 운영에서 실측해 고칠 것
+   */
+  seconds: number;
   assign: AssignmentRule;
   /**
    * 결과가 화면 크기·거리에 따라 달라지는 시각 테스트. 이 중 첫 테스트 앞에서 화면 맞추기를
@@ -70,34 +75,34 @@ const cannotHear = (info: DisabilityInfo) => {
 
 export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   /* ── 공통 ── */
-  { id: 'reactionTime', shortTitle: '반응속도', assign: { common: true } },
-  { id: 'choiceReaction', shortTitle: '선택 반응속도', assign: { common: true } },
-  { id: 'pointing', shortTitle: '조준 클릭', assign: { common: true } },
-  { id: 'keyCombo', shortTitle: '키 조합', assign: { common: true } },
+  { id: 'reactionTime', shortTitle: '반응속도', seconds: 90, assign: { common: true } },
+  { id: 'choiceReaction', shortTitle: '선택 반응속도', seconds: 90, assign: { common: true } },
+  { id: 'pointing', shortTitle: '조준 클릭', seconds: 90, assign: { common: true } },
+  { id: 'keyCombo', shortTitle: '키 조합', seconds: 90, assign: { common: true } },
 
   /* ── 조작: 연타·누르고 떼기는 묶음 전체 (둘 다 1분 안팎이라 양상별로 가르지 않는다) ── */
-  { id: 'tapping', shortTitle: '연타', assign: { anyIn: 'motorAspects' } },
-  { id: 'holdRelease', shortTitle: '누르고 떼기', assign: { anyIn: 'motorAspects' } },
+  { id: 'tapping', shortTitle: '연타', seconds: 60, assign: { anyIn: 'motorAspects' } },
+  { id: 'holdRelease', shortTitle: '누르고 떼기', seconds: 60, assign: { anyIn: 'motorAspects' } },
   /* 정밀 조작: 떨림·정밀 조준·불수의 운동 + 기타 (조작 "기타"는 묶음 전체를 낸다) */
   {
     id: 'precision',
-    shortTitle: '정밀 조작',
+    shortTitle: '정밀 조작', seconds: 210,
     assign: { aspects: { motorAspects: ['tremor', 'preciseAim', 'involuntary', 'other'] } },
   },
   /* 표적 따라가기: 정밀 조작과 같은 양상 (움직이는 표적에 조준 유지) */
   {
     id: 'tracking',
-    shortTitle: '표적 따라가기',
+    shortTitle: '표적 따라가기', seconds: 120,
     assign: { aspects: { motorAspects: ['tremor', 'preciseAim', 'involuntary', 'other'] } },
   },
 
   /* ── 청각: 시리즈 전체 ── */
-  { id: 'hearing', shortTitle: '청각', assign: { anyIn: 'hearingAspects', unless: cannotHear } },
+  { id: 'hearing', shortTitle: '청각', seconds: 360, assign: { anyIn: 'hearingAspects', unless: cannotHear } },
 
   /* ── 시각: 양상별 ── */
   {
     id: 'visualField',
-    shortTitle: '표적 찾기',
+    shortTitle: '표적 찾기', seconds: 90,
     vision: true,
     assign: {
       aspects: {
@@ -107,13 +112,13 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   },
   {
     id: 'fieldExtent',
-    shortTitle: '보이는 범위',
+    shortTitle: '보이는 범위', seconds: 180,
     vision: true,
     assign: { aspects: { visionAspects: ['hemianopia', 'peripheralLoss'] } },
   },
   {
     id: 'seeing',
-    shortTitle: '보기',
+    shortTitle: '보기', seconds: 180,
     vision: true,
     assign: {
       aspects: {
@@ -131,7 +136,7 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   },
   {
     id: 'text',
-    shortTitle: '글자 보기',
+    shortTitle: '글자 보기', seconds: 210,
     vision: true,
     assign: {
       aspects: { visionAspects: ['lowVision', 'smallText', 'lowContrast', 'glare', ...VISION_OTHER] },
@@ -139,7 +144,7 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   },
   {
     id: 'color',
-    shortTitle: '색 구분',
+    shortTitle: '색 구분', seconds: 120,
     vision: true,
     assign: { aspects: { visionAspects: ['colorVision'] } },
   },
@@ -147,7 +152,7 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   /* ── 인지: 양상별 + 뇌병변 기본 ── */
   {
     id: 'goNoGo',
-    shortTitle: '누를 때와 참을 때',
+    shortTitle: '누를 때와 참을 때', seconds: 120,
     assign: {
       aspects: { cognitiveAspects: ['reactionSpeed', 'suddenPrompt', ...COGNITIVE_OTHER] },
       brainLesionDefault: true,
@@ -155,7 +160,7 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   },
   {
     id: 'vigilance',
-    shortTitle: '지속 집중',
+    shortTitle: '지속 집중', seconds: 180,
     assign: {
       aspects: {
         cognitiveAspects: ['sustainedFocus', ...COGNITIVE_OTHER],
@@ -166,12 +171,12 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   },
   {
     id: 'flanker',
-    shortTitle: '방해 속 판단',
+    shortTitle: '방해 속 판단', seconds: 60,
     assign: { aspects: { cognitiveAspects: ['manyElements', 'suddenPrompt'] } },
   },
   {
     id: 'corsi',
-    shortTitle: '위치 순서 기억',
+    shortTitle: '위치 순서 기억', seconds: 150,
     assign: {
       aspects: { cognitiveAspects: ['memory', 'learningTime', ...COGNITIVE_OTHER] },
       brainLesionDefault: true,
@@ -179,7 +184,7 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   },
   {
     id: 'ruleSwitch',
-    shortTitle: '규칙 바꾸기',
+    shortTitle: '규칙 바꾸기', seconds: 150,
     assign: {
       aspects: { cognitiveAspects: ['learningTime', 'complexInstruction'] },
     },
@@ -192,7 +197,7 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
    */
   {
     id: 'subtitle',
-    shortTitle: '자막 읽기',
+    shortTitle: '자막 읽기', seconds: 180,
     assign: {
       anyIn: ['hearingAspects', 'speechAspects'],
       aspects: { cognitiveAspects: ['difficultWords', 'longSentence'] },
@@ -200,7 +205,7 @@ export const TEST_DEFINITIONS: readonly TestDefinition[] = [
   },
   {
     id: 'token',
-    shortTitle: '지시 따르기',
+    shortTitle: '지시 따르기', seconds: 300,
     assign: { aspects: { cognitiveAspects: ['complexInstruction'] } },
   },
 ];
@@ -256,6 +261,24 @@ export function assignmentReasons(draft: SessionDraft): Partial<Record<TestId, A
 /** 이 참여자가 할 테스트 목록 (순서 유지) */
 export function testPlanFor(draft: SessionDraft): TestDefinition[] {
   return TEST_DEFINITIONS.filter((test) => reasonsFor(test, draft).length > 0);
+}
+
+/** 화면 맞추기 대략 시간(초). 시각 테스트가 하나라도 있으면 한 번 더한다 */
+const VIEWING_SETUP_SECONDS = 60;
+
+/**
+ * 테스트 목록의 대략 시간(분). 10분까지는 1분 단위, 그 위로는 5분 단위로 올린다 —
+ * 길수록 사람마다 차이가 커서 1분 단위로 적으면 약속처럼 읽힌다. 짧을 때 5분 단위로
+ * 올리면 테스트를 끝내도 남은 시간이 줄지 않아 보인다.
+ * 아직 화면 맞추기를 안 했으면 includeViewingSetup 으로 더한다.
+ */
+export function estimatedMinutes(tests: readonly TestDefinition[], includeViewingSetup: boolean): number {
+  const seconds =
+    tests.reduce((sum, t) => sum + t.seconds, 0) +
+    (includeViewingSetup && tests.some((t) => t.vision) ? VIEWING_SETUP_SECONDS : 0);
+  if (seconds === 0) return 0;
+  const minutes = Math.ceil(seconds / 60);
+  return minutes <= 10 ? minutes : Math.ceil(minutes / 5) * 5;
 }
 
 /** 아직 끝내지도 건너뛰지도 않은 첫 테스트. 다 끝났으면 null. */

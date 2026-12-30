@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { LiveRegion } from '../../components/a11y/LiveRegion';
 import { SaveStatus } from '../../components/a11y/SaveStatus';
 import { StepBackButton } from '../../components/ui/StepBackButton';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import { SUBMISSION_INFO } from '../../data/consentItems';
 import { SUBMIT_COPY as C } from '../../data/submitCopy';
 import { buildResultFilename, toCsv } from '../../lib/csv';
@@ -85,7 +84,6 @@ export function SubmitScreen({ session, onErased }: SubmitScreenProps) {
       <h1 className="page__title" ref={headingRef} tabIndex={-1}>
         {C.title}
       </h1>
-      <ThemeToggle />
       <SaveStatus state={session.saveState} error={session.saveError} />
 
       <p className="section__lead">{C.lead}</p>
@@ -200,7 +198,6 @@ export function FinishedScreen() {
         <span aria-hidden="true">✓ </span>
         {C.finished.title}
       </h1>
-      <ThemeToggle />
       {C.finished.body.map((line) => (
         <p className="section__lead" key={line}>
           {line}

@@ -20,11 +20,11 @@
  */
 
 /**
- * 참여 경로코드. P 패널 / A 앨라이 / G 글로벌 법규 대응 당사자 자문 / O 기타.
+ * 참여 경로코드. P 패널 / A 앨라이 / G 글로벌 법규 대응 당사자 자문 / T 게임 접근성 테스터 / O 기타.
  * 코드를 추가하면 basicInfoFields 의 PATH_CODE_BY_ENROLLMENT, SYSTEM_SPEC 3-1,
  * 관리대장 엑셀의 경로코드 표를 함께 바꾼다.
  */
-export type PathCode = 'P' | 'A' | 'G' | 'O';
+export type PathCode = 'P' | 'A' | 'G' | 'T' | 'O';
 
 /**
  * 무작위 자리에 쓰는 글자 31종.
@@ -37,7 +37,7 @@ const RANDOM_LENGTH = 6;
 
 /** 생성한 ID 가 맞는 모양인지. 저장된 초안을 다시 읽을 때 쓴다. */
 export const PARTICIPANT_ID_PATTERN = new RegExp(
-  `^GA11Y-[PAGO]\\d{2}-[${ID_ALPHABET}]{${RANDOM_LENGTH}}$`,
+  `^GA11Y-[PAGTO]\\d{2}-[${ID_ALPHABET}]{${RANDOM_LENGTH}}$`,
 );
 
 export const PARTICIPANT_ID_EXAMPLE = 'GA11Y-P26-7KQ3XM';

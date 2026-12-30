@@ -4,6 +4,7 @@ import { DeviceSpecScreen } from './screens/deviceSpec/DeviceSpecScreen';
 import { DisabilityScreen } from './screens/disability/DisabilityScreen';
 import { FinishedScreen, SubmitScreen } from './screens/submit/SubmitScreen';
 import { TestsScreen } from './screens/tests/TestsScreen';
+import { AppHeader } from './components/ui/AppHeader';
 import { useState } from 'react';
 import { useStepHistory } from './lib/useStepHistory';
 import { useSession } from './state/useSession';
@@ -111,6 +112,7 @@ export function App() {
       <a className="skip-link visually-hidden-focusable" href="#main">
         본문으로 건너뛰기
       </a>
+      <AppHeader />
       {renderScreen()}
     </>
   );

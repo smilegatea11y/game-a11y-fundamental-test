@@ -4,7 +4,7 @@
  * 값은 코드(영문 키)로 저장하고 화면 라벨은 data/deviceSpecFields.ts 에 둔다.
  */
 
-export type OperatingSystem = 'win10' | 'win11' | 'macos' | 'linux' | 'other' | 'unknown';
+export type OperatingSystem = 'win10' | 'win11' | 'macos' | 'other' | 'unknown';
 
 export type ScreenSize =
   | 'laptopBuiltIn'

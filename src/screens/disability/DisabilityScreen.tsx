@@ -7,7 +7,6 @@ import { OptionGroup } from '../../components/ui/OptionGroup';
 import { StepBackButton } from '../../components/ui/StepBackButton';
 import { TextArea } from '../../components/ui/TextArea';
 import { TextField } from '../../components/ui/TextField';
-import { ThemeToggle } from '../../components/ui/ThemeToggle';
 import {
   AFFECTED_AREA_OPTIONS,
   ASPECT_GROUP_MAP,
@@ -91,15 +90,27 @@ export function DisabilityScreen({ session, onComplete }: DisabilityScreenProps)
    * 시각적으로 알아채기 어렵다. 포커스는 빼앗지 않는다.
    */
   const previousGroups = useRef<AspectGroup[]>(form.activeGroups);
+  /*
+   * '발달장애'를 고르면 바로 아래에 입력란이 생긴다. 같은 순간 2단계 질문도 생기므로
+   * 두 알림을 한 문장으로 합친다 — 따로 넣으면 뒤엣것이 앞엣것을 덮는다.
+   */
+  const hadDevelopmental = useRef(form.value.types.includes('developmental'));
   useEffect(() => {
     const added = form.activeGroups.filter((g) => !previousGroups.current.includes(g));
     previousGroups.current = form.activeGroups;
+    const hasDevelopmental = form.value.types.includes('developmental');
+    const developmentalAppeared = hasDevelopmental && !hadDevelopmental.current;
+    hadDevelopmental.current = hasDevelopmental;
+
+    const parts: string[] = [];
+    if (developmentalAppeared) parts.push(C.step1.developmentalRevealed);
     if (added.length > 0) {
-      setAnnouncement(
+      parts.push(
         `2단계에 ${added.map((g) => ASPECT_GROUP_MAP[g].title).join(', ')} 질문이 추가되었습니다.`,
       );
     }
-  }, [form.activeGroups]);
+    if (parts.length > 0) setAnnouncement(parts.join(' '));
+  }, [form.activeGroups, form.value.types]);
 
   /**
    * 접힌 "그 외 유형"에 선택된 항목이 있으면 펼친 상태로 시작한다.
@@ -130,8 +141,6 @@ export function DisabilityScreen({ session, onComplete }: DisabilityScreenProps)
       <h1 className="page__title" ref={headingRef} tabIndex={-1}>
         장애 정보
       </h1>
-
-      <ThemeToggle />
 
       <SaveStatus state={session.saveState} error={session.saveError} />
 
@@ -200,6 +209,19 @@ export function DisabilityScreen({ session, onComplete }: DisabilityScreenProps)
                 options={PRIMARY_TYPE_OPTIONS}
                 selected={form.value.types}
                 onToggle={form.toggleType}
+                renderRevealed={(type) =>
+                  type === 'developmental' ? (
+                    <TextField
+                      id={domId.developmentalDetail}
+                      label={C.step1.developmentalLabel}
+                      hint={C.step1.developmentalHint}
+                      value={form.value.developmentalDetail}
+                      onChange={form.setDevelopmentalDetail}
+                      error={form.errorFor('developmental-detail')}
+                      required
+                    />
+                  ) : null
+                }
               />
 
               {/*
@@ -242,7 +264,6 @@ export function DisabilityScreen({ session, onComplete }: DisabilityScreenProps)
             />
           ) : null}
         </section>
-
 
         {/* ── 2단계 ─────────────────────────────────────────────────────── */}
         {form.activeGroups.length > 0 ? (
