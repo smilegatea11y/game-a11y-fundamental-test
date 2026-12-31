@@ -1,5 +1,6 @@
 import type { InputKind, RuleOutcome, RuleSide, RuleStoppedAt, RuleTrial } from '../../types/tests';
 import { round1 } from '../stats';
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import { CARDS, TIMING, firstBlock, nextStep, sideOfKey } from './config';
 import type { BlockSpec, CardSet, RulePlan } from './config';
@@ -49,6 +50,8 @@ export interface RuleSwitchMessages {
   early: string;
   /** 멈춘 경우와 끝까지 한 경우 모두 같은 문구 */
   end: string;
+  /** 답이 아닌 키를 눌렀을 때 잠깐 띄운다 (keyHint.ts) */
+  otherKey: string;
 }
 
 export type AbortCause = 'user' | 'focusLost';
@@ -108,6 +111,7 @@ export function createRuleSwitchRunner(
     el.feedback.textContent = '';
     if (text) el.feedback.textContent = text;
   };
+  const keyHint = createKeyHint(el.feedback);
   const setProgress = () => {
     el.progress.textContent = messages.progress(block.kind, blockTrials.length, block.trials.length);
   };
@@ -269,6 +273,8 @@ export function createRuleSwitchRunner(
     if (event.repeat) return; // 누르고 있는 키의 반복 입력은 반응이 아니다
     const code = event.code || event.key;
     const side = sideOfKey(code);
+    // 그림이 떠 있는데 답이 아닌 키를 누르면 쓸 수 있는 키를 알려 준다. 답으로 세지 않는 것은 그대로
+    if (side === null && state === 'stimulus' && !isModifierKey(event)) keyHint.show(messages.otherKey);
     respond(side, side !== null, 'keyboard', code, eventTime(event));
   };
 
@@ -318,6 +324,7 @@ export function createRuleSwitchRunner(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     frames.stop();
+    keyHint.dispose();
   };
 
   const finish = (stoppedAt: RuleStoppedAt) => {

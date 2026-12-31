@@ -846,6 +846,26 @@
   margin-top: -44px;
 }
 
+/*
+ * "안 보여요" 칸 (see-v2): 오른쪽 아래 구석. 고리(가운데, 최대 200px)와 아래 화살표 칸(가운데)에서
+ * 떨어져 있다. 글자는 자극이 아니라 안내라 본문 크기 이상으로 둔다
+ */
+.sg-answer--none {
+  right: 16px;
+  bottom: 16px;
+  width: auto;
+  min-width: 180px;
+  padding: 0 20px;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 28px;
+}
+
+.sg-answer__key {
+  font-size: 20px;
+  font-weight: 500;
+}
+
 .sg-arena[data-bg='light'] .sg-answer {
   border-color: #6b6b6b;
   background: #fafafa;

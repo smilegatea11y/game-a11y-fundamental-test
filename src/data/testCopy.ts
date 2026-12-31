@@ -66,6 +66,24 @@ export const TEST_COMMON_COPY = {
     byUser: '테스트를 그만두었습니다. 기록된 것은 없습니다. 준비되면 연습부터 다시 시작해 주세요.',
     byFocusLost:
       '다른 창이나 탭으로 이동해서 테스트를 멈췄습니다. 기록된 것은 없습니다. 준비되면 연습부터 다시 시작해 주세요.',
+    /** 방금 Windows 키나 Print Screen 키를 눌러 멈췄을 때 (tests/systemKeys.ts) */
+    bySystemKey:
+      'Windows 키나 Print Screen 키를 눌러 컴퓨터가 다른 화면을 띄우는 바람에 테스트를 멈췄습니다. 기록된 것은 없습니다. 측정 중에는 이 두 키를 누르지 마세요. 준비되면 연습부터 다시 시작해 주세요.',
+    bySystemKeyPart:
+      'Windows 키나 Print Screen 키를 눌러 컴퓨터가 다른 화면을 띄우는 바람에 이 부분을 멈췄습니다. 앞에서 끝낸 부분은 저장되어 있습니다. 측정 중에는 이 두 키를 누르지 마세요. 준비되면 다시 시작해 주세요.',
+  },
+
+  /**
+   * "아무 키나" 누르는 테스트에서 빼야 할 키 (2026-12-31). 운영체제·키보드가 먼저 가져가
+   * 웹페이지가 막을 수 없다 — Windows 키는 시작 메뉴, Print Screen 키는 화면 캡처 도구가 떠서
+   * 테스트가 멈추고, Fn 키는 컴퓨터에 아무 신호도 가지 않는다. 안내 화면 "이렇게 하세요" 면
+   * 안에 키 모양으로 따로 강조하고(AnyKeyExceptions), 측정 화면의 누르는 방법 줄 끝에도 붙인다.
+   */
+  anyKey: {
+    title: '이 세 키는 빼고 눌러 주세요',
+    keys: ['Windows', 'Print Screen', 'Fn'],
+    why: 'Windows 키와 Print Screen 키는 컴퓨터가 다른 화면을 띄워 테스트가 멈춥니다. Fn 키는 눌러도 컴퓨터에 전달되지 않습니다.',
+    short: '(Windows·Print Screen·Fn 키 빼고)',
   },
 
   skip: {
@@ -205,7 +223,7 @@ export const VIGILANCE_COPY = {
     sensitiveNote: '원이 몇 초에 한 번 노랗게 켜졌다가 누르면 꺼집니다. 깜빡이지는 않습니다.',
   },
 
-  /** 반응 영역 안에 크게 띄우는 문구. "너무 빨랐어요"는 연습에서만 알려 준다 */
+  /** 반응 영역 안에 크게 띄우는 문구. "너무 빨랐어요"는 연습·본측정 모두 알려 준다 (pvtb-v2) */
   arena: {
     practice: '연습!',
     main: '이제 측정합니다',
@@ -248,6 +266,8 @@ export const FLANKER_COPY = {
     error: '반대 방향이에요. 가운데만 보세요',
     miss: '더 빨리 눌러 주세요',
     early: '너무 빨랐어요!',
+    /** 답이 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: '← 또는 → 키를 누르세요',
   },
 
   run: {
@@ -282,6 +302,8 @@ export const CORSI_COPY = {
     go: '순서대로 누르세요',
     correct: '맞았어요!',
     wrong: '순서가 달라요',
+    /** 칸과 짝지은 키가 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: '숫자패드 또는 Q W E · A S D · Z X C 키를 누르세요',
   },
 
   run: {
@@ -334,6 +356,8 @@ export const RULE_SWITCH_COPY = {
     miss: '시간이 지났어요',
     early: '너무 빨랐어요!',
     end: '이 테스트를 마쳤습니다',
+    /** 답이 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: '← 또는 → 키를 누르세요',
   },
 
   run: {
@@ -552,6 +576,11 @@ export const SUBTITLE_COPY = {
     /** 연습에서만 */
     correct: '맞았어요',
     answer: (correct: string) => `정답은 "${correct}"입니다`,
+    /** 지금 쓸 수 없는 키를 눌렀을 때 잠깐 */
+    otherKey: {
+      reading: '다 읽었으면 Space 키나 Enter 키를 누르세요',
+      question: '1 · 2 · 3 · 4 키로 고르세요',
+    },
   },
 
   run: {
@@ -613,6 +642,11 @@ export const TOKEN_COPY = {
     finish: '다 했어요 (Enter)',
     /** 지시가 사라진 뒤 띠에 남는 안내 (지시 자체는 다시 보여 주지 않는다) */
     actHint: '지시대로 조각을 누르세요',
+    /** 지금 쓸 수 없는 키를 눌렀을 때 잠깐 */
+    otherKey: {
+      card: 'Space 키나 Enter 키를 누르세요',
+      acting: '방향키로 고르고 Space 키로 누르세요. 다 했으면 Enter 키',
+    },
     /** 원문 절차: 틀리면 한 번 더 (1~5부분, 연습). 맞고 틀림을 말하지 않는다 */
     retry: '같은 지시를 한 번 더 보여 드릴게요.',
     /** 연습에서만 */
@@ -706,8 +740,8 @@ export const SEEING_COPY = {
   intro: {
     lead: "'C' 모양 고리가 트인 쪽을 고르는 테스트입니다. 세 부분을 이어서 합니다.",
     facts: (parts: number, minutes: number) => [`${parts}부분`, `약 ${minutes}분`],
-    how: '트인 쪽 방향키를 누르거나, 그쪽 화살표 칸을 클릭하세요.',
-    notes: ['잘 안 보이면 짐작해서 고르세요.'],
+    how: '트인 쪽 방향키를 누르거나, 그쪽 화살표 칸을 클릭하세요. 고리가 아예 안 보이면 Space 키나 "안 보여요" 칸을 누르세요.',
+    notes: ['고리가 보이면 트인 쪽이 확실하지 않아도 짐작해서 고르세요.'],
     resumeLead: '이어서 합니다. 앞에서 끝낸 부분은 저장되어 있습니다.',
     start: '테스트 시작하기',
     resume: '이어서 하기',
@@ -739,7 +773,11 @@ export const SEEING_COPY = {
   counts: (practice: number, max: number) => `연습 ${practice}회 → 최대 ${max}회`,
 
   run: {
-    method: '트인 쪽: 방향키 또는 화살표 칸 클릭',
+    method: '트인 쪽: 방향키 또는 화살표 칸 클릭 · 안 보이면: Space',
+    /** 답이 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: '방향키(↑ ↓ ← →)나 Space 키를 누르세요',
+    /** 오른쪽 아래 "안 보여요" 칸 */
+    unseen: { label: '안 보여요', key: 'Space' },
     opening: { practice: '연습!', main: '이제 측정합니다' },
     progressPractice: (done: number, total: number) => `연습 ${done} / ${total}`,
     progressMax: (done: number, max: number) => `본측정 ${done} / 최대 ${max}`,
@@ -747,7 +785,7 @@ export const SEEING_COPY = {
     was: { up: '트인 곳은 위였어요', down: '트인 곳은 아래였어요', left: '트인 곳은 왼쪽이었어요', right: '트인 곳은 오른쪽이었어요' },
     arrows: { up: '↑', down: '↓', left: '←', right: '→' },
     arenaLabel:
-      "보기 영역. 'C' 모양 고리가 트인 쪽을 방향키로 누르거나 화면 가장자리의 화살표 칸을 클릭하세요. Esc 키를 누르면 그만둡니다.",
+      "보기 영역. 'C' 모양 고리가 트인 쪽을 방향키로 누르거나 화면 가장자리의 화살표 칸을 클릭하세요. 고리가 안 보이면 Space 키를 누르세요. Esc 키를 누르면 그만둡니다.",
   },
 } as const;
 
@@ -878,6 +916,8 @@ export const COLOR_COPY = {
 
   run: {
     method: '다른 영역: 방향키 또는 그쪽 클릭',
+    /** 답이 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: '방향키(↑ ↓ ← →)를 누르세요',
     methodMarkers: '색이 다른 표시: 방향키 또는 그쪽 클릭',
     opening: { practice: '연습!', main: '이제 측정합니다' },
     progressPractice: (done: number, total: number) => `연습 ${done} / ${total}`,
@@ -891,7 +931,7 @@ export const COLOR_COPY = {
 
   /** 색 변화 알아채기 — 반응속도 테스트와 같은 엔진·문구 */
   change: {
-    method: '색이 바뀌면: 아무 키나 마우스 버튼',
+    method: `색이 바뀌면: 아무 키나 마우스 버튼 ${TEST_COMMON_COPY.anyKey.short}`,
     falseStart: '너무 빨랐어요!',
     tooManyFalseStarts: '이번 회차는 넘어갑니다',
     miss: '시간이 지났어요',
@@ -987,6 +1027,8 @@ export const TAPPING_COPY = {
       sustained: '본측정 2 / 2',
     },
     countdown: (seconds: number) => `${seconds}초`,
+    /** Space 가 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: 'Space 키를 누르세요',
     arenaLabel: '연타 영역. 스페이스바를 누르면 시작, Esc 키는 그만두기.',
   },
 } as const;
@@ -1010,6 +1052,8 @@ export const HOLD_RELEASE_COPY = {
     opening: (practice: boolean) => (practice ? '연습 · 스페이스바를 누르세요' : '스페이스바를 누르세요'),
     ready: '스페이스바를 누르세요',
     full: '떼세요!',
+    /** Space 가 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: 'Space 키를 누르세요',
     /** 막대 오른쪽 끝 칸의 글자 */
     endZone: '떼기',
   },
@@ -1122,6 +1166,8 @@ export const HEARING_RUN_COPY = {
   noResponse: '다음 소리로 넘어갑니다',
   direction: {
     method: '왼쪽이면 ←, 오른쪽이면 →',
+    /** 답이 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: '← 또는 → 키를 누르세요',
     left: '← 왼쪽',
     right: '오른쪽 →',
     /** 연습에서만. 맞고 틀림이 아니라 무슨 소리였는지 */
@@ -1131,12 +1177,14 @@ export const HEARING_RUN_COPY = {
   },
   effect: {
     method: '들린 소리를 1·2·3 으로 고르세요',
+    /** 답이 아닌 키를 눌렀을 때 잠깐 */
+    otherKey: '1 · 2 · 3 키를 누르세요',
     was: (label: string) => `${label}였어요`,
     arenaLabel:
       '효과음 영역. 1 올라가는 소리, 2 내려가는 소리, 3 두 번 울리는 소리. 숫자 키나 마우스로 고르세요. Esc 키는 그만두기.',
   },
   tone: {
-    method: '들리면 아무 키나 마우스 버튼',
+    method: `들리면 아무 키나 마우스 버튼 ${TEST_COMMON_COPY.anyKey.short}`,
     practiceMiss: '방금 소리가 났어요. 들리면 바로 누르세요',
     progressMain: (index: number, total: number) => `높이 ${index} / ${total}`,
     arenaLabel: '작은 소리 영역. 소리가 들리면 키보드의 아무 키나 마우스 버튼을 누르세요. Esc 키는 그만두기.',
@@ -1156,7 +1204,7 @@ export const SOUND_REACTION_COPY = {
   run: {
     practiceHeading: '연습',
     mainHeading: '본측정',
-    method: '소리가 나면 아무 키나 마우스 버튼을 누르세요',
+    method: `소리가 나면 아무 키나 마우스 버튼을 누르세요 ${TEST_COMMON_COPY.anyKey.short}`,
     progress: (label: string, done: number, total: number) => `${label} ${done} / ${total}`,
     arenaLabel: '반응 영역. 소리가 나면 키보드의 아무 키나 마우스 버튼을 누르세요. Esc 키를 누르면 그만둡니다.',
   },

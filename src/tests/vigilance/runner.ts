@@ -15,6 +15,7 @@ import type { VigilanceRunConfig } from './config';
  *  - Esc 는 그만두기, 창·탭을 벗어나도 그만둔다
  *
  *  진행: 시작 문구 → [빈 화면 1~4초 → 신호 → 누름(또는 30초)] 되풀이 → 3분이 되면 끝
+ *  빈 화면에서 누르면 빈 화면을 처음부터 다시 기다린다 (연타로 신호를 낚지 못하게, pvtb-v2)
  *  빈 화면 1~4초의 앞 1초는 원본의 "반응시간 표시" 자리다. 우리는 숫자를 보여 주지 않는다.
  * ─────────────────────────────────────────────────────────────────────────────
  */
@@ -53,7 +54,8 @@ export interface VigilanceRunner {
   destroy: () => void;
 }
 
-type State = 'idle' | 'opening' | 'isi' | 'stimulus' | 'done';
+/** ending = 마지막 안내를 보여 주고 끝내는 중. 누름은 세기만 하고 다시 기다리지 않는다 */
+type State = 'idle' | 'opening' | 'isi' | 'stimulus' | 'ending' | 'done';
 
 /** 마우스 옆 버튼(뒤로·앞으로). 누르면 브라우저가 이전 페이지로 가 버린다 */
 const NAV_MOUSE_BUTTONS = new Set([3, 4]);
@@ -75,6 +77,8 @@ export function createVigilanceRunner(
   // 이번 회차
   let isiMs = 0;
   let pressesBefore = 0;
+  /** 빈 화면을 새로 시작할 때마다 바뀐다. 이미 신호를 켜려던 프레임이 다시 시작 뒤에 켜지 않게 */
+  let isiToken = 0;
   /** 신호 표시 시각. 켠 직후 다음 프레임까지는 null */
   let onsetAt: number | null = null;
 
@@ -109,9 +113,15 @@ export function createVigilanceRunner(
 
   /** 빈 화면을 시작한다. 3분 안에 다음 신호를 낼 수 없으면 3분이 되는 때에 끝낸다 */
   const beginIsi = () => {
+    pressesBefore = 0;
+    armIsi();
+  };
+
+  /** 빈 화면 시간을 새로 뽑아 기다린다. 빈 화면에서 누르면 이것만 다시 부른다 */
+  const armIsi = () => {
     clearTimer();
     state = 'isi';
-    pressesBefore = 0;
+    isiToken += 1;
     isiMs = Math.round(config.isiMinMs + Math.random() * (config.isiMaxMs - config.isiMinMs));
     const now = performance.now();
     if (now + isiMs >= endAt()) {
@@ -123,8 +133,9 @@ export function createVigilanceRunner(
 
   const showStimulus = () => {
     timer = undefined;
+    const token = isiToken;
     requestAnimationFrame(() => {
-      if (state !== 'isi') return; // 그사이 멈췄다
+      if (state !== 'isi' || token !== isiToken) return; // 그사이 멈췄거나 빈 화면을 다시 시작했다
       setStimulus(true);
       state = 'stimulus';
       onsetAt = null;
@@ -156,7 +167,7 @@ export function createVigilanceRunner(
       if (message) {
         // 연습 마지막 회차의 안내는 보여 주고 끝낸다
         flash(message, config.feedbackMs);
-        state = 'isi';
+        state = 'ending';
         timer = window.setTimeout(finish, config.feedbackMs);
         return;
       }
@@ -177,9 +188,14 @@ export function createVigilanceRunner(
 
   const respond = (inputKind: InputKind, detail: string, at: number) => {
     if (state === 'isi') {
-      // 신호 없이 누름 = 너무 빠름. 신호 시각은 바꾸지 않는다
+      // 신호 없이 누름 = 너무 빠름. 빈 화면을 처음부터 다시 기다린다 (연타로 신호를 낚지 못하게)
       pressesBefore += 1;
       if (config.feedback) flash(messages.early, config.feedbackMs);
+      armIsi();
+      return;
+    }
+    if (state === 'ending') {
+      pressesBefore += 1;
       return;
     }
     if (state !== 'stimulus') return; // 시작 문구 중 입력은 무시한다
@@ -265,7 +281,7 @@ export function createVigilanceRunner(
   const finish = () => {
     if (state === 'done') return;
     // 마지막 신호 뒤 빈 화면에서 누른 것. 아직 다음 신호가 없어 회차에 붙일 수 없다
-    const trailingPresses = state === 'isi' ? pressesBefore : 0;
+    const trailingPresses = state === 'isi' || state === 'ending' ? pressesBefore : 0;
     state = 'done';
     clearTimer();
     clearMessageTimer();

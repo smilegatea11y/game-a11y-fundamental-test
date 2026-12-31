@@ -13,13 +13,19 @@ import type { StaircaseConfig } from '../hearing/staircase';
  *  - 계단법 (청각 H2·H3-2 와 같은 엔진): 첫 반전 전 4 (×2.5), 그 뒤 2-down 1-up 2 (×1.58),
  *    반전 4번·마지막 2번 평균, 최대 14회. 4지선다 모의 실험에서 평균 약 12회, 역치 없음 6% 안팎
  *  - 제한 시간 없음 — 고리는 답할 때까지 남는다. 걸린 시간은 참고로만 남긴다
+ *  - "안 보여요"(Space 키 또는 오른쪽 아래 칸)를 고를 수 있다 (see-v2, 2026-12-31). 계단법에서는
+ *    틀림으로 치고 회차에 passed 로 따로 남긴다. 4지선다의 표준은 억지로 고르게 하는 것이지만,
+ *    고리가 아예 안 보이는데 찍게 하는 것이 참여자에게 더 나쁘다고 판단했다 (우리가 정한 값).
+ *    성향(신중한 사람이 더 자주 누름)이 섞이지 않게 안내에서 "트인 쪽이 확실하지 않으면 짐작해서
+ *    고르고, 고리가 아예 안 보일 때만" 누르라고 한다. 짐작으로 맞힐 확률(25%)이 빠지므로
+ *    see-v1 역치와는 조금 다를 수 있다 — 판 이름으로 구분한다
  *  - 색은 고정 회색값. 화면 밝기 선택·고대비 모드에 바뀌지 않는다 (stimulus.css 원칙)
  *  - 모니터 보정은 하지 않는다 (test-candidates 0-4). px 로 재고, 배율·화면 크기를 남겨
  *    시스템 B 에서 기기사양(화면 크기·해상도·거리)과 함께 환산한다
  *  바꾸면 SEEING_PROTOCOL 을 올린다.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-export const SEEING_PROTOCOL = 'see-v1';
+export const SEEING_PROTOCOL = 'see-v2';
 export const SEEING_SERIES_PROTOCOL = 'seeing-v1';
 
 export const SEEING_PARTS: readonly SeeingPartId[] = ['size', 'contrastDark', 'contrastLight'];

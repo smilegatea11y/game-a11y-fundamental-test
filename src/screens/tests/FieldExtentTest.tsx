@@ -78,7 +78,6 @@ export function FieldExtentTest({
         opening: practice ? C.arena.practice : C.arena.main,
         early: C.arena.early,
       },
-      { feedback: practice },
       {
         onAbort: (cause) => {
           setStopped(cause);
@@ -169,6 +168,7 @@ export function FieldExtentTest({
         <TestIntro
           stopped={stopped}
           stopNoticeRef={stopNoticeRef}
+          anyKey
           lead={C.intro.lead}
           facts={C.intro.facts(PRACTICE_TRIALS.length, MAIN_TRIALS.length)}
           caution={sensitive ? C.intro.sensitiveNote : null}

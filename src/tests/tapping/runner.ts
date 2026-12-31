@@ -1,3 +1,4 @@
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import { COLLECT_GRACE_MS, STOP_DISPLAY_MS, TAP_KEY } from './config';
 import type { TappingRunConfig } from './config';
@@ -32,6 +33,8 @@ export interface TappingRunnerMessages {
   rest: string;
   stop: string;
   countdown: (seconds: number) => string;
+  /** Space 가 아닌 키를 눌렀을 때 잠깐 (keyHint.ts) */
+  otherKey: string;
 }
 
 export type AbortCause = 'user' | 'focusLost';
@@ -93,6 +96,7 @@ export function createTappingRunner(
     }
     el.feedback.append(text);
   };
+  const keyHint = createKeyHint(el.feedback);
 
   /** until 시각까지 남은 초를 format 으로 보여 준다 */
   const runClock = (until: number, format: (s: number) => string) => {
@@ -173,6 +177,8 @@ export function createTappingRunner(
     const counting = state === 'tapping' || (state === 'stopping' && at <= endAt);
     if (event.code !== TAP_KEY) {
       if (counting) otherKeyCount += 1;
+      // 조용히 무시하지 않고 Space 를 누르라고 알려 준다 (시작 전 · 재는 중)
+      if ((state === 'ready' || counting) && !isModifierKey(event)) keyHint.show(messages.otherKey);
       return;
     }
     if (state === 'ready') {
@@ -221,6 +227,7 @@ export function createTappingRunner(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     frames.stop();
+    keyHint.dispose();
   };
 
   return {

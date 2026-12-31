@@ -1,6 +1,7 @@
 import type { SubtitleSet } from '../../data/subtitleItems';
 import type { InputKind, SubtitleChoice, SubtitlePart, SubtitleTrial } from '../../types/tests';
 import { round1 } from '../stats';
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import { charCountOf, makePart, PART_ORDER, positionOfKey, shuffle, TIMING } from './config';
 import type { SubtitleList, SubtitleTrialSpec } from './config';
@@ -37,6 +38,8 @@ export interface SubtitleMessages {
   /** 연습에서만 */
   correct: string;
   answer: (correct: string) => string;
+  /** 지금 쓸 수 없는 키를 눌렀을 때 잠깐 (keyHint.ts). 글을 읽는 중 · 질문에 답하는 중 */
+  otherKey: { reading: string; question: string };
 }
 
 export type AbortCause = 'user' | 'focusLost';
@@ -113,6 +116,9 @@ export function createSubtitleRunner(
     el.feedback.textContent = '';
     if (text) el.feedback.textContent = text;
   };
+  const keyHint = createKeyHint(el.feedback);
+  /** 이번 회차에서 지금 쓸 수 없는 키를 누른 횟수 (보조 키 제외) */
+  let otherKeys = 0;
   const setProgress = () => {
     el.progress.textContent = messages.progress(block().part, trialIndex, block().specs.length);
   };
@@ -152,6 +158,7 @@ export function createSubtitleRunner(
     textOnset = null;
     questionOnset = null;
     readMs = null;
+    otherKeys = 0;
     requestAnimationFrame(() => {
       if (state !== 'gap') return;
       setStage('reading');
@@ -189,6 +196,7 @@ export function createSubtitleRunner(
       correctPosition: s.correctPosition,
       inputKind,
       inputDetail: detail,
+      otherKeys,
     };
     trials.push(trial);
     trialIndex += 1;
@@ -269,6 +277,16 @@ export function createSubtitleRunner(
     if (event.repeat) return;
     const code = event.code || event.key;
     const confirm = code === 'Space' || code === 'Enter' || code === 'NumpadEnter';
+    // 지금 쓸 수 없는 키 — 답으로 세지 않지만 조용히 무시하지 않고 쓸 수 있는 키를 알려 준다
+    if (!isModifierKey(event)) {
+      if (state === 'reading' && !confirm) {
+        otherKeys += 1;
+        keyHint.show(messages.otherKey.reading);
+      } else if (state === 'question' && positionOfKey(code) === null) {
+        otherKeys += 1;
+        keyHint.show(messages.otherKey.question);
+      }
+    }
     respond({ position: positionOfKey(code), done: confirm, start: confirm }, 'keyboard', code, eventTime(event));
   };
 
@@ -316,6 +334,7 @@ export function createSubtitleRunner(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     frames.stop();
+    keyHint.dispose();
   };
 
   return {

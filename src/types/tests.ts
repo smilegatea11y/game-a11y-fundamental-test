@@ -111,7 +111,10 @@ export interface ChoiceTrial {
   choices: number;
   target: KeyCode;
   outcome: ChoiceOutcome;
-  /** 누른 키. hit·error 일 때만 (숫자패드는 숫자 줄 코드로 바꿔 적는다) */
+  /**
+   * 누른 키. hit·error 일 때만 (숫자패드는 숫자 줄 코드로 바꿔 적는다). crt-v2 부터는 반응 키가
+   * 아닌 키(Space·KeyI·Comma 등)도 그대로 들어온다
+   */
   response: KeyCode | null;
   /** 반응시간(ms, 소수 첫째 자리). hit·error 일 때만 — 틀린 반응도 시간을 남긴다 */
   rtMs: number | null;
@@ -544,6 +547,13 @@ export interface ChoiceTrialBase<A extends string> {
   inputDetail: string | null;
   /** 소리가 나오기 전에 누른 횟수 (답으로 치지 않는다) */
   earlyInputs: number;
+  /** 답을 기다리는 동안 답이 아닌 키를 누른 횟수 (답으로 치지 않는다, 보조 키 제외). 2026-12-31 부터 */
+  otherKeys: number;
+  /**
+   * "안 보여요"를 골랐다 (보기 테스트만, see-v2 부터). 이때 answer 는 null, correct 는 false —
+   * 계단법에서는 틀림으로 친다. "안 보여요"가 없는 테스트에는 이 값이 없다
+   */
+  passed?: boolean;
 }
 
 /* ── H2 소리 방향 ──────────────────────────────────────────────────────────── */
@@ -757,6 +767,8 @@ export interface SeeingPartResult {
   floorValue: number;
   correctCount: number;
   noResponseCount: number;
+  /** "안 보여요"를 고른 횟수 (see-v2 부터. 그 전 기록에는 없다) */
+  unseenCount?: number;
   environment: MeasurementEnvironment;
 }
 
@@ -1496,6 +1508,8 @@ export interface CorsiTrial {
   pressTimesMs: number[];
   /** 블록이 켜지는 동안 누른 횟수 (답으로 세지 않음) */
   pressesDuringShow: number;
+  /** 칸과 짝지은 키가 아닌 키를 누른 횟수 (답으로 세지 않음, 보조 키 제외). 2026-12-31 부터 */
+  otherKeys: number;
   /** 누름마다 입력 종류·세부 */
   inputs: string[];
 }
@@ -1796,6 +1810,8 @@ export interface SubtitleTrial {
   /** 답한 입력 */
   inputKind: InputKind;
   inputDetail: string;
+  /** 글을 읽거나 답하는 동안 쓸 수 없는 키를 누른 횟수 (보조 키 제외). 2026-12-31 부터 */
+  otherKeys: number;
 }
 
 /** 부분 × 판 하나의 요약 */

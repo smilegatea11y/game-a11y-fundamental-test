@@ -138,6 +138,13 @@ const ARROWS: Record<string, GapDirection> = { ArrowUp: 'up', ArrowDown: 'down',
 
 export const keyToGap = (event: KeyboardEvent): GapDirection | null => ARROWS[event.key] ?? null;
 
+/** "안 보여요" — Space 키 (2026-12-31, see-v2) */
+export const isUnseenKey = (event: KeyboardEvent): boolean => event.code === 'Space' || event.key === ' ';
+
+/** "안 보여요" 칸(data-pass)을 왼쪽 버튼으로 눌렀을 때 */
+export const isUnseenClick = (event: PointerEvent): boolean =>
+  event.button === 0 && (event.target as Element | null)?.closest('[data-pass]') != null;
+
 /** 화살표 칸(data-answer)을 눌렀을 때만 답이다 */
 export function mouseToGap(event: PointerEvent): GapDirection | null {
   if (event.button !== 0) return null;
@@ -174,7 +181,8 @@ export function buildSeeingPartResult(
     thresholdContrastPct: part !== 'size' && threshold !== null ? Math.round(threshold * 100) / 100 : null,
     floorValue: part === 'size' ? SIZE_LIMITS.minPx : Math.round(contrastRange(bg).minPct * 100) / 100,
     correctCount: trials.filter((t) => t.correct).length,
-    noResponseCount: trials.filter((t) => t.answer === null).length,
+    noResponseCount: trials.filter((t) => t.answer === null && !t.passed).length,
+    unseenCount: trials.filter((t) => t.passed === true).length,
     environment: {
       frameIntervalMs: main.frameIntervalMs,
       devicePixelRatio: window.devicePixelRatio,

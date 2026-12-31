@@ -171,6 +171,51 @@
   text-align: center;
 }
 
+/*
+ * "아무 키나" 테스트에서 빼야 할 세 키 (AnyKeyExceptions). "이렇게 하세요" 면 안에 바탕이
+ * 다른 면을 하나 더 두어 눈에 띄게 한다. 색이 아니라 ✕ 표시 · 굵은 제목 · 큰 키 모양으로
+ * 강조한다 (오류 색 주황빨강은 오류 전용이라 쓰지 않는다). 면이므로 테두리는 투명 —
+ * 고대비 모드에서 시스템 색으로 되살아난다.
+ */
+.any-key-except {
+  margin-top: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+}
+
+.any-key-except__title {
+  font-size: var(--text-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.5;
+}
+
+.any-key-except__keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.any-key-except__key {
+  padding: 0 var(--space-3);
+  font-size: var(--text-lg);
+}
+
+.any-key-except__why {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (forced-colors: active) {
+  .any-key-except {
+    border-color: CanvasText;
+  }
+}
+
 .test-intro .step-back {
   margin-top: var(--space-5);
 }

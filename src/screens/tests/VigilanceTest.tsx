@@ -132,6 +132,7 @@ export function VigilanceTest({
         <TestIntro
           stopped={stopped}
           stopNoticeRef={stopNoticeRef}
+          anyKey
           lead={C.intro.lead}
           facts={C.intro.facts(PRACTICE_CONFIG.stimulusCount ?? 0, MAIN_MINUTES)}
           caution={sensitive ? C.intro.sensitiveNote : null}

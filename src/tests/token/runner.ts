@@ -2,6 +2,7 @@ import { TOKEN_ITEMS, TOKEN_PRACTICE, TOKENS } from '../../data/tokenItems';
 import type { Token, TokenItem, TokenPartNo } from '../../data/tokenItems';
 import type { InputKind, TokenAttempt, TokenTrial } from '../../types/tests';
 import { round1 } from '../stats';
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import { DISCONTINUE_AFTER, isCorrect, moveCursor, retryAllowed, TIMING, visibleTokens } from './config';
 
@@ -37,6 +38,8 @@ export interface TokenElements {
   /** 조각 20개. data-token="조각 id" */
   tokens: HTMLElement[];
   progress: HTMLElement;
+  /** 누르는 단계 위 띠의 안내 ("지시대로 조각을 누르세요"). 쓸 수 없는 키 안내를 잠깐 여기에 띄운다 */
+  hint: HTMLElement;
 }
 
 export interface TokenMessages {
@@ -49,6 +52,8 @@ export interface TokenMessages {
   correct: string;
   practiceMoveOn: string;
   buttons: { start: string; continue: string; retry: string; read: string };
+  /** 지금 쓸 수 없는 키를 눌렀을 때 잠깐 (keyHint.ts). 카드 단계 · 누르는 단계 */
+  otherKey: { card: string; acting: string };
 }
 
 export type AbortCause = 'user' | 'focusLost';
@@ -90,6 +95,8 @@ export function createTokenRunner(
   let cardShownAt = 0;
   let cardNext: (() => void) | null = null;
   /** 키보드를 한 번이라도 쓰면 커서를 보여 준다 */
+  const cardHint = createKeyHint(el.message);
+  const actHint = createKeyHint(el.hint);
   let keyboardUsed = false;
   let cursor: Token | null = null;
 
@@ -336,6 +343,11 @@ export function createTokenRunner(
     const code = event.code || event.key;
     const enter = code === 'Enter' || code === 'NumpadEnter';
     const space = code === 'Space';
+    // 지금 쓸 수 없는 키 — 조용히 무시하지 않고 쓸 수 있는 키를 알려 준다 (지시 글을 읽는 동안은 띄우지 않는다)
+    if (!event.repeat && !isModifierKey(event)) {
+      if (state === 'card' && !enter && !space) cardHint.show(messages.otherKey.card);
+      else if (state === 'acting' && !enter && !space && !ARROWS.has(event.key)) actHint.show(messages.otherKey.acting);
+    }
     if (ARROWS.has(event.key)) {
       if (state !== 'acting') return;
       keyboardUsed = true;
@@ -420,6 +432,8 @@ export function createTokenRunner(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     frames.stop();
+    cardHint.dispose();
+    actHint.dispose();
   };
 
   return {

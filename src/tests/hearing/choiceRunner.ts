@@ -1,6 +1,7 @@
 import type { ChoiceTrialBase, InputKind } from '../../types/tests';
 import type { ScheduledSound } from '../audio';
 import { round1 } from '../stats';
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler } from '../timing';
 import { attachTrialInput } from './input';
 import type { AbortCause } from './input';
@@ -15,8 +16,12 @@ import type { AbortCause } from './input';
  *  - React 바깥에서 돌고, 측정 중에는 React state 를 바꾸지 않는다
  *  - 빠르기가 아니라 정확도를 보는 테스트라 답을 넉넉히(소리 뒤 5초) 기다린다. 그동안 답이
  *    없으면 "응답 없음"으로 남기고 다음 소리로 넘어간다 — 계단법에서는 틀림으로 친다
- *    (구분이 안 되는 소리였다는 뜻). "모르겠음" 선택지는 두지 않는다: 같은 청력이라도
- *    신중한 사람이 더 자주 고르게 되어 성향이 측정값에 섞인다 (2026-12-23)
+ *    (구분이 안 되는 소리였다는 뜻). 청각 테스트에는 "모르겠음" 선택지를 두지 않는다: 같은
+ *    청력이라도 신중한 사람이 더 자주 고르게 되어 성향이 측정값에 섞인다 (2026-12-23)
+ *  - 보기 테스트만 "안 보여요"(options.pass)를 둔다 (2026-12-31, see-v2). 고리가 아예 안 보이는데
+ *    네 방향 중 하나를 억지로 찍게 하는 것이 참여자에게 더 나쁘다는 판단이다. 틀림으로 치고
+ *    (passed: true 로 따로 남긴다), 안내에서 "트인 쪽이 확실하지 않으면 짐작해서 고르고, 고리가
+ *    아예 안 보일 때만" 누르라고 해서 성향이 섞이는 것을 줄인다
  *  - 소리가 나오기 전(예약 ~ 출력 사이 포함)의 입력은 답으로 치지 않고 센다
  *  - 연습에서만 답한 뒤 "왼쪽 소리였어요"처럼 무슨 소리였는지 알려준다. 맞고 틀림은
  *    말하지 않는다 — 답과 상관없이 같은 문장이다
@@ -66,6 +71,15 @@ export interface ChoiceRunnerOptions<A extends string> {
   stopOnAnswer?: boolean;
   /** 응답 없이 넘어갈 때 잠깐 띄우는 문구 (연습에서는 무슨 소리였는지를 대신 띄운다) */
   noResponseMessage: string;
+  /** 답이 아닌 키를 눌렀을 때 잠깐 띄우는 문구 — 쓸 수 있는 키 (keyHint.ts) */
+  otherKeyHint: string;
+  /** "안 보여요" 선택지 (보기 테스트만). 고르면 틀림으로 치고 trial.passed 를 남긴다 */
+  pass?: {
+    isKey: (event: KeyboardEvent) => boolean;
+    isMouse: (event: PointerEvent) => boolean;
+    /** 고른 표시 ("안 보여요"를 골랐다) */
+    showChosen: () => void;
+  };
 }
 
 export interface ChoiceRunnerMessages {
@@ -102,6 +116,8 @@ export function createChoiceRunner<A extends string, M>(
   let current: ChoiceTrialSpec<A, M> | null = null;
   let sound: (ScheduledSound & { endsAt?: number }) | null = null;
   let earlyInputs = 0;
+  /** 답을 기다리는 동안 답이 아닌 키를 누른 횟수 (보조 키 제외) */
+  let otherKeys = 0;
   let timer: number | undefined;
   let detach: (() => void) | null = null;
 
@@ -112,6 +128,7 @@ export function createChoiceRunner<A extends string, M>(
   const setFeedback = (text: string) => {
     el.feedback.textContent = text;
   };
+  const keyHint = createKeyHint(el.feedback);
   const setProgress = () => {
     el.progress.textContent = messages.progress(trials.length);
   };
@@ -127,6 +144,7 @@ export function createChoiceRunner<A extends string, M>(
     }
     current = spec;
     earlyInputs = 0;
+    otherKeys = 0;
     state = 'waiting';
     timer = window.setTimeout(() => {
       timer = undefined;
@@ -143,8 +161,14 @@ export function createChoiceRunner<A extends string, M>(
     }, options.delayMs());
   };
 
-  /** 답을 기록한다. value 가 null 이면 응답 없음 (시간이 지남) */
-  const respond = (value: A | null, kind: InputKind | null, detail: string | null, at: number | null) => {
+  /** 답을 기록한다. value 가 null 이면 응답 없음 (시간이 지남) 또는 "안 보여요"(passed) */
+  const respond = (
+    value: A | null,
+    kind: InputKind | null,
+    detail: string | null,
+    at: number | null,
+    passed = false,
+  ) => {
     clearTimer();
     if (current === null || sound === null) return;
     const correct = value !== null && value === current.target;
@@ -157,6 +181,8 @@ export function createChoiceRunner<A extends string, M>(
       inputKind: kind,
       inputDetail: detail,
       earlyInputs,
+      otherKeys,
+      ...(options.pass ? { passed } : {}),
       meta: current.meta,
     });
     source.record(correct);
@@ -168,12 +194,13 @@ export function createChoiceRunner<A extends string, M>(
     state = 'answered';
     setProgress();
     options.showChosen(value);
+    if (passed) options.pass?.showChosen();
     if (options.practiceFeedback) setFeedback(options.practiceFeedback(current.target));
     else if (value === null) setFeedback(options.noResponseMessage);
     timer = window.setTimeout(nextTrial, Math.max(stillPlayingMs, options.afterAnswerMs));
   };
 
-  const input = (value: A | null, kind: InputKind, detail: string, at: number) => {
+  const input = (value: A | null, kind: InputKind, detail: string, at: number, passed = false) => {
     if (state === 'waiting') {
       earlyInputs += 1;
       return;
@@ -183,8 +210,19 @@ export function createChoiceRunner<A extends string, M>(
       earlyInputs += 1;
       return;
     }
-    if (value === null) return; // 답이 아닌 키
+    if (passed) {
+      respond(null, kind, detail, at, true);
+      return;
+    }
+    if (value === null) return; // 답이 아닌 키·버튼
     respond(value, kind, detail, at);
+  };
+
+  /** 답이 아닌 키. 답으로 세지 않지만 조용히 무시하지 않고 쓸 수 있는 키를 알려 준다 */
+  const otherKey = (event: KeyboardEvent) => {
+    if (isModifierKey(event) || state !== 'listening') return;
+    otherKeys += 1;
+    keyHint.show(options.otherKeyHint);
   };
 
   const abort = (cause: AbortCause) => {
@@ -194,6 +232,7 @@ export function createChoiceRunner<A extends string, M>(
     sound?.cancel();
     detach?.();
     frames.stop();
+    keyHint.dispose();
     callbacks.onAbort(cause);
   };
 
@@ -202,6 +241,7 @@ export function createChoiceRunner<A extends string, M>(
     clearTimer();
     detach?.();
     frames.stop();
+    keyHint.dispose();
     callbacks.onFinish({ trials: [...trials], frameIntervalMs: frames.result() });
   };
 
@@ -212,8 +252,16 @@ export function createChoiceRunner<A extends string, M>(
       setProgress();
       setFeedback(messages.opening);
       detach = attachTrialInput(el.arena, {
-        onKey: (event, at) => input(options.keyToAnswer(event), 'keyboard', event.code || event.key, at),
-        onMouse: (event, at) => input(options.mouseToAnswer(event), 'mouse', `button ${event.button}`, at),
+        onKey: (event, at) => {
+          const passed = options.pass?.isKey(event) ?? false;
+          const value = passed ? null : options.keyToAnswer(event);
+          if (value === null && !passed) otherKey(event);
+          input(value, 'keyboard', event.code || event.key, at, passed);
+        },
+        onMouse: (event, at) => {
+          const passed = options.pass?.isMouse(event) ?? false;
+          input(passed ? null : options.mouseToAnswer(event), 'mouse', `button ${event.button}`, at, passed);
+        },
         onAbort: abort,
       });
       frames.start();
@@ -224,6 +272,7 @@ export function createChoiceRunner<A extends string, M>(
     },
     destroy() {
       clearTimer();
+      keyHint.dispose();
       sound?.cancel();
       if (state !== 'done') {
         detach?.();

@@ -271,6 +271,7 @@ export function ColorTest({ session, position, onComplete, onSkip, showStepBack 
         // 판은 답할 때까지 남는다 — 제한 시간 없음
         responseTimeoutMs: null,
         noResponseMessage: '',
+        otherKeyHint: C.run.otherKey,
         stopOnAnswer: true,
       },
       {
@@ -423,6 +424,7 @@ export function ColorTest({ session, position, onComplete, onSkip, showStepBack 
           heading={C.part.heading(partIndex, plan.length, C.parts[currentPart].name)}
           headingRef={cardHeadingRef}
           how={C.parts[currentPart].how}
+          anyKey={currentPart === 'change'}
           facts={[C.counts(PLANS[currentPart].practice.length, PLANS[currentPart].main.length)]}
           practiceFirst={hasPractice}
           partwise={plan.length > 1}

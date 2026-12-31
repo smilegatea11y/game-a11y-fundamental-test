@@ -1,5 +1,6 @@
 import type { FlankerDirection, FlankerOutcome, FlankerTrial, InputKind } from '../../types/tests';
 import { round1 } from '../stats';
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import { directionOfKey, directionOfMouseButton, flankerDirectionOf, makeSequence, trialCountOf } from './config';
 import type { FlankerRunConfig } from './config';
@@ -42,6 +43,8 @@ export interface FlankerMessages {
   error: string;
   miss: string;
   early: string;
+  /** 답이 아닌 키를 눌렀을 때 잠깐 띄운다 (연습·본측정 모두. keyHint.ts) */
+  otherKey: string;
 }
 
 export type AbortCause = 'user' | 'focusLost';
@@ -94,6 +97,7 @@ export function createFlankerRunner(
     el.feedback.textContent = '';
     if (text) el.feedback.textContent = text;
   };
+  const keyHint = createKeyHint(el.feedback);
   const setProgress = () => {
     el.progress.textContent = messages.progress(trials.length, total);
   };
@@ -230,7 +234,10 @@ export function createFlankerRunner(
     event.preventDefault();
     if (event.repeat) return; // 누르고 있는 키의 반복 입력은 반응이 아니다
     const code = event.code || event.key;
-    respond(directionOfKey(code), 'keyboard', code, eventTime(event));
+    const direction = directionOfKey(code);
+    // 화살표가 떠 있는데 답이 아닌 키를 누르면 쓸 수 있는 키를 알려 준다. 답으로 세지 않는 것은 그대로
+    if (direction === null && state === 'stimulus' && !isModifierKey(event)) keyHint.show(messages.otherKey);
+    respond(direction, 'keyboard', code, eventTime(event));
   };
 
   const onPointerDown = (event: PointerEvent) => {
@@ -274,6 +281,7 @@ export function createFlankerRunner(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     frames.stop();
+    keyHint.dispose();
   };
 
   const finish = () => {

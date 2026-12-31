@@ -152,6 +152,7 @@ export function GoNoGoTest({
         <TestIntro
           stopped={stopped}
           stopNoticeRef={stopNoticeRef}
+          anyKey
           lead={C.intro.lead}
           facts={C.intro.facts(trialCountOf(PRACTICE_CONFIG), trialCountOf(MAIN_CONFIG))}
           caution={sensitive ? C.intro.sensitiveNote : null}

@@ -126,6 +126,7 @@ export function RuleSwitchTest({
         error: (dimension, answer) => C.arena.error(C.arena.cue[dimension], C.arena.sideNames[answer]),
         miss: C.arena.miss,
         early: C.arena.early,
+        otherKey: C.arena.otherKey,
         end: C.arena.end,
       },
       {

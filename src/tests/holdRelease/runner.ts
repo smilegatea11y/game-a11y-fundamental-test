@@ -1,3 +1,4 @@
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import { round1 } from '../stats';
 import { BAR_MS, HOLD_KEY, NEXT_DELAY_MS, TOTAL_MS } from './config';
@@ -37,6 +38,8 @@ export interface HoldReleaseRunnerMessages {
   ready: string;
   /** 막대가 다 찼을 때 */
   full: string;
+  /** Space 가 아닌 키를 눌렀을 때 잠깐 (keyHint.ts) */
+  otherKey: string;
 }
 
 export type AbortCause = 'user' | 'focusLost';
@@ -92,6 +95,7 @@ export function createHoldReleaseRunner(
     el.feedback.textContent = '';
     if (text) el.feedback.textContent = text;
   };
+  const keyHint = createKeyHint(el.feedback);
   const setFill = (ratio: number) => {
     el.fill.style.transform = `scaleX(${ratio})`;
   };
@@ -197,6 +201,8 @@ export function createHoldReleaseRunner(
     if (event.repeat) return;
     if (event.code !== HOLD_KEY) {
       if (state === 'holding' || state === 'full') otherKeyCount += 1;
+      // 누르기 전에 다른 키를 누르면 조용히 무시하지 않고 Space 를 누르라고 알려 준다
+      if (state === 'ready' && !isModifierKey(event)) keyHint.show(messages.otherKey);
       return;
     }
     if (state === 'ready') press(eventTime(event));
@@ -240,6 +246,7 @@ export function createHoldReleaseRunner(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     frames.stop();
+    keyHint.dispose();
   };
 
   return {

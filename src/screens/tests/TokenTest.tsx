@@ -48,6 +48,7 @@ export function TokenTest({
   const cardButtonRef = useRef<HTMLSpanElement>(null);
   const boardRef = useRef<HTMLDivElement>(null);
   const progressRef = useRef<HTMLParagraphElement>(null);
+  const hintRef = useRef<HTMLParagraphElement>(null);
   const runnerRef = useRef<TokenRunner | null>(null);
   const skipOpenRef = useRef<HTMLButtonElement>(null);
 
@@ -64,12 +65,13 @@ export function TokenTest({
     const cardButton = cardButtonRef.current;
     const board = boardRef.current;
     const progress = progressRef.current;
-    if (!arena || !text || !message || !cardButton || !board || !progress) return;
+    const hint = hintRef.current;
+    if (!arena || !text || !message || !cardButton || !board || !progress || !hint) return;
     const tokens = Array.from(board.querySelectorAll<HTMLElement>('[data-token]'));
 
     const isPractice = phase === 'practice';
     const runner = createTokenRunner(
-      { arena, message, text, cardButton, board, tokens, progress },
+      { arena, message, text, cardButton, board, tokens, progress, hint },
       isPractice,
       {
         progress: (practice, current, total) =>
@@ -79,6 +81,7 @@ export function TokenTest({
         correct: C.arena.correct,
         practiceMoveOn: C.arena.practiceMoveOn,
         buttons: C.arena.buttons,
+        otherKey: C.arena.otherKey,
       },
       {
         onAbort: (cause) => {
@@ -177,7 +180,9 @@ export function TokenTest({
             </div>
             {/* 누르는 단계: 위 띠에 안내 (지시는 다시 보여 주지 않는다) */}
             <div className="tok-band" aria-hidden="true">
-              <p className="tok-hint">{C.arena.actHint}</p>
+              <p className="tok-hint" ref={hintRef}>
+                {C.arena.actHint}
+              </p>
             </div>
             <div className="tok-board" ref={boardRef} data-state="hidden" aria-hidden="true">
               {TOKENS.map((t) => (

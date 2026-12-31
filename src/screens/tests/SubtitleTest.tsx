@@ -98,6 +98,7 @@ export function SubtitleTest({
         unsure: C.arena.unsure,
         correct: C.arena.correct,
         answer: C.arena.answer,
+        otherKey: C.arena.otherKey,
       },
       {
         onAbort: (cause) => {

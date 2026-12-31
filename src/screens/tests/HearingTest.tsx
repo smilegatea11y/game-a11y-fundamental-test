@@ -353,6 +353,7 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
           openingMs: DIRECTION_TIMING.openingMs,
           responseTimeoutMs: DIRECTION_TIMING.responseTimeoutMs,
           noResponseMessage: RUN.noResponse,
+          otherKeyHint: RUN.direction.otherKey,
         },
         {
           opening,
@@ -397,6 +398,7 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
           openingMs: EFFECT_TIMING.openingMs,
           responseTimeoutMs: EFFECT_TIMING.responseTimeoutMs,
           noResponseMessage: RUN.noResponse,
+          otherKeyHint: RUN.effect.otherKey,
         },
         {
           opening,
@@ -613,6 +615,7 @@ export function HearingTest({ session, position, onComplete, onSkip, showStepBac
           heading={C.part.heading(partIndex, PLAN.length, C.parts[currentPart].name)}
           headingRef={cardHeadingRef}
           how={C.parts[currentPart].how}
+          anyKey={currentPart === 'reaction' || currentPart === 'quietTone'}
           facts={[PART_COUNTS[currentPart]]}
           practiceFirst={currentPart !== 'quietTone'}
           partwise

@@ -89,6 +89,7 @@ export function CorsiTest({
         go: C.arena.go,
         correct: C.arena.correct,
         wrong: C.arena.wrong,
+        otherKey: C.arena.otherKey,
       },
       {
         onAbort: (cause) => {

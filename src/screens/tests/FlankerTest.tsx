@@ -127,6 +127,7 @@ export function FlankerTest({
         error: C.arena.error,
         miss: C.arena.miss,
         early: C.arena.early,
+        otherKey: C.arena.otherKey,
       },
       {
         onAbort: (cause) => {

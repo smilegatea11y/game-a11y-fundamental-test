@@ -176,6 +176,7 @@ export function ReactionTimeTest({
         <TestIntro
           stopped={stopped}
           stopNoticeRef={stopNoticeRef}
+          anyKey
           lead={C.intro.lead}
           facts={C.intro.facts(PRACTICE_CONFIG.trials, MAIN_CONFIG.trials)}
           caution={sensitive ? C.intro.sensitiveNote : null}
@@ -207,7 +208,9 @@ export function ReactionTimeTest({
           </h2>
 
           <div className="test-run__bar">
-            <p className="test-method">{C.intro.method}</p>
+            <p className="test-method">
+              {C.intro.method} {COMMON.anyKey.short}
+            </p>
             <p className="test-progress" ref={progressRef} />
           </div>
 

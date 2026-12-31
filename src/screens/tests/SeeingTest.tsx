@@ -18,7 +18,14 @@ import {
   SEEING_TIMING,
   SIZE_STAIRCASE,
 } from '../../tests/seeing/config';
-import { buildSeeingPartResult, createRingSource, keyToGap, mouseToGap } from '../../tests/seeing/ring';
+import {
+  buildSeeingPartResult,
+  createRingSource,
+  isUnseenClick,
+  isUnseenKey,
+  keyToGap,
+  mouseToGap,
+} from '../../tests/seeing/ring';
 import type { RingMeta } from '../../tests/seeing/ring';
 import type {
   GapDirection,
@@ -79,6 +86,9 @@ function buildResult(progress: SeeingProgress): SeeingResult {
     },
   };
 }
+
+/** "안 보여요" 칸의 data-answer. 방향 값과 겹치지 않는다 */
+const UNSEEN = 'none';
 
 /** 고른 답 표시 ("이걸 골랐다"). 맞고 틀림은 보여주지 않는다 */
 const markChosen = (arena: HTMLElement) => (answer: string | null) => {
@@ -172,7 +182,9 @@ export function SeeingTest({ session, position, onComplete, onSkip, showStepBack
         // 고리는 답할 때까지 남는다 — 제한 시간 없음
         responseTimeoutMs: null,
         noResponseMessage: '',
+        otherKeyHint: C.run.otherKey,
         stopOnAnswer: true,
+        pass: { isKey: isUnseenKey, isMouse: isUnseenClick, showChosen: () => markChosen(arena)(UNSEEN) },
       },
       {
         opening: isPractice ? C.run.opening.practice : C.run.opening.main,
@@ -357,6 +369,10 @@ export function SeeingTest({ session, position, onComplete, onSkip, showStepBack
                 {C.run.arrows[d]}
               </div>
             ))}
+            <div className="sg-answer sg-answer--none" data-answer={UNSEEN} data-pass="" aria-hidden="true">
+              {C.run.unseen.label}
+              <span className="sg-answer__key">{C.run.unseen.key}</span>
+            </div>
           </div>
 
           <button type="button" className="btn btn--secondary test-stop-button" onClick={() => runnerRef.current?.abort()}>

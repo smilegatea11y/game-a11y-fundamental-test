@@ -1,5 +1,6 @@
 import type { CorsiTrial } from '../../types/tests';
 import { round1 } from '../stats';
+import { createKeyHint, isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import {
   blockOfKey,
@@ -48,6 +49,8 @@ export interface CorsiMessages {
   /** 연습에서만 */
   correct: string;
   wrong: string;
+  /** 칸과 짝지은 키가 아닌 키를 눌렀을 때 잠깐 띄운다 (keyHint.ts) */
+  otherKey: string;
 }
 
 export type AbortCause = 'user' | 'focusLost';
@@ -90,6 +93,8 @@ export function createCorsiRunner(
   let pressTimes: number[] = [];
   let inputs: string[] = [];
   let pressesDuringShow = 0;
+  /** 칸과 짝지은 키가 아닌 키를 누른 횟수 (보조 키 제외) */
+  let otherKeys = 0;
   /** "누르세요" 신호가 화면에 나온 시각 */
   let goAt: number | null = null;
 
@@ -107,6 +112,7 @@ export function createCorsiRunner(
     el.feedback.textContent = '';
     if (text) el.feedback.textContent = text;
   };
+  const keyHint = createKeyHint(el.feedback);
   const setProgress = () => {
     el.progress.textContent = messages.progress(trials.length + 1, practice ? PRACTICE_TRIALS : null);
   };
@@ -127,6 +133,7 @@ export function createCorsiRunner(
     pressTimes = [];
     inputs = [];
     pressesDuringShow = 0;
+    otherKeys = 0;
     goAt = null;
     state = 'showing';
     setProgress();
@@ -215,6 +222,7 @@ export function createCorsiRunner(
       correctPrefix: prefix,
       pressTimesMs: [...pressTimes],
       pressesDuringShow,
+      otherKeys,
       inputs: [...inputs],
     });
 
@@ -272,7 +280,13 @@ export function createCorsiRunner(
     if (event.repeat) return;
     const code = event.code || event.key;
     const block = blockOfKey(code);
-    if (block === null) return; // 격자와 짝지은 키가 아니면 무시
+    if (block === null) {
+      // 격자와 짝지은 키가 아니면 답으로 세지 않는다. 다만 조용히 무시하지 않고 쓸 수 있는 키를 알려 준다
+      if (isModifierKey(event) || (state !== 'showing' && state !== 'responding')) return;
+      otherKeys += 1;
+      if (state === 'responding') keyHint.show(messages.otherKey);
+      return;
+    }
     press(block, `keyboard (${code})`, eventTime(event));
   };
 
@@ -318,6 +332,7 @@ export function createCorsiRunner(
     document.removeEventListener('visibilitychange', onVisibility);
     window.removeEventListener('blur', onBlur);
     frames.stop();
+    keyHint.dispose();
   };
 
   const finish = (endedBy: CorsiRunResult['endedBy']) => {

@@ -5,7 +5,11 @@ import type { KeyCode } from '../../types/tests';
  * 비교할 수 없게 되므로 모집 시작 후에는 고치지 않는다. 바꿔야 한다면
  * CHOICE_REACTION_PROTOCOL 을 올려 결과에 어떤 조건으로 측정했는지가 남게 한다.
  */
-export const CHOICE_REACTION_PROTOCOL = 'crt-v1';
+/**
+ * crt-v2 (2026-12-31): 반응 키(영문 24 + 숫자 10)가 아닌 키도 틀림·너무 빠름으로 센다.
+ * crt-v1 은 그런 키를 조용히 무시했다 (보조 키는 지금도 무시). runner.ts 머리말 참고
+ */
+export const CHOICE_REACTION_PROTOCOL = 'crt-v2';
 
 /* ── 키 목록 ───────────────────────────────────────────────────────────────── */
 

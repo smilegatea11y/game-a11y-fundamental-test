@@ -1,7 +1,7 @@
 import type { FieldExtentTrial, InputKind } from '../../types/tests';
 import { round1 } from '../stats';
 import { createFrameSampler, eventTime } from '../timing';
-import { DOT_PX, edgeDistance, RT_START_RATIO, SPEED_PX_PER_S, unitVector } from './config';
+import { ANTICIPATION_MS, DOT_PX, edgeDistance, RT_START_RATIO, SPEED_PX_PER_S, unitVector } from './config';
 import type { FieldExtentTrialSpec } from './config';
 
 /**
@@ -12,7 +12,8 @@ import type { FieldExtentTrialSpec } from './config';
  *  바꾸지 않는다. 입력 시각은 이벤트 timeStamp.
  *
  *  한 회차
- *  1. 대기 (가운데 십자만 보인다). 이때 누른 것은 pressesBefore 로만 센다
+ *  1. 대기 (가운데 십자만 보인다). 이때 누르거나 점이 나온 뒤 100ms 안에 누르면 pressesBefore 로
+ *     세고 "점이 보일 때 누르세요"를 띄운 뒤 대기를 처음부터 다시 한다 (fe-v2)
  *  2. 점이 출발점에 나온다. 나온 시각 = 점을 켠 프레임의 다음 requestAnimationFrame 시각
  *  3. 점은 그 시각부터 일정한 속도로 가운데로 움직인다. 위치는 프레임마다 시각으로 계산한다
  *     (프레임이 밀려도 위치는 시각에 맞는다)
@@ -36,7 +37,7 @@ export interface FieldExtentElements {
 export interface FieldExtentMessages {
   progress: (done: number) => string;
   opening: string;
-  /** 연습에서만: 점이 나오기 전에 누름 */
+  /** 점이 나오기 전(또는 나온 직후)에 누름. 연습·본측정 모두 (fe-v2) */
   early: string;
 }
 
@@ -65,7 +66,6 @@ export function createFieldExtentRunner(
   el: FieldExtentElements,
   specs: readonly FieldExtentTrialSpec[],
   messages: FieldExtentMessages,
-  options: { feedback: boolean },
   callbacks: { onAbort: (cause: AbortCause) => void; onFinish: (result: FieldExtentRunResult) => void },
 ): FieldExtentRunner {
   let state: State = 'idle';
@@ -77,6 +77,8 @@ export function createFieldExtentRunner(
 
   // 이번 회차
   let pressesBefore = 0;
+  /** 대기를 새로 시작할 때마다 바뀐다. 이미 점을 켜려던 프레임이 다시 시작 뒤에 켜지 않게 */
+  let waitToken = 0;
   let onsetAt: number | null = null;
   let start = 0;
   let edge = 0;
@@ -139,14 +141,25 @@ export function createFieldExtentRunner(
     dir = unitVector(s.angleDeg);
     edge = edgeDistance(s.angleDeg, rect.width, rect.height);
     start = s.kind === 'reaction' ? reactionStart(s.angleDeg, edge) : edge;
+    armWait();
+  };
+
+  /** 점을 출발점에 두고(꺼진 채) 대기 시간만큼 기다린다. 너무 일찍 누르면 이것만 다시 부른다 */
+  const armWait = () => {
+    clearTimers();
+    setDot(false);
+    onsetAt = null;
+    state = 'wait';
+    waitToken += 1;
     placeDot(start);
-    timer = window.setTimeout(showDot, s.foreperiodMs);
+    timer = window.setTimeout(showDot, spec().foreperiodMs);
   };
 
   const showDot = () => {
     timer = undefined;
+    const token = waitToken;
     raf = requestAnimationFrame(() => {
-      if (state !== 'wait') return;
+      if (state !== 'wait' || token !== waitToken) return;
       setDot(true);
       state = 'moving';
       onsetAt = null;
@@ -198,18 +211,30 @@ export function createFieldExtentRunner(
   };
 
   const respond = (inputKind: InputKind, detail: string, at: number) => {
-    if (state === 'wait' || state === 'gap') {
+    if (state === 'gap') {
+      // 앞 회차가 끝난 뒤 쉬는 동안. 다음 회차의 "점 전에 누름"으로 센다
       pressesBefore += 1;
-      if (options.feedback) setMessage(messages.early, EARLY_MESSAGE_MS);
+      setMessage(messages.early, EARLY_MESSAGE_MS);
+      return;
+    }
+    if (state === 'wait') {
+      tooEarly();
       return;
     }
     if (state !== 'moving') return; // 시작 문구 중 입력은 무시한다
-    if (onsetAt === null) {
-      // 점을 켠 프레임이 화면에 나오기 전 — 점을 보고 누른 것이 아니다
-      pressesBefore += 1;
+    // 점을 켠 프레임이 화면에 나오기 전이거나 100ms 안 — 점을 보고 누른 것이 아니다
+    if (onsetAt === null || at - onsetAt < ANTICIPATION_MS) {
+      tooEarly();
       return;
     }
     record(at, inputKind, detail);
+  };
+
+  /** 너무 일찍 누름. 세고 알린 뒤 대기를 처음부터 다시 한다 (연타로 점을 낚지 못하게) */
+  const tooEarly = () => {
+    pressesBefore += 1;
+    setMessage(messages.early, EARLY_MESSAGE_MS);
+    armWait();
   };
 
   /* ── 그만두기 ──────────────────────────────────────────────────────────── */

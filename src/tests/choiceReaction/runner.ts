@@ -1,5 +1,6 @@
 import type { ChoiceTrial, KeyCode } from '../../types/tests';
 import { round1 } from '../stats';
+import { isModifierKey } from '../keyHint';
 import { createFrameSampler, eventTime } from '../timing';
 import { keyLabel, makeSequence, normalizeKey, trialCountOf } from './config';
 import type { ChoiceRunConfig } from './config';
@@ -15,8 +16,11 @@ import type { ChoiceRunConfig } from './config';
  *
  *  다른 점
  *  - 신호는 "원 안의 키 글자". 어떤 키가 나올지는 블록마다 정한 순서대로다 (config.ts)
- *  - 반응은 키보드 전체 반응 키(영문 24 + 숫자 10) 중 하나. 화면의 키가 아닌 반응 키를
- *    누르면 "틀림"이다. Space·Shift 같은 그 밖의 키는 무시한다
+ *  - 화면의 키가 아닌 키를 누르면 "틀림"이다. crt-v1 은 반응 키(영문 24 + 숫자 10)가 아닌
+ *    키(I·O, Space, Enter, 기호, 방향키 등)를 조용히 무시해서, 참여자가 "입력이 안 된다"고
+ *    느끼고 회차가 5초 동안 멈춘 것처럼 보였다 (2026-12-31 보고). crt-v2 부터는 보조 키
+ *    (Shift·Ctrl·Alt·Windows·한/영 등 — keyHint.ts)만 무시하고 나머지는 모두 틀림으로 센다.
+ *    신호 전에 누르면 "너무 빨랐어요"도 같은 기준이다
  *  - 키는 물리적 위치(event.code)로 판단한다. 한/영 입력 상태와 상관없다
  *  - 마우스 버튼은 반응으로 세지 않는다. 마우스 전용 프로그램에서 버튼에 키를
  *    지정하면 키보드 입력으로 들어와 그대로 인정된다
@@ -220,9 +224,11 @@ export function createChoiceRunner(
     // Esc 는 항상 그만두기로 빠져나간다 — 키보드 함정 방지.
     event.preventDefault();
     if (event.repeat) return;
-    const key = normalizeKey(event.code);
-    if (key === null) return; // 반응 키가 아니다
-    respond(key, event.code, eventTime(event));
+    if (isModifierKey(event)) return; // 보조 키는 반응으로 보지 않는다
+    // 반응 키가 아니어도 누른 키를 그대로 남긴다 (틀림). 숫자패드 숫자는 숫자 줄로 맞춘다
+    const code = event.code || event.key;
+    const key = normalizeKey(code) ?? code;
+    respond(key, code, eventTime(event));
   };
 
   const onMouseButton = (event: MouseEvent) => {

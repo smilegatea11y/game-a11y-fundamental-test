@@ -121,6 +121,7 @@ export function HoldReleaseTest({
         opening: C.arena.opening(current.practice),
         ready: C.arena.ready,
         full: C.arena.full,
+        otherKey: C.arena.otherKey,
       },
       {
         onAbort: (cause) => {

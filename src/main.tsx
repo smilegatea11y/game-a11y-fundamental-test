@@ -28,6 +28,8 @@ import './styles/tokens.css';
 import './styles/base.css';
 import './styles/a11y.css';
 
+// Windows 키 · Print Screen 키를 누른 시각을 모든 측정 엔진보다 먼저 적어 둔다 (멈춘 이유 안내)
+import './tests/systemKeys';
 import { App } from './App';
 import { readSandboxParam, REVIEW_BUILD, SANDBOX_ENABLED } from './sandbox/sandbox';
 

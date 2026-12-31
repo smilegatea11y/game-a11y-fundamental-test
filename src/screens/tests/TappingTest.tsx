@@ -103,6 +103,7 @@ export function TappingTest({
         rest: C.arena.rest(current.config.durationMs / 1000),
         stop: C.arena.stop,
         countdown: C.run.countdown,
+        otherKey: C.run.otherKey,
       },
       {
         onAbort: (cause) => {

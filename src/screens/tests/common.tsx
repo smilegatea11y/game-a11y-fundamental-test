@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FormEvent, ReactNode, RefObject } from 'react';
 import { ErrorSummary } from '../../components/a11y/ErrorSummary';
 import { OptionGroup } from '../../components/ui/OptionGroup';
@@ -6,6 +6,7 @@ import { SKIP_REASON_OPTIONS, TEST_COMMON_COPY as C } from '../../data/testCopy'
 import { useErrorFocus } from '../../lib/useErrorFocus';
 import type { useSession } from '../../state/useSession';
 import type { DisabilityInfo } from '../../types/disability';
+import { systemKeyJustPressed } from '../../tests/systemKeys';
 import type { SkipReason, TestDataMap, TestId } from '../../types/tests';
 
 /**
@@ -118,6 +119,43 @@ export function SkipPanel({ idPrefix, testTitle, onConfirm, onCancel }: SkipPane
   );
 }
 
+/* ── "아무 키나" 테스트의 예외 키 · 멈춘 이유 ─────────────────────────────── */
+
+/**
+ * "아무 키나" 누르는 테스트에서 빼야 할 세 키. "이렇게 하세요" 면 안에 바탕이 다른 면으로 두고,
+ * 키는 키 모양(keycap)으로 크게 보여 준다 — 색이 아니라 모양·굵기·✕ 표시로 강조한다.
+ * 왜 안 되는지를 한 줄로 함께 적는다 (testCopy TEST_COMMON_COPY.anyKey).
+ */
+export function AnyKeyExceptions() {
+  return (
+    <div className="any-key-except">
+      <p className="any-key-except__title">
+        <span aria-hidden="true">✕ </span>
+        {C.anyKey.title}
+      </p>
+      <ul className="any-key-except__keys">
+        {C.anyKey.keys.map((key) => (
+          <li key={key}>
+            <kbd className="keycap any-key-except__key">{key}</kbd>
+          </li>
+        ))}
+      </ul>
+      <p className="any-key-except__why">{C.anyKey.why}</p>
+    </div>
+  );
+}
+
+/**
+ * 멈춘 알림 문구. 창을 벗어나 멈췄는데 바로 앞에 Windows 키나 Print Screen 키를 눌렀으면
+ * 그 키 때문이라고 알려 준다 (tests/systemKeys.ts). 알림이 뜨는 순간 한 번만 판단한다 —
+ * 나중에 다시 그려질 때 문구가 바뀌지 않게.
+ */
+function useStopText(stopped: 'user' | 'focusLost' | null, fallback: string, partwise: boolean): string {
+  const bySystemKey = useMemo(() => stopped === 'focusLost' && systemKeyJustPressed(), [stopped]);
+  if (!bySystemKey) return fallback;
+  return partwise ? C.stop.bySystemKeyPart : C.stop.bySystemKey;
+}
+
 /* ── 테스트 안내 화면 (공용 틀) ─────────────────────────────────────────── */
 
 /**
@@ -148,6 +186,8 @@ export interface TestIntroProps {
   how?: string | readonly string[];
   /** 예시 그림 등. "이렇게 하세요" 면 안에 함께 둔다 (조작 설명과 한 덩어리) */
   visual?: ReactNode;
+  /** "아무 키나" 누르는 테스트 — "이렇게 하세요" 면 안에 빼야 할 세 키를 강조한다 */
+  anyKey?: boolean;
   /** 커서를 움직이는 기기로만 할 수 있는 테스트면 참고 맨 앞에 공용 문장을 넣는다 */
   needsPointer?: boolean;
   notes?: readonly ReactNode[];
@@ -181,6 +221,7 @@ export function TestIntro({
   caution,
   how,
   visual,
+  anyKey = false,
   needsPointer = false,
   notes = [],
   extra,
@@ -196,6 +237,7 @@ export function TestIntro({
   footer,
 }: TestIntroProps) {
   const allNotes: ReactNode[] = needsPointer ? [C.intro.pointerDevice, ...notes] : [...notes];
+  const stopText = useStopText(stopped, stoppedMessage ?? (stopped === 'user' ? C.stop.byUser : C.stop.byFocusLost), false);
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -209,7 +251,7 @@ export function TestIntro({
         <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
           <p className="notice__body">
             <span aria-hidden="true">■ </span>
-            {stoppedMessage ?? (stopped === 'user' ? C.stop.byUser : C.stop.byFocusLost)}
+            {stopText}
           </p>
         </div>
       )}
@@ -250,6 +292,7 @@ export function TestIntro({
             </ol>
           )}
           {visual && <div className="test-key__visual">{visual}</div>}
+          {anyKey && <AnyKeyExceptions />}
         </section>
       )}
 
@@ -333,6 +376,8 @@ export interface PartCardProps {
   name: string;
   headingRef: RefObject<HTMLHeadingElement>;
   how: string;
+  /** "아무 키나" 누르는 부분 — "이렇게 하세요" 면 안에 빼야 할 세 키를 강조한다 */
+  anyKey?: boolean;
   facts?: readonly string[];
   /** 이 부분이 연습부터 하는지 */
   practiceFirst: boolean;
@@ -358,6 +403,7 @@ export function PartCard({
   name,
   headingRef,
   how,
+  anyKey = false,
   facts,
   practiceFirst,
   partwise,
@@ -370,13 +416,14 @@ export function PartCard({
   onSkip,
 }: PartCardProps) {
   const keyHeadingId = `${idPrefix}-part-key-heading`;
+  const stopText = useStopText(stopped, stoppedMessage ?? '', true);
   return (
     <section className="test-run part-card" aria-labelledby={`${idPrefix}-card-heading`}>
       {stopped !== null && (
         <div className="notice test-stopped" ref={stopNoticeRef} tabIndex={-1}>
           <p className="notice__body">
             <span aria-hidden="true">■ </span>
-            {stoppedMessage}
+            {stopText}
           </p>
         </div>
       )}
@@ -414,6 +461,7 @@ export function PartCard({
           {C.intro.keyLabel}
         </h3>
         <p className="test-key__body">{how}</p>
+        {anyKey && <AnyKeyExceptions />}
       </section>
 
       <div className="test-dock">
