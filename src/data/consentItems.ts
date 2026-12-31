@@ -14,7 +14,8 @@ import type { ConsentItemId } from '../types/consent';
  *  버전이 올라가면 기존 참여자의 저장된 동의는 무효가 되고 다시 동의를 받는다.
  * ─────────────────────────────────────────────────────────────────────────────
  */
-export const CONSENT_VERSION = 'consent-v1.3.0';
+/** v1.4.0 (2026-12-31): 문의·철회·결과 제출 주소를 A11y@smilegate.com 으로 */
+export const CONSENT_VERSION = 'consent-v1.4.0';
 
 /** 확정되지 않은 값 표시. 검수 시 이 상수를 grep 해서 남은 항목을 찾는다. */
 const TBD = '⚠️ 확정 필요';
@@ -29,7 +30,7 @@ const TBD = '⚠️ 확정 필요';
  * 수집하는지" 알 수 없는 상태다. 개인정보 처리방침을 별도로 만들어 링크로
  * 보완해야 한다.
  */
-export const CONTACT_EMAIL = 'inclusionmatters@smilegate.com';
+export const CONTACT_EMAIL = 'A11y@smilegate.com';
 
 /** 결과 CSV 를 제출받을 주소 (SYSTEM_SPEC 3-5) */
 export const SUBMISSION_INFO = {
